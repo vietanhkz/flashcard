@@ -52,3 +52,4 @@ $('#quick-ai').onclick=()=>go('ai');
 $('#mobile-menu').onclick=()=>$('#sidebar').classList.toggle('open');
 render();
 })();
+// Build revision: include the latest renderer security policy updates from app/index.html.
