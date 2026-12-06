@@ -1,0 +1,38 @@
+{
+  "name": "remind-desktop",
+  "version": "1.0.0",
+  "description": "ReMind - Smart Learning Desktop App",
+  "author": "ReMind",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "dependencies": {
+    "mammoth": "1.9.0",
+    "pdfjs-dist": "4.10.38"
+  },
+  "build": {
+    "appId": "vn.remind.desktop",
+    "productName": "ReMind",
+    "artifactName": "ReMind-${version}-Setup.${ext}",
+    "asar": true,
+    "directories": { "output": "release" },
+    "files": ["electron/**/*", "app/**/*", "package.json", "node_modules/**/*"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ReMind",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
