@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11243a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ReMind - Smart Learning</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brandmark">R</div><div><b>ReMind</b><small>SMART LEARNING</small></div></div>
+  <div class="navcaption">KHÔNG GIAN HỌC TẬP</div>
+  <nav id="nav">
+    <button data-page="overview" class="active"><span class="navicon">⌂</span>Tổng quan</button>
+    <button data-page="study"><span class="navicon">◉</span>Ôn tập <em id="due-count">0</em></button>
+    <button data-page="cards"><span class="navicon">▤</span>Flashcards</button>
+    <button data-page="ai"><span class="navicon">✦</span>AI tạo thẻ</button>
+    <button data-page="stats"><span class="navicon">▥</span>Thống kê</button>
+    <button data-page="settings"><span class="navicon">⚙</span>Cài đặt</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="streak"><span>🔥</span><div><b id="streak-count">0 ngày liên tiếp</b><small>Giữ nhịp học mỗi ngày</small></div></div><div class="profile"><div class="avatar">R</div><div><b>Người học ReMind</b><small>Ứng dụng học tập cá nhân</small></div></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="topbar-left"><button id="mobile-menu" class="icon-btn mobile-only">☰</button><div><div id="date-label" class="eyebrow"></div><h1 id="page-title">Tổng quan</h1></div></div><div class="top-actions"><button id="theme-toggle" class="icon-btn" title="Đổi giao diện">☾</button><button id="quick-ai" class="primary-btn">✦ <span>Tạo thẻ bằng AI</span></button></div></header>
+<div id="content" class="content"></div>
+<footer class="footer"><span>© 2026 ReMind · Học thông minh, nhớ lâu</span><span>Made for curious minds</span></footer>
+</main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script defer src="./renderer.js"></script>
+</body>
+</html>
