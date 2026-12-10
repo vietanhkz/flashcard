@@ -5,18 +5,19 @@ const QUESTION_PATTERNS = [
   { re: /^tính chất hóa học\s+của\s+(.{2,100})\s*[:：]\s*(.{8,500})$/i, q: m => 'Tính chất hóa học của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Tính chất hóa học', score: 120 },
   { re: /^(?:công thức|ctpt|công thức phân tử)\s+(?:của\s+)?(.{2,100}?)\s+(?:là|:)\s*(.{2,180})$/i, q: m => 'Công thức của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Công thức', score: 118 },
   { re: /^monomer\s+(?:của\s+)?(.{2,100}?)\s+(?:là|gồm|:)\s*(.{3,180})$/i, q: m => 'Monomer của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Monomer', score: 115 },
-  { re: /^(.{2,110}?)\s+(?:là|được gọi là|còn gọi là|có tên là)\s+(.{5,420})$/i, q: m => m[1] + ' là gì?', a: m => m[2], tag: 'Định nghĩa', score: 100 },
+  { re: /^số oxi hóa của (.{2,100}?) trong (.{2,120}?) (?:là|bằng) (.{1,80})$/i, q: m => 'Số oxi hóa của ' + m[1] + ' trong ' + m[2] + ' là bao nhiêu?', a: m => m[3], tag: 'Số oxi hóa', score: 132 },
+  { re: /^(.{2,110}?)\s+(?:có công thức(?: phân tử| hóa học)?|được viết là|được kí hiệu là|được ký hiệu là)\s+(.{2,160})$/i, q: m => 'Công thức hoặc kí hiệu của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Công thức', score: 125 },
+  { re: /^đơn vị(?: đo)?(?: của)?\s+(.{2,110}?)\s+(?:là|bằng)\s+(.{2,80})$/i, q: m => 'Đơn vị đo của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Đơn vị', score: 120 },
+  { re: /^(?:nhiệt độ nóng chảy|nhiệt độ sôi) của (.{2,110}?) (?:là|bằng) (.{2,80})$/i, q: m => 'Nhiệt độ ' + (m[0].toLocaleLowerCase('vi').startsWith('nhiệt độ sôi') ? 'sôi' : 'nóng chảy') + ' của ' + m[1] + ' là bao nhiêu?', a: m => m[2], tag: 'Tính chất vật lí', score: 112 },
+  { re: /^(.{2,110}?)\s+(?:tan|hòa tan) trong (.{2,110})$/i, q: m => m[1] + ' tan trong môi trường nào?', a: m => m[2], tag: 'Tính chất', score: 92 },
+    { re: /^(.{2,110}?)\s+(?:là|được gọi là|còn gọi là|có tên là)\s+(.{5,420})$/i, q: m => m[1] + ' là gì?', a: m => m[2], tag: 'Định nghĩa', score: 100 },
   { re: /^(.{2,100}?)\s+(?:có tính chất|có đặc điểm|đặc trưng bởi|có khả năng)\s+(.{5,420})$/i, q: m => m[1] + ' có tính chất hoặc đặc điểm gì?', a: m => m[2], tag: 'Tính chất', score: 98 },
   { re: /^(.{2,100}?)\s+có\s+(.{5,360})$/i, q: m => m[1] + ' có những tính chất nào?', a: m => m[2], tag: 'Tính chất', score: 88, only: /(đàn hồi|tính dẻo|cứng|dai|bền|trong suốt|cách điện|cách nhiệt|chịu nhiệt|chống|không tan|tan trong|thấm|mài mòn|giữ nhiệt|mềm mại|nhiệt độ|khối lượng riêng|nhiệt độ nóng chảy|độ tan)/i },
   { re: /^(.{2,100}?)\s+(?:gồm|bao gồm|được cấu tạo từ|được tạo từ|tạo từ|điều chế từ|được điều chế từ|tổng hợp từ)\s+(.{5,420})$/i, q: m => m[1] + ' được tạo thành từ những thành phần nào?', a: m => m[2], tag: 'Thành phần', score: 94 },
   { re: /^(.{2,100}?)\s+(?:được dùng|dùng|được ứng dụng|ứng dụng)\s+(?:để|làm|trong)\s+(.{5,420})$/i, q: m => m[1] + ' được dùng để làm gì?', a: m => m[2], tag: 'Ứng dụng', score: 86 },
   { re: /^(.{2,100}?)\s+(?:phản ứng|tham gia phản ứng)\s+(.{5,420})$/i, q: m => m[1] + ' tham gia phản ứng nào?', a: m => m[2], tag: 'Phản ứng', score: 82 },
 
-  { re: /^số oxi hóa của (.{2,100}?) trong (.{2,120}?) (?:là|bằng) (.{1,80})$/i, q: m => 'Số oxi hóa của ' + m[1] + ' trong ' + m[2] + ' là bao nhiêu?', a: m => m[3], tag: 'Số oxi hóa', score: 132 },
-  { re: /^(.{2,110}?)\s+(?:có công thức(?: phân tử| hóa học)?|được viết là|được kí hiệu là|được ký hiệu là)\s+(.{2,160})$/i, q: m => 'Công thức hoặc kí hiệu của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Công thức', score: 125 },
-  { re: /^đơn vị(?: đo)?(?: của)?\s+(.{2,110}?)\s+(?:là|bằng)\s+(.{2,80})$/i, q: m => 'Đơn vị đo của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Đơn vị', score: 120 },
-  { re: /^(?:nhiệt độ nóng chảy|nhiệt độ sôi) của (.{2,110}?) (?:là|bằng) (.{2,80})$/i, q: m => 'Nhiệt độ ' + (m[0].toLocaleLowerCase('vi').startsWith('nhiệt độ sôi') ? 'sôi' : 'nóng chảy') + ' của ' + m[1] + ' là bao nhiêu?', a: m => m[2], tag: 'Tính chất vật lí', score: 112 },
-  { re: /^(.{2,110}?)\s+(?:tan|hòa tan) trong (.{2,110})$/i, q: m => m[1] + ' tan trong môi trường nào?', a: m => m[2], tag: 'Tính chất', score: 92 }
+
 ];
 
 function generateOfflineCards(rawText, subject = 'Kiến thức chung', requestedCount = 10) {
