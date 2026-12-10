@@ -4,3 +4,23 @@
 @media(max-width:1050px){.sidebar{width:215px}.main{margin-left:215px}.content{padding:24px}.topbar{padding:0 24px}.deck-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.sidebar{width:260px;transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin:0}.mobile-only{display:inline-block}.topbar{padding:0 13px;height:75px}.content{padding:18px 13px}.stats-grid{grid-template-columns:repeat(2,1fr)}.overview-grid,.study-grid,.ai-grid{grid-template-columns:1fr}.footer{padding:18px 13px}}
 @media(max-width:480px){.content{padding:14px 10px}.welcome h2{font-size:18px}.welcome .brain{display:none}.stats-grid{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.deck-grid{gap:8px}.deck-card{padding:12px;min-height:130px}.flashcard{min-height:320px;padding:16px}.flash-body h2{font-size:18px}.flash-foot{flex-direction:column;align-items:start;gap:9px}.rating-grid{gap:5px}.toolbar,.form-grid{display:grid;grid-template-columns:1fr}.page-head{align-items:start;gap:10px;flex-direction:column}}
+
+/* ReMind automatic flashcard generation modes */
+.mode-info,.ollama-box{border:1px solid var(--line);border-radius:11px;padding:13px 14px;margin:12px 0;background:var(--panel2)}
+.mode-info{background:var(--green-soft);border-color:#cce9dc}
+.mode-info b,.ollama-head b{font-size:11px;color:var(--text)}
+.mode-info p,.ollama-head p{font-size:10px;color:var(--muted);line-height:1.55;margin:5px 0 0}
+.ollama-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.status-pill{font-size:9px;font-weight:700;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:6px 9px;white-space:nowrap}
+.status-pill.good{color:#167d5d;background:#e7f6ee;border-color:#ccebdc}
+.status-pill.warn{color:#a56c22;background:#fff6e6;border-color:#f1dfbd}
+.status-pill.bad{color:#b54b4b;background:#fff0f0;border-color:#f2d5d5}
+.ollama-box label{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:700;margin:12px 0}
+.ollama-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.ollama-buttons button{flex:1}
+.progress-wrap{margin-top:12px;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--panel)}
+.progress-label{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:var(--muted);margin-bottom:7px}
+.progress-wrap .track{height:8px}
+.ai-result .notice{margin:2px 0 0;padding:7px 9px;border-left:2px solid var(--green);background:var(--panel2);border-radius:4px}
+.ai-result .notice b{color:var(--text)}
+.ai-panel a{color:var(--green);font-weight:700}
