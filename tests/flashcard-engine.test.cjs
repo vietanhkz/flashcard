@@ -38,7 +38,7 @@ test('extracts reaction product when an arrow is present', () => {
 
 
 test('extracts oxidation number facts with the original numeric sign', () => {
-  const source = 'Số oxi hóa của oxygen trong H2O là −2.';
+  const source = 'Số oxi hóa của oxygen trong phân tử nước H2O thông thường là −2.';
   const cards = generateOfflineCards(source, 'Hóa học 12', 5);
   assert.ok(cards.some(card => card.question.includes('oxygen') && card.answer.includes('−2')));
 });
