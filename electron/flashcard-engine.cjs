@@ -17,6 +17,7 @@ const QUESTION_PATTERNS = [
   { re: /^đơn vị(?: đo)? của (.{2,110}?) (?:là|bằng) (.{2,80})$/i, q: m => 'Đơn vị đo của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Đơn vị', score: 120 },
   { re: /^(?:nhiệt độ nóng chảy|nhiệt độ sôi) của (.{2,110}?) (?:là|bằng) (.{2,80})$/i, q: m => 'Nhiệt độ ' + (m[0].toLocaleLowerCase('vi').startsWith('nhiệt độ sôi') ? 'sôi' : 'nóng chảy') + ' của ' + m[1] + ' là bao nhiêu?', a: m => m[2], tag: 'Tính chất vật lí', score: 112 },
   { re: /^(.{2,110}?)\s+(?:tan|hòa tan) trong (.{2,110})$/i, q: m => m[1] + ' tan trong môi trường nào?', a: m => m[2], tag: 'Tính chất', score: 92 }
+];
 
 function generateOfflineCards(rawText, subject = 'Kiến thức chung', requestedCount = 10) {
   const text = String(rawText || '').replace(/\r/g, '').replace(/\u00a0/g, ' ').slice(0, 90000);
