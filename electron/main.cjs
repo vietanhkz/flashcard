@@ -63,8 +63,9 @@ async function ollamaFetch(endpoint, options = {}) {
 }
 
 async function createOcrWorker() {
-  const { createWorker } = await import('tesseract.js');
-  return createWorker('vie+eng', 1, {
+  try {
+    const { createWorker } = await import('tesseract.js');
+    return await createWorker('vie+eng', 1, {
     cachePath: path.join(app.getPath('userData'), 'ocr-language-cache'),
     logger: message => {
       if (mainWindow && !mainWindow.isDestroyed()) {
@@ -74,7 +75,10 @@ async function createOcrWorker() {
         });
       }
     }
-  });
+    });
+  } catch (error) {
+    throw new Error('Không khởi tạo được OCR tiếng Việt. Hãy kết nối Internet để tải dữ liệu OCR lần đầu, sau đó ReMind sẽ lưu bộ nhận diện trên máy. Chi tiết: ' + String(error.message || error).slice(0, 220));
+  }
 }
 
 ipcMain.handle('remind:select-document', async () => {
@@ -115,7 +119,7 @@ ipcMain.handle('remind:select-document', async () => {
         const page = await pdf.getPage(n);
         const contents = await page.getTextContent();
         const pageText = contents.items.map(x => ('str' in x ? x.str + (x.hasEOL ? '\n' : ' ') : '')).join('').trim();
-        if (pageText.length >= 25) {
+        if (pageText.length >= 80) {
           text += pageText + '\n';
         } else {
           scannedPages.push({ page, pageNumber: n });
