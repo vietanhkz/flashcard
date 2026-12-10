@@ -52,10 +52,11 @@ data.decks.forEach((d,i)=>{
  if(!d.icon)d.icon=s.icon;
  if(!d.color)d.color=s.ink;
  if(!d.description)d.description='';
+ if(typeof d.iconImage!=='string')d.iconImage=null;
  d.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false},d.settings||{});
 });
 data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='string')c.image=null;if(typeof c.answerImage!=='string')c.answerImage=null});
-let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,session=null,quizState=null;
+let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,pendingDeckIconImage=null,session=null,quizState=null;
 
 function inferSubject(name){
  const n=String(name||'').toLowerCase();
@@ -68,6 +69,14 @@ function inferSubject(name){
  return 'Khác';
 }
 function subjectInfo(name){return SUBJECTS.find(x=>x.name===name)||SUBJECTS[6]}
+function safeDeckImage(value){
+ const image=String(value||'');
+ return /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(image)&&image.length<1500000?image:'';
+}
+function deckIconMarkup(deck){
+ const image=safeDeckImage(deck?.iconImage);
+ return image?'<img class="deck-logo-img" src="'+image+'" alt="">':esc(deck?.icon||subjectInfo(deck?.subject).icon);
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){notify('Bộ nhớ gần đầy. Hãy giảm dung lượng ảnh trong flashcard hoặc xuất bản sao lưu.');}}
 function notify(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3000)}
@@ -108,7 +117,7 @@ function subjectTiles(){
 }
 function deckCard(d){
  const cards=data.cards.filter(c=>c.deckId===d.id),learned=cards.filter(c=>c.reps>=2).length,pct=cards.length?Math.round(learned/cards.length*100):0;
- return '<article class="deck-card-v2" style="--deck-color:'+esc(d.color)+'"><div class="deck-card-head"><div class="deck-art">'+esc(d.icon||subjectInfo(d.subject).icon)+'</div><button class="kebab" data-edit-deck="'+d.id+'" title="Tùy chỉnh">⋮</button></div><div class="deck-title-line"><h3>'+esc(d.name)+'</h3><span class="subject-mini">'+esc(d.subject||'Khác')+'</span></div><p class="deck-count">'+cards.length+' thẻ · '+cards.filter(c=>c.dueAt<=now()).length+' đến hạn</p><div class="deck-progress"><div class="progress-track"><i style="width:'+pct+'%"></i></div><small>Đã học '+pct+'%</small></div><div class="deck-card-actions"><button class="text-btn" data-use-deck="'+d.id+'">Ôn bộ này →</button><button class="icon-btn" data-edit-deck="'+d.id+'" title="Chỉnh sửa bộ thẻ">✎</button></div></article>';
+ return '<article class="deck-card-v2" style="--deck-color:'+esc(d.color)+'"><div class="deck-card-head"><div class="deck-art">'+deckIconMarkup(d)+'</div><button class="kebab" data-edit-deck="'+d.id+'" title="Tùy chỉnh">⋮</button></div><div class="deck-title-line"><h3>'+esc(d.name)+'</h3><span class="subject-mini">'+esc(d.subject||'Khác')+'</span></div><p class="deck-count">'+cards.length+' thẻ · '+cards.filter(c=>c.dueAt<=now()).length+' đến hạn</p><div class="deck-progress"><div class="progress-track"><i style="width:'+pct+'%"></i></div><small>Đã học '+pct+'%</small></div><div class="deck-card-actions"><button class="text-btn" data-use-deck="'+d.id+'">Ôn bộ này →</button><button class="icon-btn" data-edit-deck="'+d.id+'" title="Chỉnh sửa bộ thẻ">✎</button></div></article>';
 }
 function modeTiles(){
  return '<div class="mode-tiles">'+MODES.map(m=>'<button class="mode-tile '+m.color+(data.studyPrefs.mode===m.id?' active':'')+'" data-mode="'+m.id+'"><span>'+m.icon+'</span><b>'+m.name+'</b><small>'+m.sub+'</small></button>').join('')+'</div>';
@@ -116,7 +125,7 @@ function modeTiles(){
 function deckSelection(){
  const ids=getSelectedDeckIds();
  return '<div class="session-deck-list"><div class="session-list-top"><b>Chọn bộ thẻ để ôn tập</b><button class="text-btn" id="select-all-decks">Chọn tất cả</button></div>'+
- data.decks.map(d=>'<label class="session-deck-row"><input type="checkbox" data-session-deck="'+d.id+'" '+(ids.includes(d.id)?'checked':'')+'><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+esc(d.icon||subjectInfo(d.subject).icon)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button type="button" class="icon-btn" data-edit-deck="'+d.id+'" title="Thiết lập bộ thẻ">⚙</button></label>').join('')+
+ data.decks.map(d=>'<label class="session-deck-row"><input type="checkbox" data-session-deck="'+d.id+'" '+(ids.includes(d.id)?'checked':'')+'><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button type="button" class="icon-btn" data-edit-deck="'+d.id+'" title="Thiết lập bộ thẻ">⚙</button></label>').join('')+
  '<button class="add-deck-inline" data-action="add-deck">＋ Thêm bộ thẻ</button></div>';
 }
 function studySettings(){
@@ -129,7 +138,7 @@ function autoCreatePanel(){
 function selectedDeckPanel(){
  const ids=getSelectedDeckIds(),d=data.decks.find(x=>x.id===ids[0]);
  if(!d)return '<div class="panel"><h3>Tùy chỉnh bộ thẻ</h3><p class="sub">Chọn một bộ thẻ để thiết lập.</p></div>';
- return '<div class="panel deck-custom-panel"><div class="panel-title"><span>☷</span><h3>Tùy chỉnh bộ thẻ</h3></div><div class="selected-deck-mini"><span class="deck-art small">'+esc(d.icon)+'</span><div><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ · '+esc(d.subject)+'</small></div><button class="icon-btn" data-edit-deck="'+d.id+'">✎</button></div><button class="setting-link" data-edit-deck="'+d.id+'">✎ Chỉnh sửa thông tin, màu, biểu tượng, ảnh bìa</button><button class="setting-link" data-go="cards">▤ Quản lý thẻ (thêm, sửa, xóa, chèn ảnh)</button><button class="setting-link" data-edit-deck="'+d.id+'">⚙ Thiết lập ôn tập riêng</button><button class="setting-link" data-go="cards">◇ Gắn thẻ tag và phân nhóm</button><button class="setting-link" id="merge-selected">⤨ Trộn với bộ thẻ khác</button></div>';
+ return '<div class="panel deck-custom-panel"><div class="panel-title"><span>☷</span><h3>Tùy chỉnh bộ thẻ</h3></div><div class="selected-deck-mini"><span class="deck-art small">'+deckIconMarkup(d)+'</span><div><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ · '+esc(d.subject)+'</small></div><button class="icon-btn" data-edit-deck="'+d.id+'">✎</button></div><button class="setting-link" data-edit-deck="'+d.id+'">✎ Chỉnh sửa thông tin, màu, biểu tượng, ảnh bìa</button><button class="setting-link" data-go="cards">▤ Quản lý thẻ (thêm, sửa, xóa, chèn ảnh)</button><button class="setting-link" data-edit-deck="'+d.id+'">⚙ Thiết lập ôn tập riêng</button><button class="setting-link" data-go="cards">◇ Gắn thẻ tag và phân nhóm</button><button class="setting-link" id="merge-selected">⤨ Trộn với bộ thẻ khác</button></div>';
 }
 function overview(){
  const filtered=data.decks.filter(d=>activeSubject==='Tất cả'||d.subject===activeSubject);
@@ -152,7 +161,7 @@ function cardsPage(){
  return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
  '<div class="toolbar"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
  '<div class="card-list-v2">'+(list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(c.image?'<img src="'+c.image+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+c.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('')||'<div class="empty">Không có flashcard phù hợp.</div>')+'</div>'+
- '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+esc(d.icon)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
+ '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
 }
 function aiPage(){
  return pageHead('Tạo flashcards tự động','Tạo thẻ từ file, văn bản hoặc ảnh. Không cần ChatGPT API.','<span class="pill">Offline · Free</span>')+
@@ -170,7 +179,7 @@ function statsPage(){
  const learned=data.cards.filter(c=>c.reps>=2).length,pct=Math.round(learned/Math.max(1,data.cards.length)*100);
  return pageHead('Thống kê học tập','Theo dõi sự tiến bộ theo từng môn và từng bộ thẻ.')+statCards()+
  '<div class="panel"><h3>Hoạt động 7 ngày</h3><p class="sub">Số lượt ôn tập theo ngày</p>'+chart()+'</div>'+
- '<div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{const cards=data.cards.filter(c=>c.deckId===d.id),k=cards.filter(c=>c.reps>=2).length;return '<div class="deck-progress-row"><div class="meta"><span>'+esc(d.icon)+'</span><b>'+esc(d.name)+'</b><span>'+k+'/'+cards.length+' thẻ</span></div><div class="track"><div class="fill" style="width:'+(cards.length?k/cards.length*100:0)+'%;background:'+d.color+'"></div></div></div>'}).join('')+'</div>';
+ '<div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{const cards=data.cards.filter(c=>c.deckId===d.id),k=cards.filter(c=>c.reps>=2).length;return '<div class="deck-progress-row"><div class="meta"><span class="deck-stat-icon">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><span>'+k+'/'+cards.length+' thẻ</span></div><div class="track"><div class="fill" style="width:'+(cards.length?k/cards.length*100:0)+'%;background:'+d.color+'"></div></div></div>'}).join('')+'</div>';
 }
 function settingsPage(){
  return pageHead('Cài đặt','Tùy chỉnh trải nghiệm và sao lưu dữ liệu.')+
@@ -181,29 +190,35 @@ function settingsPage(){
 /* ---------- Deck settings and visual identity ---------- */
 function openDeckModal(deckId){
  const existing=data.decks.find(d=>d.id===deckId);
- const d=existing||{id:null,name:'',subject:'Hóa học',icon:'⚗️',color:'#239b78',description:'',settings:{dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false}};
+ const d=existing||{id:null,name:'',subject:'Hóa học',icon:'⚗️',color:'#239b78',description:'',iconImage:null,settings:{dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false}};
  d.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false},d.settings||{});
  const subject=subjectInfo(d.subject);
+ pendingDeckIconImage=safeDeckImage(d.iconImage);
  const modal=document.createElement('div');modal.className='modal-backdrop';modal.id='editor-modal';
  modal.innerHTML='<div class="modal-card"><div class="modal-head"><div><div class="eyebrow">DECK CUSTOMIZATION</div><h2>'+(existing?'Tùy chỉnh bộ thẻ':'Tạo bộ thẻ mới')+'</h2></div><button class="icon-btn" id="close-modal">×</button></div>'+
  '<form id="deck-form"><label>Tên bộ thẻ<input class="field" id="deck-edit-name" maxlength="80" required value="'+esc(d.name)+'" placeholder="Ví dụ: Polymer – Hóa 12"></label>'+
  '<div class="form-grid"><label>Môn học<select id="deck-edit-subject">'+SUBJECTS.map(s=>'<option value="'+esc(s.name)+'" '+(d.subject===s.name?'selected':'')+'>'+s.icon+' '+esc(s.name)+'</option>').join('')+'</select></label><label>Màu chủ đạo<input type="color" class="field color-field" id="deck-edit-color" value="'+esc(d.color||subject.ink)+'"></label></div>'+
  '<label>Biểu tượng bộ thẻ</label><div class="icon-picker">'+ICONS.map(icon=>'<button type="button" class="icon-choice '+(icon===d.icon?'active':'')+'" data-icon-choice="'+esc(icon)+'">'+icon+'</button>').join('')+'</div>'+
+ '<div class="deck-logo-uploader"><div class="deck-logo-preview" id="deck-logo-preview">'+(pendingDeckIconImage?'<img src="'+pendingDeckIconImage+'" alt="Logo bộ thẻ">':'<span>'+esc(d.icon||subject.icon)+'</span>')+'</div><div class="deck-logo-controls"><b>Logo ảnh riêng</b><input class="field" id="deck-logo-file" type="file" accept="image/png,image/jpeg,image/webp"><button class="text-btn" type="button" id="deck-logo-remove">Gỡ logo ảnh</button><small>Ảnh được nén và lưu cục bộ cùng bộ thẻ.</small></div></div>'+
  '<label>Mô tả<input class="field" id="deck-edit-description" maxlength="160" value="'+esc(d.description||'')+'" placeholder="Mô tả ngắn về nội dung bộ thẻ"></label>'+
  '<div class="form-grid"><label>Mục tiêu ôn mỗi ngày<input class="field" type="number" min="1" max="200" id="deck-daily-goal" value="'+Number(d.settings.dailyGoal||20)+'"></label><label>Số thẻ tối đa mỗi phiên<input class="field" type="number" min="1" max="200" id="deck-session-limit" value="'+Number(d.settings.sessionLimit||20)+'"></label></div>'+
  '<div class="form-grid"><label>Chế độ ôn mặc định<select id="deck-practice-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(d.settings.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Thứ tự thẻ<select id="deck-practice-order"><option value="random" '+(d.settings.order==='random'?'selected':'')+'>Trộn ngẫu nhiên</option><option value="deck" '+(d.settings.order==='deck'?'selected':'')+'>Theo thứ tự bộ thẻ</option><option value="due" '+(d.settings.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label></div>'+
  '<div class="form-grid"><label class="check-setting"><input type="checkbox" id="deck-due-only" '+(d.settings.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label><label class="check-setting"><input type="checkbox" id="deck-weak-only" '+(d.settings.weakOnly?'checked':'')+'> Chỉ ôn thẻ còn yếu</label></div>'+
  '<div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Hủy</button><button class="primary-btn">Lưu bộ thẻ</button></div></form></div>';
  document.body.appendChild(modal);let selectedIcon=d.icon||subject.icon;
+ const logoFile=modal.querySelector('#deck-logo-file'),logoPreview=modal.querySelector('#deck-logo-preview');
+ logoFile.onchange=async()=>{const file=logoFile.files[0];if(!file)return;try{pendingDeckIconImage=await compressImage(file);logoPreview.innerHTML='<img src="'+pendingDeckIconImage+'" alt="Logo bộ thẻ">'}catch(error){notify(error.message)}};
+ modal.querySelector('#deck-logo-remove').onclick=()=>{pendingDeckIconImage=null;logoFile.value='';logoPreview.innerHTML='<span>'+esc(selectedIcon)+'</span>'};
  modal.querySelectorAll('[data-icon-choice]').forEach(b=>b.onclick=()=>{selectedIcon=b.dataset.iconChoice;modal.querySelectorAll('[data-icon-choice]').forEach(x=>x.classList.toggle('active',x===b))});
- modal.querySelector('#close-modal').onclick=modal.querySelector('#cancel-modal').onclick=()=>modal.remove();
+ const closeDeckModal=()=>{modal.remove();pendingDeckIconImage=null};
+ modal.querySelector('#close-modal').onclick=modal.querySelector('#cancel-modal').onclick=closeDeckModal;
  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  modal.querySelector('#deck-form').onsubmit=e=>{
   e.preventDefault();
   const name=modal.querySelector('#deck-edit-name').value.trim(),sub=modal.querySelector('#deck-edit-subject').value;
-  const obj={id:d.id||uid(),name,subject:sub,icon:selectedIcon,color:modal.querySelector('#deck-edit-color').value,description:modal.querySelector('#deck-edit-description').value.trim(),settings:{dailyGoal:Math.max(1,Number(modal.querySelector('#deck-daily-goal').value)||20),sessionLimit:Math.max(1,Number(modal.querySelector('#deck-session-limit').value)||20),mode:modal.querySelector('#deck-practice-mode').value,order:modal.querySelector('#deck-practice-order').value,dueOnly:modal.querySelector('#deck-due-only').checked,weakOnly:modal.querySelector('#deck-weak-only').checked},createdAt:d.createdAt||now()};
+  const obj={id:d.id||uid(),name,subject:sub,icon:selectedIcon,iconImage:pendingDeckIconImage,color:modal.querySelector('#deck-edit-color').value,description:modal.querySelector('#deck-edit-description').value.trim(),settings:{dailyGoal:Math.max(1,Number(modal.querySelector('#deck-daily-goal').value)||20),sessionLimit:Math.max(1,Number(modal.querySelector('#deck-session-limit').value)||20),mode:modal.querySelector('#deck-practice-mode').value,order:modal.querySelector('#deck-practice-order').value,dueOnly:modal.querySelector('#deck-due-only').checked,weakOnly:modal.querySelector('#deck-weak-only').checked},createdAt:d.createdAt||now()};
   if(existing){Object.assign(existing,obj)}else{data.decks.push(obj);data.studyPrefs.selectedDeckIds.push(obj.id);data.studyPrefs.selectionConfigured=true}
-  save();modal.remove();render();notify(existing?'Đã cập nhật bộ thẻ.':'Đã tạo bộ thẻ mới.');
+  save();modal.remove();pendingDeckIconImage=null;render();notify(existing?'Đã cập nhật bộ thẻ.':'Đã tạo bộ thẻ mới.');
  };
 }
 function openCardModal(cardId){
