@@ -14,7 +14,7 @@ const QUESTION_PATTERNS = [
 
   { re: /^số oxi hóa của (.{2,100}?) trong (.{2,120}?) (?:là|bằng) (.{1,80})$/i, q: m => 'Số oxi hóa của ' + m[1] + ' trong ' + m[2] + ' là bao nhiêu?', a: m => m[3], tag: 'Số oxi hóa', score: 132 },
   { re: /^(.{2,110}?)\s+(?:có công thức(?: phân tử| hóa học)?|được viết là|được kí hiệu là|được ký hiệu là)\s+(.{2,160})$/i, q: m => 'Công thức hoặc kí hiệu của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Công thức', score: 125 },
-  { re: /^đơn vị(?: đo)?(?: của)?\\s+(.{2,110}?)\\s+(?:là|bằng)\\s+(.{2,80})$/i, q: m => 'Đơn vị đo của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Đơn vị', score: 120 },
+  { re: /^đơn vị(?: đo)?(?: của)?\s+(.{2,110}?)\s+(?:là|bằng)\s+(.{2,80})$/i, q: m => 'Đơn vị đo của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Đơn vị', score: 120 },
   { re: /^(?:nhiệt độ nóng chảy|nhiệt độ sôi) của (.{2,110}?) (?:là|bằng) (.{2,80})$/i, q: m => 'Nhiệt độ ' + (m[0].toLocaleLowerCase('vi').startsWith('nhiệt độ sôi') ? 'sôi' : 'nóng chảy') + ' của ' + m[1] + ' là bao nhiêu?', a: m => m[2], tag: 'Tính chất vật lí', score: 112 },
   { re: /^(.{2,110}?)\s+(?:tan|hòa tan) trong (.{2,110})$/i, q: m => m[1] + ' tan trong môi trường nào?', a: m => m[2], tag: 'Tính chất', score: 92 }
 ];
