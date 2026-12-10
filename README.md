@@ -1,54 +1,70 @@
-# ReMind Desktop 1.1.0
+# ReMind Desktop 2.0
 
-Ứng dụng desktop flashcard với lặp lại ngắt quãng, tạo thẻ tự động từ tài liệu, lưu dữ liệu cục bộ.
+ReMind là ứng dụng flashcard desktop trên Windows, tập trung vào học theo môn/bộ thẻ, ôn tập trộn, câu hỏi lý thuyết và tạo thẻ offline.
 
-## Hai cách tự động tạo flashcard
+## Điểm mới trong 2.0
 
-### 1. Offline miễn phí, không cần AI / API
-- Chọn **AI tạo thẻ** trong ReMind.
-- Để phương pháp là **Tự động miễn phí – chạy offline**.
-- Dán nội dung hoặc chọn PDF, DOCX, TXT, MD, CSV.
-- Bộ máy tại máy nhận diện câu định nghĩa, tính chất, thành phần, ứng dụng, phương trình và tạo thẻ điền khuyết.
-- Kết quả có đoạn trích nguồn để kiểm tra trước khi lưu.
+### 1. Ôn tập theo môn và bộ thẻ
+- Nhóm bộ thẻ theo Vật lí, Hóa học, Sinh học, Toán học, Ngữ văn, Tiếng Anh và Khác.
+- Có bộ minh họa SVG riêng theo môn để nhận biết nhanh bằng hình ảnh.
+- Tạo/chỉnh sửa bộ thẻ: tên, môn, mô tả, màu, biểu tượng, mục tiêu ôn tập và giới hạn số thẻ mỗi phiên.
+- Chọn nhiều bộ thẻ cùng lúc và trộn chúng vào một phiên ôn tập.
+- Tùy chọn số câu, thứ tự ngẫu nhiên/theo bộ/ưu tiên đến hạn và chỉ ôn thẻ đến hạn.
 
-Đây là bộ trích xuất theo quy tắc, không phải LLM. Chất lượng phụ thuộc cách tài liệu được trình bày; PDF scan cần OCR riêng.
+### 2. Bốn chế độ ôn tập lý thuyết
+- Flashcard: lật thẻ, chấm Again / Hard / Good / Easy.
+- Nhiều lựa chọn: tạo các lựa chọn nhiễu từ đáp án trong cùng bộ thẻ.
+- Điền khuyết: ẩn một từ khóa trong đáp án để người học tự điền.
+- Đúng / Sai: tạo nhận định đúng hoặc dùng đáp án khác trong bộ thẻ làm nhận định sai.
+- Luyện tập hỗn hợp: xoay vòng các chế độ trên.
 
-### 2. AI mã nguồn mở chạy cục bộ bằng Ollama
-1. Cài Ollama cho Windows tại https://ollama.com/download/windows.
-2. Mở Ollama một lần để dịch vụ local khởi động.
-3. Mở ReMind → **AI tạo thẻ** → chọn **AI mã nguồn mở – Ollama**.
-4. Bấm **Kiểm tra Ollama**. Nhập model mặc định `qwen2.5:1.5b`.
-5. Nếu chưa có model, bấm **Tải model về máy**. ReMind hiển thị tiến độ tải.
-6. Khi trạng thái báo đã có model, chọn số thẻ và bấm Tạo.
+Câu hỏi trắc nghiệm/đúng-sai/điền khuyết được sinh từ dữ liệu flashcard hiện có; người dùng nên kiểm tra nội dung và đáp án gốc trước khi ôn.
 
-Ollama phục vụ model qua API local tại `127.0.0.1:11434`. Nội dung không gửi đến ChatGPT hoặc API đám mây. Việc tải model cần Internet lần đầu; sau khi tải xong, việc sinh thẻ chạy cục bộ. Model cần RAM/CPU phù hợp và có thể chậm trên máy cấu hình thấp.
+### 3. Tạo thẻ tự động và OCR
+- Bộ máy offline nhận diện định nghĩa, tính chất, công thức, monomer, thành phần, ứng dụng, phản ứng, bảng và định dạng đề cương.
+- Đọc PDF có lớp văn bản, DOCX, TXT, Markdown, CSV.
+- OCR ảnh PNG/JPG/WEBP/BMP và trang PDF scan bằng Tesseract.js, ngôn ngữ Vietnamese + English.
+- OCR dùng dữ liệu ngôn ngữ lưu trong hồ sơ ứng dụng. Lần đầu cần Internet để tải bộ dữ liệu; sau đó có thể OCR offline.
+- PDF scan giới hạn OCR tối đa 20 trang không có lớp chữ trong một lần nhập để tránh treo máy.
+- Thẻ được hiển thị kèm đoạn nguồn để kiểm tra trước khi lưu.
+- Ollama vẫn có thể được dùng như lựa chọn AI cục bộ mã nguồn mở; không cần OpenAI API Key.
 
-## Tính năng còn lại
-- Quản lý môn học, bộ thẻ và flashcards.
-- Ôn tập Again / Hard / Good / Easy theo lịch SM-2-inspired.
-- Thống kê, giao diện sáng/tối.
-- Nhập tài liệu PDF, DOCX, TXT, Markdown, CSV.
-- Xuất/nhập bản sao lưu JSON.
-- Dữ liệu học tập lưu cục bộ trên PC.
+Bộ máy offline là bộ trích xuất theo quy tắc, không phải mô hình ngôn ngữ lớn. Nó không tự bịa câu trả lời nhưng chất lượng phụ thuộc cấu trúc tài liệu và chất lượng OCR. Tài liệu có chữ viết tay, ảnh mờ, bảng phức tạp có thể cần chỉnh sửa thủ công.
 
-## Công nghệ và bảo mật
-- Electron, renderer không có Node integration; context isolation và sandbox bật.
-- Cầu nối IPC chỉ phơi bày các hành động cần thiết.
-- Bộ máy offline không gọi mạng.
-- Ollama được gọi qua loopback `127.0.0.1`.
-- Không cần OpenAI API Key; tính năng OpenAI API cũ được thay bằng offline/Ollama.
+### 4. Hình ảnh trong flashcard
+- Chèn ảnh ở mặt trước và mặt sau.
+- Tự động thu nhỏ và nén ảnh để giảm dung lượng.
+- Ảnh lưu cùng dữ liệu flashcard trên máy tính.
 
-## Build và kiểm thử
-Node.js 20+:
+## Cài đặt AI local (tùy chọn)
+1. Cài Ollama cho Windows: https://ollama.com/download/windows
+2. Mở Ollama, vào ReMind → Tạo thẻ tự động → chọn AI cục bộ.
+3. Kiểm tra Ollama, tải model (ví dụ `qwen2.5:1.5b`) và tạo flashcard.
+
+Sau khi model được tải, việc tạo thẻ chạy local trên máy; không phát sinh phí API. Model cần RAM/CPU phù hợp.
+
+## Build Windows
+- Electron 45.7.0
+- electron-builder 26.18.1
+- Node.js 24
+
 ```bash
 npm install
 npm test
 npm start
 npm run dist:win
 ```
-GitHub Actions chạy kiểm thử offline trước khi tạo Windows NSIS installer.
+
+GitHub Actions chạy kiểm tra cú pháp, test bộ máy offline, rồi đóng gói NSIS `ReMind-2.0.0-Setup.exe`.
+
+## Dữ liệu và bảo mật
+- Flashcard, ảnh, lịch ôn và thống kê lưu trong hồ sơ ứng dụng cục bộ.
+- Xuất/nhập backup JSON từ trang Cài đặt.
+- Electron bật context isolation, sandbox và tắt Node integration trong renderer.
+- OCR chạy local; model OCR tải lần đầu từ internet và được cache trên máy.
+- Ollama chỉ được gọi qua loopback `127.0.0.1:11434`.
 
 ## Lưu ý
-- Model mặc định `qwen2.5:1.5b` cần tải về một lần; dung lượng có thể thay đổi theo bản phát hành của model.
-- Model local không mất phí API, nhưng sử dụng tài nguyên máy tính và điện năng.
-- Windows installer chưa ký số thương mại; SmartScreen có thể hiển thị cảnh báo.
+- Installer chưa ký số thương mại nên Windows SmartScreen có thể cảnh báo ứng dụng chưa nhận diện.
+- PDF scan OCR chỉ xử lý tối đa 20 trang scan trong một lần nhập; PDF nhiều trang còn lại có thể chia thành nhiều phần.
+- Ảnh/scan chất lượng thấp hoặc chữ viết tay không đảm bảo OCR chính xác.
