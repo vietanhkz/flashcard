@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Install packages
         run: npm install --no-audit --no-fund
+      - name: Test offline flashcard generator
+        run: npm test
       - name: Build Windows installer
         run: npm run dist:win
       - name: Upload setup executable
