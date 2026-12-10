@@ -1,54 +1,64 @@
-# ReMind Desktop 1.1.0
+# ReMind Desktop 2.1.0
 
-Ứng dụng desktop flashcard với lặp lại ngắt quãng, tạo thẻ tự động từ tài liệu, lưu dữ liệu cục bộ.
+Ứng dụng desktop flashcard, lặp lại ngắt quãng và tạo thẻ học tập trên máy tính. Dữ liệu bộ thẻ, tiến độ và ảnh được lưu cục bộ trên PC.
 
-## Hai cách tự động tạo flashcard
+## Nâng cấp trong 2.1.0
 
-### 1. Offline miễn phí, không cần AI / API
+- Phân loại bộ thẻ theo môn học, biểu tượng, màu sắc và tên bộ.
+- Mỗi bộ thẻ có chế độ ôn mặc định, thứ tự, giới hạn câu hỏi, mục tiêu ngày, lọc thẻ đến hạn và thẻ còn yếu.
+- Chọn nhiều bộ thẻ để trộn kiến thức trong cùng một phiên. Bỏ chọn hết được xử lý rõ ràng, không tự đổi thành chọn tất cả.
+- Flashcard, trắc nghiệm nhiều lựa chọn, điền khuyết, đúng/sai và luyện tập hỗn hợp.
+- MCQ lấy đáp án nhiễu từ các bộ thẻ đang chọn, ưu tiên cùng bộ/cùng môn; không bịa đáp án nếu thiếu nguồn.
+- Nhận định sai chỉ được tạo khi có phép biến đổi từ khóa/số liệu có quy tắc. Nếu không đủ căn cứ, phiên tự chuyển sang điền khuyết.
+- Chuẩn hóa câu trả lời có giữ dấu +, −, dấu thập phân và ký hiệu công thức.
+- Flashcard hỗ trợ ảnh riêng cho mặt trước và mặt sau; ảnh được thu nhỏ/nén trước khi lưu.
+- Đọc PDF có tái dựng dòng/cột theo tọa độ chữ; đọc DOCX giữ lại dòng trong bảng để bộ máy trích thẻ có thể hiểu cặp tiêu đề–giá trị.
+
+## Tạo flashcard tự động
+
+### 1. Offline miễn phí, không cần API
+
 - Chọn **AI tạo thẻ** trong ReMind.
-- Để phương pháp là **Tự động miễn phí – chạy offline**.
+- Chọn **Tự động miễn phí – chạy offline**.
 - Dán nội dung hoặc chọn PDF, DOCX, TXT, MD, CSV.
-- Bộ máy tại máy nhận diện câu định nghĩa, tính chất, thành phần, ứng dụng, phương trình và tạo thẻ điền khuyết.
-- Kết quả có đoạn trích nguồn để kiểm tra trước khi lưu.
+- Bộ trích xuất nhận diện định nghĩa, tính chất, công thức, số oxi hóa, đơn vị, ứng dụng, monomer và bảng có cấu trúc.
+- Kết quả có trích đoạn nguồn để kiểm tra trước khi lưu.
 
-Đây là bộ trích xuất theo quy tắc, không phải LLM. Chất lượng phụ thuộc cách tài liệu được trình bày; PDF scan cần OCR riêng.
+Lưu ý: đây là bộ trích xuất theo quy tắc, không phải mô hình ngôn ngữ. Nó không hiểu mọi cách trình bày tài liệu; PDF scan/ảnh cần OCR. Hãy kiểm tra nội dung, đặc biệt là công thức và bảng, trước khi lưu bộ thẻ.
 
 ### 2. AI mã nguồn mở chạy cục bộ bằng Ollama
+
 1. Cài Ollama cho Windows tại https://ollama.com/download/windows.
-2. Mở Ollama một lần để dịch vụ local khởi động.
+2. Mở Ollama để dịch vụ local khởi động.
 3. Mở ReMind → **AI tạo thẻ** → chọn **AI mã nguồn mở – Ollama**.
-4. Bấm **Kiểm tra Ollama**. Nhập model mặc định `qwen2.5:1.5b`.
-5. Nếu chưa có model, bấm **Tải model về máy**. ReMind hiển thị tiến độ tải.
-6. Khi trạng thái báo đã có model, chọn số thẻ và bấm Tạo.
+4. Bấm **Kiểm tra Ollama**. Model mặc định là `qwen2.5:1.5b`.
+5. Nếu chưa có model, bấm **Tải model về máy**.
+6. Khi model đã sẵn sàng, chọn số thẻ và bấm Tạo.
 
-Ollama phục vụ model qua API local tại `127.0.0.1:11434`. Nội dung không gửi đến ChatGPT hoặc API đám mây. Việc tải model cần Internet lần đầu; sau khi tải xong, việc sinh thẻ chạy cục bộ. Model cần RAM/CPU phù hợp và có thể chậm trên máy cấu hình thấp.
-
-## Tính năng còn lại
-- Quản lý môn học, bộ thẻ và flashcards.
-- Ôn tập Again / Hard / Good / Easy theo lịch SM-2-inspired.
-- Thống kê, giao diện sáng/tối.
-- Nhập tài liệu PDF, DOCX, TXT, Markdown, CSV.
-- Xuất/nhập bản sao lưu JSON.
-- Dữ liệu học tập lưu cục bộ trên PC.
+Ollama chạy model tại `127.0.0.1:11434`. Việc tải ứng dụng/model cần Internet lần đầu; sau khi cài đặt xong, khâu sinh thẻ có thể chạy local. Model cần RAM/CPU phù hợp.
 
 ## Công nghệ và bảo mật
-- Electron, renderer không có Node integration; context isolation và sandbox bật.
-- Cầu nối IPC chỉ phơi bày các hành động cần thiết.
-- Bộ máy offline không gọi mạng.
-- Ollama được gọi qua loopback `127.0.0.1`.
-- Không cần OpenAI API Key; tính năng OpenAI API cũ được thay bằng offline/Ollama.
+
+- Electron 45, Chromium/Node.js tích hợp theo bản Electron.
+- PDF.js, Mammoth và Tesseract.js để đọc tài liệu/OCR.
+- Không tải JavaScript/CSS từ CDN trong renderer.
+- Renderer chạy với `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, CSP hạn chế.
+- IPC kiểm tra sender frame trước khi xử lý. External navigation bị chặn; chỉ link trang tải Ollama chính thức được mở ngoài.
+- Dữ liệu học tập lưu trong localStorage của ứng dụng; nên xuất bản sao lưu JSON định kỳ.
 
 ## Build và kiểm thử
-Node.js 20+:
+
+Yêu cầu Node.js 24:
+
 ```bash
 npm install
 npm test
 npm start
 npm run dist:win
 ```
-GitHub Actions chạy kiểm thử offline trước khi tạo Windows NSIS installer.
 
-## Lưu ý
-- Model mặc định `qwen2.5:1.5b` cần tải về một lần; dung lượng có thể thay đổi theo bản phát hành của model.
-- Model local không mất phí API, nhưng sử dụng tài nguyên máy tính và điện năng.
-- Windows installer chưa ký số thương mại; SmartScreen có thể hiển thị cảnh báo.
+GitHub Actions kiểm tra cú pháp JavaScript, chạy unit test và tạo Windows NSIS installer cho nhánh nâng cấp.
+
+## Lưu ý về OCR và độ chính xác
+
+OCR tiếng Việt có thể cần tải dữ liệu ngôn ngữ lần đầu. Văn bản viết tay, ảnh mờ, bố cục nhiều cột hoặc bảng phức tạp có thể được nhận dạng sai. Các câu hỏi tự động luôn cần được rà soát với tài liệu gốc.
