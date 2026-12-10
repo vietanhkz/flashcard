@@ -1,117 +1,110 @@
 'use strict';
 
-/**
- * Deterministic local flashcard drafting.
- * Answers are extracted from source sentences; no model, API, or network is used.
- */
-function generateOfflineCards(rawText, subject = 'Kiến thức chung', requestedCount = 10) {
-  const text = String(rawText || '').replace(/\r/g, '').slice(0, 60000);
-  const count = Math.min(50, Math.max(1, Number(requestedCount) || 10));
-  if (text.trim().length < 40) throw new Error('Tài liệu quá ngắn. Hãy chọn tài liệu có nội dung văn bản.');
+const QUESTION_PATTERNS = [
+  { re: /^(?:tính chất vật lí|tính chất vật lý)\s+của\s+(.{2,100})\s*[:：]\s*(.{8,500})$/i, q: m => 'Tính chất vật lí của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Tính chất vật lí', score: 120 },
+  { re: /^tính chất hóa học\s+của\s+(.{2,100})\s*[:：]\s*(.{8,500})$/i, q: m => 'Tính chất hóa học của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Tính chất hóa học', score: 120 },
+  { re: /^(?:công thức|ctpt|công thức phân tử)\s+(?:của\s+)?(.{2,100}?)\s+(?:là|:)\s*(.{2,180})$/i, q: m => 'Công thức của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Công thức', score: 118 },
+  { re: /^monomer\s+(?:của\s+)?(.{2,100}?)\s+(?:là|gồm|:)\s*(.{3,180})$/i, q: m => 'Monomer của ' + m[1] + ' là gì?', a: m => m[2], tag: 'Monomer', score: 115 },
+  { re: /^(.{2,110}?)\s+(?:là|được gọi là|còn gọi là|có tên là)\s+(.{5,420})$/i, q: m => m[1] + ' là gì?', a: m => m[2], tag: 'Định nghĩa', score: 100 },
+  { re: /^(.{2,100}?)\s+(?:có tính chất|có đặc điểm|đặc trưng bởi|có khả năng)\s+(.{5,420})$/i, q: m => m[1] + ' có tính chất hoặc đặc điểm gì?', a: m => m[2], tag: 'Tính chất', score: 98 },
+  { re: /^(.{2,100}?)\s+có\s+(.{5,360})$/i, q: m => m[1] + ' có những tính chất nào?', a: m => m[2], tag: 'Tính chất', score: 88, only: /(đàn hồi|tính dẻo|cứng|dai|bền|trong suốt|cách điện|cách nhiệt|chịu nhiệt|chống|không tan|tan trong|thấm|mài mòn|giữ nhiệt|mềm mại|nhiệt độ|khối lượng riêng|nhiệt độ nóng chảy|độ tan)/i },
+  { re: /^(.{2,100}?)\s+(?:gồm|bao gồm|được cấu tạo từ|được tạo từ|tạo từ|điều chế từ|được điều chế từ|tổng hợp từ)\s+(.{5,420})$/i, q: m => m[1] + ' được tạo thành từ những thành phần nào?', a: m => m[2], tag: 'Thành phần', score: 94 },
+  { re: /^(.{2,100}?)\s+(?:được dùng|dùng|được ứng dụng|ứng dụng)\s+(?:để|làm|trong)\s+(.{5,420})$/i, q: m => m[1] + ' được dùng để làm gì?', a: m => m[2], tag: 'Ứng dụng', score: 86 },
+  { re: /^(.{2,100}?)\s+(?:phản ứng|tham gia phản ứng)\s+(.{5,420})$/i, q: m => m[1] + ' tham gia phản ứng nào?', a: m => m[2], tag: 'Phản ứng', score: 82 }
+];
 
-  const clean = value => String(value || '').replace(/\s+/g, ' ').replace(/^[\s•●▪◦\-–—*]+\s*/, '').trim();
-  const rawLines = text.split(/\n+/).map(clean).filter(Boolean);
-  const lines = rawLines.filter(line => {
-    if (line.length < 25 || line.length > 1200) return false;
-    if (/^(trang\s+\d+|remind\s*\||hành trình chinh phục|website:|pham van trong education)/i.test(line)) return false;
+function generateOfflineCards(rawText, subject = 'Kiến thức chung', requestedCount = 10) {
+  const text = String(rawText || '').replace(/\r/g, '').replace(/\u00a0/g, ' ').slice(0, 90000);
+  const count = Math.min(60, Math.max(1, Number(requestedCount) || 10));
+  if (text.trim().length < 40) throw new Error('Tài liệu quá ngắn. Hãy chọn tài liệu có nội dung văn bản hoặc ảnh rõ chữ.');
+
+  const clean = value => String(value || '').replace(/\s+/g, ' ').replace(/^[\s•●▪◦\-–—*]+/, '').replace(/^\(?\d{1,3}[.)]\s*/, '').trim();
+  const lines = text.split(/\n+/).map(clean).filter(line => {
+    if (line.length < 12 || line.length > 1500) return false;
+    if (/^(trang\s+\d+|remind\s*\||hành trình chinh phục|website:|pham van trong education|mục lục)$/i.test(line)) return false;
     if (/^[\d\s|•·–—-]+$/.test(line)) return false;
     return true;
   });
 
   const segments = [];
-  let buffer = '';
   for (const line of lines) {
-    const startsNew = /^(?:[-•●▪◦]|\d+[.)]\s|[A-ZÀ-ỸĐ0-9][^.!?]{1,60}:)/.test(line);
-    if (buffer && (startsNew || /[.!?;:]$/.test(buffer) || buffer.length > 520)) {
-      segments.push(buffer);
-      buffer = '';
+    const cells = line.split(/\t+|\s{3,}/).map(clean).filter(cell => cell.length >= 12);
+    if (cells.length >= 2 && cells.length <= 5) {
+      for (let i = 0; i < cells.length - 1; i++) segments.push(cells[i] + ': ' + cells[i + 1]);
     }
-    buffer = buffer ? buffer + ' ' + line : line;
-    if (/[.!?]$/.test(line)) {
-      segments.push(buffer);
-      buffer = '';
-    }
-  }
-  if (buffer) segments.push(buffer);
-
-  const sentenceSegments = [];
-  for (const segment of segments) {
-    const parts = segment.split(/(?<=[.!?])\s+(?=[A-ZÀ-ỸĐ0-9])/u);
-    for (const part of parts) if (clean(part).length >= 20) sentenceSegments.push(clean(part));
+    const parts = line.split(/(?<=[.!?;])\s+(?=(?:[A-ZÀ-ỸĐ0-9•\-]|[a-zà-ỹđ]{2,}\s+(?:là|có|gồm|được)\b))/u).map(clean).filter(part => part.length >= 18);
+    segments.push(...parts);
   }
 
   const candidates = [];
   const seen = new Set();
-  const add = (question, answer, source, kind, score = 1) => {
-    question = clean(question).replace(/[?.!]+$/, '') + '?';
-    answer = clean(answer).replace(/^[=:—\-–]\s*/, '');
+  function add(question, answer, source, tag, score) {
+    question = clean(question).replace(/[.。!]+$/, '');
+    if (!question.endsWith('?')) question += '?';
+    answer = clean(answer).replace(/^(?:đáp án|trả lời)\s*[:：]\s*/i, '');
     source = clean(source);
-    if (question.length < 8 || answer.length < 3 || source.length < 20 || question.length > 230 || answer.length > 700) return;
-    if (/^(trang|hành trình chinh phục|remind)/i.test(question)) return;
-    const key = question.toLocaleLowerCase('vi');
-    if (seen.has(key)) return;
-    seen.add(key);
-    candidates.push({ question, answer, tags: [subject || 'Kiến thức chung', kind], source, score });
-  };
+    if (question.length < 9 || question.length > 240 || answer.length < 3 || answer.length > 900 || source.length < 18) return;
+    if (/^(trang|hành trình chinh phục|remind|ví dụ|chú ý|lưu ý)\b/i.test(question)) return;
+    const normalized = question.toLocaleLowerCase('vi').replace(/[^\p{L}\p{N}]+/gu, '');
+    if (seen.has(normalized)) return;
+    seen.add(normalized);
+    candidates.push({ question, answer, tags: [subject || 'Kiến thức chung', tag || 'Ghi nhớ'], source, score });
+  }
 
-  for (const source of sentenceSegments) {
-    const s = clean(source).replace(/^[\d.)]+\s*/, '');
-    if (s.length < 25 || s.length > 700) continue;
+  for (const segment of segments) {
+    const source = clean(segment);
+    const s = source.replace(/^[\d.)]+\s*/, '');
+    if (s.length < 18 || s.length > 1000) continue;
 
-    let m = s.match(/^(.{2,110}?)\s+(?:là|được gọi là|còn gọi là|có tên là)\s+(.{5,420})[.!]?$/i);
-    if (m && !/^(ví dụ|chú ý|lưu ý|trong đó|ngược lại|tuy nhiên)$/i.test(clean(m[1]))) {
-      add(clean(m[1]) + ' là gì', clean(m[2]), s, 'Định nghĩa', 100);
-    }
+    let qa = s.match(/^(?:câu hỏi|q)\s*[:：]\s*(.{5,250}?)\s+(?:đáp án|trả lời|a)\s*[:：]\s*(.{3,600})$/i);
+    if (qa) { add(qa[1], qa[2], s, 'Hỏi – đáp', 140); continue; }
 
-    m = s.match(/^(.{2,100}?)\s+(?:có tính chất|có đặc điểm|đặc trưng bởi|có khả năng)\s+(.{5,420})[.!]?$/i);
-    if (m) add(clean(m[1]) + ' có tính chất hoặc khả năng gì', clean(m[2]), s, 'Tính chất', 96);
-
-    // Catch direct property facts such as "Cao su thiên nhiên có tính đàn hồi..."
-    m = s.match(/^(.{2,100}?)\s+có\s+(.{5,360})[.!]?$/i);
-    if (m && /(đàn hồi|tính dẻo|cứng|dai|bền|trong suốt|cách điện|cách nhiệt|chịu nhiệt|chống|không tan|tan trong|thấm|mài mòn|giữ nhiệt|mềm mại)/i.test(m[2])) {
-      add(clean(m[1]) + ' có những tính chất nào', clean(m[2]), s, 'Tính chất', 90);
-    }
-
-    m = s.match(/^(.{2,100}?)\s+(?:gồm|bao gồm|được cấu tạo từ|được tạo từ|tạo từ|điều chế từ|được điều chế từ|tổng hợp từ)\s+(.{5,420})[.!]?$/i);
-    if (m) {
-      const left = clean(m[1]).replace(/\s+(được|có thể)$/i, '');
-      add(left + ' được tạo từ những chất nào', clean(m[2]), s, 'Thành phần', 92);
-    }
-
-    m = s.match(/^(.{2,100}?)\s+(?:được dùng|dùng|được ứng dụng|ứng dụng)\s+(?:để|làm|trong)\s+(.{5,420})[.!]?$/i);
-    if (m) add(clean(m[1]) + ' được dùng để làm gì', clean(m[2]), s, 'Ứng dụng', 88);
-
-    const arrow = s.match(/^(.{3,260}?)\s*(?:→|⟶|⟹|--?>|=>)\s*(.{2,260})$/);
-    if (arrow) add('Trong sơ đồ phản ứng sau, sản phẩm là gì? ' + clean(arrow[1]), clean(arrow[2]), s, 'Phản ứng', 98);
-
-    const cloze = s.match(/^(.{2,110}?)\s+(?:là|gồm|bao gồm|được tạo từ|điều chế từ)\s+(.{5,220})[.!]?$/i);
-    if (cloze) {
-      const keyPhrase = clean(cloze[2]).split(/[,;()]|\s+(?:và|nhưng|đồng thời)\s+/i)[0];
-      if (keyPhrase.length >= 4 && keyPhrase.length <= 100) {
-        const hidden = s.replace(keyPhrase, '________');
-        add('Điền vào chỗ trống: ' + hidden, keyPhrase, s, 'Điền khuyết', 65);
+    let colon = s.match(/^(.{2,120}?)\s*[:：]\s*(.{8,650})$/);
+    if (colon) {
+      const label = clean(colon[1]), body = clean(colon[2]);
+      if (/(tính chất|đặc điểm|ứng dụng|điều chế|thành phần|monomer|công thức|phản ứng|nhận biết|vai trò|khái niệm|định nghĩa|ví dụ)/i.test(label)) {
+        add(label + ' của/đối với đối tượng đang xét gồm những gì', body, s, 'Ghi nhớ', 105);
+      } else if (!/[?]$/.test(label) && label.length <= 80) {
+        add(label + ': nội dung cần nhớ là gì', body, s, 'Ghi nhớ', 70);
       }
     }
 
-    m = s.match(/^(.{2,90}?)\s*[:：]\s*(.{12,400})$/);
-    if (m && !/[?]$/.test(m[1])) add(clean(m[1]) + ': đặc điểm hoặc nội dung chính là gì', clean(m[2]), s, 'Ghi nhớ', 70);
-  }
+    for (const pattern of QUESTION_PATTERNS) {
+      const match = s.match(pattern.re);
+      if (match && (!pattern.only || pattern.only.test(match[2]))) {
+        add(pattern.q(match), pattern.a(match), s, pattern.tag, pattern.score);
+        break;
+      }
+    }
 
-  // Generic cloze fallback for clearly capitalized terms in prose, still quoting the source.
-  if (candidates.length < Math.min(5, count)) {
-    for (const s of sentenceSegments) {
-      if (candidates.length >= count * 2) break;
-      if (s.length < 55 || s.length > 300 || !/[.!?]$/.test(s)) continue;
-      const match = s.match(/\b([A-ZÀ-ỸĐ][\p{L}\d()-]{3,}(?:\s+[A-ZÀ-ỸĐ][\p{L}\d()-]{2,}){0,3})\b/u);
-      if (match) {
-        const term = match[1];
-        add('Trong nội dung sau, thuật ngữ cần nhớ là gì? ' + s.replace(term, '________'), term, s, 'Điền khuyết', 45);
+    const arrow = s.match(/^(.{3,320}?)\s*(?:→|⟶|⟹|--?>|=>)\s*(.{2,320})$/);
+    if (arrow) add('Sản phẩm hoặc chiều biến đổi trong sơ đồ sau là gì? ' + clean(arrow[1]), clean(arrow[2]), s, 'Phản ứng', 116);
+
+    const split = s.match(/^([A-ZÀ-ỸĐ][A-Za-zÀ-ỹĐđ0-9()\-– ]{1,70})\s*[–-]\s*(.{8,450})$/);
+    if (split && /(polymer|polime|monomer|tơ|cao su|nhựa|chất dẻo|phản ứng|tính chất)/i.test(s)) {
+      add(clean(split[1]) + ' có đặc điểm hoặc tên gọi nào cần nhớ?', clean(split[2]), s, 'Nhận diện', 78);
+    }
+
+    const definitional = s.match(/^(.{2,110}?)\s+(?:là|gồm|bao gồm|được tạo từ|điều chế từ)\s+(.{5,180})$/i);
+    if (definitional) {
+      const phrase = clean(definitional[2]).split(/[,;()]|\s+(?:và|nhưng|đồng thời)\s+/i)[0];
+      if (phrase.length >= 4 && phrase.length <= 90) {
+        add('Điền vào chỗ trống: ' + s.replace(phrase, '________'), phrase, s, 'Điền khuyết', 62);
       }
     }
   }
 
-  // Split joined prose paragraphs into separate sentences before generic cloze fallback
-  // so each card tests one idea rather than an entire paragraph.
+  if (!candidates.length) {
+    for (const line of lines) {
+      if (candidates.length >= count) break;
+      if (line.length < 45 || line.length > 260) continue;
+      const words = line.match(/[\p{L}\d][\p{L}\d-]{3,}/gu) || [];
+      const term = words.sort((a, b) => b.length - a.length)[0];
+      if (!term) continue;
+      add('Điền từ còn thiếu trong nhận định sau: ' + line.replace(term, '________'), term, line, 'Điền khuyết', 45);
+    }
+  }
+
   candidates.sort((a, b) => b.score - a.score);
   return candidates.slice(0, count).map(({ score, ...card }) => card);
 }
