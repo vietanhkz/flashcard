@@ -33,7 +33,6 @@ jobs:
           node --check electron/preload.cjs
           node --check electron/flashcard-engine.cjs
           node --check app/renderer.js
-          node --check electron/flashcard-engine.cjs
       - name: Test offline flashcard generator
         run: npm test
       - name: Build Windows installer
