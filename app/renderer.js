@@ -1,151 +1,488 @@
 (() => {
 'use strict';
-const KEY='remind-desktop-data-v1',DAY=86400000;
+
+const KEY='remind-desktop-data-v1', DAY=86400000;
+const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const now=()=>Date.now();
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
-const seed={decks:[{id:'chem',name:'Hóa học 12',color:'#239b78'},{id:'math',name:'Toán TSA',color:'#687bdd'},{id:'phy',name:'Vật lý 12',color:'#df994b'}],cards:[
-{id:'c1',deckId:'chem',question:'Số oxi hóa của oxygen trong hầu hết hợp chất là bao nhiêu?',answer:'Thông thường là −2. Ngoại lệ: peroxide (−1), OF₂ (+2), đơn chất O₂ (0).',tags:['số oxi hóa'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0},
-{id:'c2',deckId:'chem',question:'Chất khử là chất như thế nào?',answer:'Chất nhường electron, làm tăng số oxi hóa của chính nó.',tags:['oxi hóa khử'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0},
-{id:'c3',deckId:'math',question:'Đạo hàm của y = xⁿ là gì?',answer:"y' = n·xⁿ⁻¹ (trên miền xác định phù hợp).",tags:['đạo hàm'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0},
-{id:'c4',deckId:'phy',question:'Công thức tính công suất điện?',answer:'P = U·I = I²R = U²/R.',tags:['điện học'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0}
-],logs:[],dailyGoal:20,theme:'light',reminderEnabled:false,reminderTime:'19:30'};
-let data;try{data=JSON.parse(localStorage.getItem(KEY))||seed}catch{data=seed}
-let page='overview',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null;
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
-const notify=msg=>{const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),2500)};
-const due=()=>data.cards.filter(c=>c.dueAt<=now()).sort((a,b)=>a.dueAt-b.dueAt);
-const today=()=>data.logs.filter(l=>l.reviewedAt>=dayStart());
-const deckName=id=>data.decks.find(d=>d.id===id)?.name||'Bộ thẻ';
-const streak=()=>{let n=0,d=new Date(),days=new Set(data.logs.map(x=>new Date(x.reviewedAt).toDateString()));while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n};
-const accuracy=()=>today().length?Math.round(today().filter(x=>x.rating!=='again').length/today().length*100):0;
-function header(){const names={overview:'Tổng quan',study:'Ôn tập',cards:'Flashcards',ai:'AI tạo thẻ',stats:'Thống kê',settings:'Cài đặt'};$('#page-title').textContent=names[page];$('#date-label').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).toUpperCase();$('#due-count').textContent=due().length;$('#streak-count').textContent=streak()+' ngày liên tiếp';$('#theme-toggle').textContent=data.theme==='dark'?'☀':'☾';document.documentElement.classList.toggle('dark',data.theme==='dark');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page))}
+const SUBJECTS=[
+ {name:'Vật lí',icon:'⚛️',color:'#dbeafe',ink:'#2356b7'},
+ {name:'Hóa học',icon:'⚗️',color:'#d8f5ec',ink:'#087d67'},
+ {name:'Sinh học',icon:'🧬',color:'#dcfce7',ink:'#15803d'},
+ {name:'Toán học',icon:'π',color:'#dbeafe',ink:'#2563eb'},
+ {name:'Ngữ văn',icon:'📖',color:'#ffedd5',ink:'#9a3412'},
+ {name:'Tiếng Anh',icon:'🇬🇧',color:'#fce7f3',ink:'#9d174d'},
+ {name:'Khác',icon:'🌐',color:'#e2e8f0',ink:'#475569'}
+];
+const MODES=[
+ {id:'flashcard',name:'Flashcard',sub:'Lật thẻ ghi nhớ',icon:'▢',color:'violet'},
+ {id:'mcq',name:'Nhiều lựa chọn',sub:'Chọn 1 đáp án đúng',icon:'☷',color:'blue'},
+ {id:'cloze',name:'Điền khuyết',sub:'Điền từ / công thức còn thiếu',icon:'A__',color:'orange'},
+ {id:'tf',name:'Đúng / Sai',sub:'Nhận định lí thuyết',icon:'✓✕',color:'green'},
+ {id:'mixed',name:'Luyện tập hỗn hợp',sub:'Kết hợp nhiều dạng câu hỏi',icon:'⤨',color:'pink'}
+];
+const ICONS=['⚛️','⚗️','🧬','π','📖','🇬🇧','🧪','🔬','🧫','🧲','📐','🧮','📝','🌍','🏛️','🎓','🧠','📚'];
+const COLORS=['#6c63d9','#259b78','#d97736','#3479c9','#b75aa0','#4c8a9b','#8b7a45','#56677f'];
+const seed={
+ decks:[
+  {id:'chem',name:'Hóa học 12',subject:'Hóa học',icon:'⚗️',color:'#239b78',description:'Kiến thức Hóa học lớp 12',settings:{dailyGoal:20,sessionLimit:20,order:'random'}},
+  {id:'math',name:'Toán TSA',subject:'Toán học',icon:'π',color:'#687bdd',description:'Toán học và đánh giá tư duy',settings:{dailyGoal:20,sessionLimit:20,order:'random'}},
+  {id:'phy',name:'Vật lý 12',subject:'Vật lí',icon:'⚛️',color:'#df994b',description:'Kiến thức Vật lý lớp 12',settings:{dailyGoal:20,sessionLimit:20,order:'random'}}
+ ],
+ cards:[
+  {id:'c1',deckId:'chem',question:'Số oxi hóa của oxygen trong hầu hết hợp chất là bao nhiêu?',answer:'Thông thường là −2. Ngoại lệ: peroxide (−1), OF₂ (+2), đơn chất O₂ (0).',tags:['số oxi hóa'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0},
+  {id:'c2',deckId:'chem',question:'Chất khử là chất như thế nào?',answer:'Chất nhường electron, làm tăng số oxi hóa của chính nó.',tags:['oxi hóa khử'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0},
+  {id:'c3',deckId:'math',question:'Đạo hàm của y = xⁿ là gì?',answer:"y' = n·xⁿ⁻¹ (trên miền xác định phù hợp).",tags:['đạo hàm'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0},
+  {id:'c4',deckId:'phy',question:'Công thức tính công suất điện?',answer:'P = U·I = I²R = U²/R.',tags:['điện học'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0}
+ ],
+ logs:[],dailyGoal:20,theme:'light',reminderEnabled:false,reminderTime:'19:30',
+ studyPrefs:{selectedDeckIds:[],mode:'mixed',questionCount:20,order:'random',dueOnly:false}
+};
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))}catch{data=JSON.parse(JSON.stringify(seed))}
+data.decks=Array.isArray(data.decks)?data.decks:[];
+data.cards=Array.isArray(data.cards)?data.cards:[];
+data.logs=Array.isArray(data.logs)?data.logs:[];
+data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});
+data.decks.forEach((d,i)=>{
+ if(!d.subject)d.subject=inferSubject(d.name);
+ const s=subjectInfo(d.subject);
+ if(!d.icon)d.icon=s.icon;
+ if(!d.color)d.color=s.ink;
+ if(!d.description)d.description='';
+ d.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random'},d.settings||{});
+});
+data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='string')c.image=null;if(typeof c.answerImage!=='string')c.answerImage=null});
+let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,session=null,quizState=null;
+
+function inferSubject(name){
+ const n=String(name||'').toLowerCase();
+ if(/vật lí|vật lý|physics|cơ học|dao động|điện học/.test(n))return 'Vật lí';
+ if(/hóa|hoá|chem|polymer|este|amin|cacbohydrat|carbohydrat/.test(n))return 'Hóa học';
+ if(/sinh|biology|protein|gene|gen|tế bào/.test(n))return 'Sinh học';
+ if(/toán|math|tsa|đạo hàm|tích phân/.test(n))return 'Toán học';
+ if(/văn|literature|thơ|truyện/.test(n))return 'Ngữ văn';
+ if(/anh|english|vocabulary|ielts/.test(n))return 'Tiếng Anh';
+ return 'Khác';
+}
+function subjectInfo(name){return SUBJECTS.find(x=>x.name===name)||SUBJECTS[6]}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){notify('Bộ nhớ gần đầy. Hãy giảm dung lượng ảnh trong flashcard hoặc xuất bản sao lưu.');}}
+function notify(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3000)}
+function due(){return data.cards.filter(c=>Number(c.dueAt||0)<=now()).sort((a,b)=>(a.dueAt||0)-(b.dueAt||0))}
+function today(){return data.logs.filter(l=>l.reviewedAt>=dayStart())}
+function deckName(id){return data.decks.find(d=>d.id===id)?.name||'Bộ thẻ'}
+function streak(){let n=0,d=new Date(),days=new Set(data.logs.map(x=>new Date(x.reviewedAt).toDateString()));while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function accuracy(){return today().length?Math.round(today().filter(x=>x.rating!=='again'&&x.correct!==false).length/today().length*100):0}
+function getSelectedDeckIds(){const ids=(data.studyPrefs.selectedDeckIds||[]).filter(id=>data.decks.some(d=>d.id===id));return ids.length?ids:data.decks.map(d=>d.id)}
+function deckCards(ids){return data.cards.filter(c=>ids.includes(c.deckId))}
+function updateHeader(){
+ const names={overview:'Trang chủ',cards:'Bộ thẻ của tôi',study:'Ôn tập',ai:'Tạo flashcard tự động',stats:'Thống kê',settings:'Cài đặt'};
+ $('#page-title').textContent=names[page]||'ReMind';
+ $('#date-label').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
+ $('#due-count').textContent=due().length;
+ $('#streak-count').textContent=streak()+' ngày liên tiếp';
+ $('#theme-toggle').textContent=data.theme==='dark'?'☀':'☾';
+ document.documentElement.classList.toggle('dark',data.theme==='dark');
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+}
 function go(p){page=p;showAnswer=false;$('#sidebar').classList.remove('open');render()}
-function statCards(){return '<div class="stats-grid"><div class="stat"><div class="stat-icon">▤</div><label>Tổng flashcard</label><strong>'+data.cards.length+'</strong><small>'+data.decks.length+' bộ thẻ</small></div><div class="stat"><div class="stat-icon">◷</div><label>Đến hạn ôn tập</label><strong>'+due().length+'</strong><small>Thẻ cần ôn ngay</small></div><div class="stat"><div class="stat-icon">◎</div><label>Độ chính xác hôm nay</label><strong>'+accuracy()+'%</strong><small>'+today().length+' lượt đánh giá</small></div><div class="stat"><div class="stat-icon">🎓</div><label>Đã học vững</label><strong>'+data.cards.filter(c=>c.reps>=2).length+'</strong><small>Đã ôn ít nhất 2 lần</small></div></div>'}
-function chart(){let a=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);return{day:d.toLocaleDateString('vi-VN',{weekday:'short'}),v:data.logs.filter(l=>l.reviewedAt>=d.getTime()&&l.reviewedAt<d.getTime()+DAY).length}}),max=Math.max(1,...a.map(x=>x.v));return '<div class="bars">'+a.map(x=>'<div class="barwrap"><div class="bar" title="'+x.v+' lượt" style="height:'+Math.max(3,x.v/max*100)+'%"></div><small>'+x.day+'</small></div>').join('')+'</div>'}
-function overview(){let p=Math.min(100,Math.round(today().length/data.dailyGoal*100));return '<section class="welcome"><div><div class="eyebrow" style="color:#9ed8c3">YOUR LEARNING JOURNEY</div><h2>Hôm nay bạn muốn chinh phục điều gì?</h2><p>Học ít hơn nhưng nhớ lâu hơn. ReMind sẽ giúp bạn chọn đúng thứ cần ôn.</p></div><div class="brain">🧠</div></section>'+statCards()+'<section class="overview-grid"><div class="panel"><h3>Mục tiêu hôm nay</h3><p class="sub">Tiến độ ôn tập của bạn</p><div class="goal-number">'+today().length+'<span> / '+data.dailyGoal+' lượt</span></div><div class="track"><div class="fill" style="width:'+p+'%"></div></div><div class="goal-foot"><span>'+Math.max(0,data.dailyGoal-today().length)+' lượt nữa để hoàn thành</span><b>'+p+'%</b></div><button class="primary-btn" style="width:100%" data-go="study">Bắt đầu ôn tập →</button></div><div class="panel"><h3>Hoạt động học tập</h3><p class="sub">Số lượt ôn trong 7 ngày gần nhất</p>'+chart()+'</div></section><div class="section-head"><div><h3>Bộ thẻ của bạn</h3><p>Tiếp tục hành trình chinh phục kiến thức</p></div><button class="text-btn" data-go="cards">Xem tất cả →</button></div><div class="deck-grid">'+data.decks.map(d=>'<button class="deck-card" data-deck="'+d.id+'"><div class="deck-ico">▤</div><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' flashcards</small><div class="due">'+data.cards.filter(c=>c.deckId===d.id&&c.dueAt<=now()).length+' thẻ đến hạn</div></button>').join('')+'<button class="deck-card" data-go="cards"><div class="deck-ico">＋</div><b>Tạo bộ thẻ mới</b><small>Sắp xếp kiến thức theo chủ đề</small></button></div><div class="tip"><div>✦</div><div><b>Mẹo học tập hôm nay</b><p>Hãy tự nhớ câu trả lời trước khi lật thẻ. Chủ động truy hồi giúp kiến thức được củng cố tốt hơn.</p></div></div>'}
-function study(){let list=due().length?due():data.cards,c=list.length?list[studyIndex%list.length]:null;if(!c)return '<div class="empty"><h3>Chưa có flashcard</h3><p>Tạo thẻ đầu tiên để bắt đầu học.</p><button class="primary-btn" data-go="cards">Tạo flashcard</button></div>';return '<div class="page-head"><div><div class="eyebrow" style="color:var(--green)">FOCUS MODE</div><h2>Thời gian để ghi nhớ</h2><p>'+due().length+' thẻ đang đến hạn ôn tập</p></div><span class="pill">🔥 '+today().length+' lượt hôm nay</span></div><div class="study-grid"><div><div class="study-meta"><span>THẺ '+(studyIndex%list.length+1)+' / '+list.length+'</span><span>'+esc(deckName(c.deckId))+'</span></div><div class="flashcard"><div class="flash-top"><span class="card-label">'+(showAnswer?'ĐÁP ÁN':'CÂU HỎI')+'</span><span class="meta">#'+c.id.slice(0,5)+'</span></div><div class="flash-body"><div class="flash-symbol">'+(showAnswer?'✓':'🧠')+'</div><h2>'+esc(showAnswer?c.answer:c.question)+'</h2></div><div class="flash-foot"><span>'+(showAnswer?'Hãy đánh giá mức độ ghi nhớ':'Hãy tự trả lời trước khi xem đáp án')+'</span><button class="primary-btn" id="flip">'+(showAnswer?'Quay lại câu hỏi':'Hiện đáp án')+' ↻</button></div></div>'+(showAnswer?'<div class="rating-grid"><button class="rate again" data-rate="again">Again<small>10 phút</small></button><button class="rate hard" data-rate="hard">Hard<small>1 ngày</small></button><button class="rate good" data-rate="good">Good<small>3 ngày</small></button><button class="rate easy" data-rate="easy">Easy<small>4 ngày</small></button></div>':'')+'<div class="controls"><button class="secondary-btn" id="previous">← Thẻ trước</button><button class="secondary-btn" id="skip">Bỏ qua →</button></div></div><aside><div class="panel guide"><h3>Hướng dẫn đánh giá</h3><div class="guide-row"><i class="dot" style="background:#d15d5d"></i><div><b>Again</b><small>Không nhớ hoặc trả lời sai</small></div></div><div class="guide-row"><i class="dot" style="background:#d59a49"></i><div><b>Hard</b><small>Nhớ nhưng mất nhiều thời gian</small></div></div><div class="guide-row"><i class="dot" style="background:#269875"></i><div><b>Good</b><small>Nhớ đúng với nỗ lực bình thường</small></div></div><div class="guide-row"><i class="dot" style="background:#668bd1"></i><div><b>Easy</b><small>Nhớ ngay lập tức</small></div></div></div></aside></div>'}
-function cards(){let list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase())));return '<div class="page-head"><div><div class="eyebrow" style="color:var(--green)">YOUR LIBRARY</div><h2>Thư viện flashcards</h2><p>Quản lý kiến thức theo môn học và chủ đề.</p></div><button class="primary-btn" id="jump-add">＋ Thêm flashcard</button></div><div class="toolbar"><input class="field search" id="search" placeholder="Tìm kiếm câu hỏi, đáp án..." value="'+esc(search)+'"><select id="deck-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div><div class="card-list">'+(list.map(c=>'<div class="card-row"><div><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lần ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="meta" style="margin-top:7px">'+c.tags.map(esc).join(' · ')+'</div></div><div><button class="icon-btn" data-study="'+c.id+'">▶</button><button class="icon-btn" data-delete="'+c.id+'">×</button></div></div>').join('')||'<div class="empty">Không tìm thấy flashcard.</div>')+'</div><div class="panel form-panel" id="add-form"><h3>Tạo flashcard thủ công</h3><form id="add-card"><div class="form-grid"><label>Bộ thẻ<select id="card-deck">'+data.decks.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select></label><label>Thẻ / chủ đề<input id="card-tags" placeholder="Ví dụ: este, phản ứng"></label></div><label>Câu hỏi<textarea id="card-q" required rows="2" placeholder="Nhập câu hỏi..."></textarea></label><label>Đáp án<textarea id="card-a" required rows="2" placeholder="Nhập đáp án..."></textarea></label><button class="primary-btn">＋ Lưu flashcard</button></form></div><div class="panel form-panel"><h3>Quản lý bộ thẻ</h3><div class="create-deck"><input class="field" id="deck-name" placeholder="Tên bộ thẻ mới..."><button class="secondary-btn" id="create-deck">＋ Tạo bộ thẻ</button></div><div class="deck-manage">'+data.decks.map(d=>'<div><i class="dot" style="background:'+d.color+'"></i><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-delete-deck="'+d.id+'">×</button></div>').join('')+'</div></div>'}
-
-async function checkOllamaUI(){
-  const status=$('#ollama-status'),err=$('#ai-error');
-  status.textContent='Đang kiểm tra...';status.className='status-pill';
-  try{
-    const result=await window.remindAPI.checkOllama();
-    const model=$('#ollama-model').value.trim()||'qwen2.5:1.5b';
-    const found=(result.models||[]).some(m=>m.name===model||m.name.startsWith(model+':'));
-    status.textContent=found?'Đã kết nối · Có model':'Đã kết nối · Chưa có model';
-    status.className='status-pill '+(found?'good':'warn');
-    if(!found) notify('Ollama đang chạy nhưng chưa có model '+model+'.');
-    else notify('Ollama sẵn sàng sử dụng.');
-  }catch(e){
-    status.textContent='Chưa kết nối';status.className='status-pill bad';
-    err.textContent=e.message||'Không kết nối được Ollama.';err.classList.remove('hidden');
-  }
+function statCards(){
+ return '<div class="stats-grid"><div class="stat"><div class="stat-icon">▤</div><label>Tổng flashcard</label><strong>'+data.cards.length.toLocaleString('vi-VN')+'</strong><small>'+data.decks.length+' bộ thẻ</small></div>'+
+ '<div class="stat"><div class="stat-icon">◷</div><label>Đến hạn ôn tập</label><strong>'+due().length.toLocaleString('vi-VN')+'</strong><small>Thẻ cần ôn ngay</small></div>'+
+ '<div class="stat"><div class="stat-icon">◎</div><label>Độ chính xác hôm nay</label><strong>'+accuracy()+'%</strong><small>'+today().length+' lượt đánh giá</small></div>'+
+ '<div class="stat"><div class="stat-icon">🎓</div><label>Đã học vững</label><strong>'+data.cards.filter(c=>c.reps>=2).length.toLocaleString('vi-VN')+'</strong><small>Đã ôn ít nhất 2 lần</small></div></div>';
 }
-async function downloadOllamaUI(){
-  const model=$('#ollama-model').value.trim()||'qwen2.5:1.5b',err=$('#ai-error'),btn=$('#download-ollama');
-  err.classList.add('hidden');
-  $('#ollama-progress-wrap').classList.remove('hidden');
-  btn.disabled=true;btn.textContent='Đang tải...';
-  try{
-    await window.remindAPI.pullOllamaModel(model);
-    $('#ollama-progress-text').textContent='Đã tải model xong';
-    $('#ollama-progress-percent').textContent='100%';
-    $('#ollama-progress-bar').style.width='100%';
-    await checkOllamaUI();
-    notify('Đã tải model '+model+' về máy.');
-  }catch(e){err.textContent=e.message||'Không tải được model.';err.classList.remove('hidden')}
-  finally{btn.disabled=false;btn.textContent='↓ Tải model về máy'}
+function chart(){
+ const a=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);return{day:d.toLocaleDateString('vi-VN',{weekday:'short'}),v:data.logs.filter(l=>l.reviewedAt>=d.getTime()&&l.reviewedAt<d.getTime()+DAY).length}});
+ const max=Math.max(1,...a.map(x=>x.v));
+ return '<div class="bars">'+a.map(x=>'<div class="barwrap"><div class="bar" title="'+x.v+' lượt" style="height:'+Math.max(3,x.v/max*100)+'%"></div><small>'+x.day+'</small></div>').join('')+'</div>';
 }
-function updateOllamaProgress(p){
-  const wrap=$('#ollama-progress-wrap');
-  if(!wrap)return;
-  wrap.classList.remove('hidden');
-  const pct=p.total>0?Math.min(100,Math.round(p.completed/p.total*100)):(p.done?100:0);
-  $('#ollama-progress-text').textContent=p.status||'Đang tải model...';
-  $('#ollama-progress-percent').textContent=p.total>0?pct+'%':'...';
-  $('#ollama-progress-bar').style.width=p.total>0?pct+'%':(p.done?'100%':'8%');
+function subjectTiles(){
+ return '<div class="subject-tiles">'+SUBJECTS.filter(s=>s.name!=='Khác'||data.decks.some(d=>d.subject==='Khác')).map(s=>{
+  const count=data.decks.filter(d=>d.subject===s.name).length,active=activeSubject===s.name;
+  return '<button class="subject-tile '+(active?'selected':'')+'" data-subject="'+esc(s.name)+'" style="--tile-bg:'+s.color+';--tile-ink:'+s.ink+'"><span class="subject-symbol">'+s.icon+'</span><b>'+esc(s.name)+'</b><small>'+count+' bộ thẻ</small></button>';
+ }).join('')+'<button class="subject-tile add-subject" data-action="add-deck"><span class="subject-symbol">＋</span><b>Thêm bộ thẻ</b><small>Tạo môn học mới</small></button></div>';
 }
-
-function ai(){return '<div class="page-head"><div><div class="eyebrow" style="color:var(--green)">LOCAL FLASHCARD GENERATOR</div><h2>Tạo flashcards tự động</h2><p>Không cần ChatGPT API. Chọn chế độ miễn phí chạy offline hoặc AI mã nguồn mở chạy trên máy.</p></div><span class="pill">Không bắt buộc API Key</span></div><div class="ai-grid"><div class="panel ai-panel"><div class="ai-hero"><div>✦</div><div><strong>ReMind Auto Flashcards</strong><p>Đọc tài liệu PDF / DOCX / TXT và tự tạo câu hỏi – đáp án để bạn duyệt trước khi lưu.</p></div></div><div class="form-grid"><label>Môn học<select id="ai-subject"><option>Hóa học 12</option><option>Toán TSA</option><option>Vật lý 12</option><option>Ngữ văn</option><option>Tiếng Anh</option><option>Kiến thức chung</option></select></label><label>Số lượng thẻ<select id="ai-count"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label></div><label>Phương pháp tạo thẻ<select id="generator-mode"><option value="offline" selected>Tự động miễn phí – chạy offline, không cần AI</option><option value="ollama">AI mã nguồn mở – Ollama chạy trên máy</option></select></label><div class="mode-info" id="offline-info"><b>Chế độ offline</b><p>Không cần cài thêm phần mềm, không Internet, không API Key. ReMind nhận diện định nghĩa, tính chất, thành phần, ứng dụng, phương trình và tạo thẻ điền khuyết dựa trực tiếp trên câu chữ tài liệu. Kết quả cần được bạn kiểm tra.</p></div><div class="ollama-box hidden" id="ollama-box"><div class="ollama-head"><div><b>AI cục bộ với Ollama</b><p>Model chạy trên máy tính của bạn; nội dung tài liệu không gửi lên dịch vụ đám mây.</p></div><span class="status-pill" id="ollama-status">Chưa kiểm tra</span></div><label>Model Ollama<input class="field" id="ollama-model" value="qwen2.5:1.5b" placeholder="qwen2.5:1.5b"></label><div class="ollama-buttons"><button class="secondary-btn" id="check-ollama">↻ Kiểm tra Ollama</button><button class="secondary-btn" id="download-ollama">↓ Tải model về máy</button></div><div class="progress-wrap hidden" id="ollama-progress-wrap"><div class="progress-label"><span id="ollama-progress-text">Đang tải model...</span><span id="ollama-progress-percent">0%</span></div><div class="track"><div class="fill" id="ollama-progress-bar" style="width:0%"></div></div></div><p class="notice">Cần cài Ollama một lần từ <a href="https://ollama.com/download/windows" target="_blank" rel="noreferrer">trang tải Ollama chính thức</a>. Model mặc định khoảng 1 GB; dung lượng tải thực tế hiển thị trong Ollama.</p></div><label>Nội dung tài liệu</label><textarea id="ai-text" class="ai-text" placeholder="Dán nội dung bài học hoặc ghi chú vào đây..."></textarea><label>Tải tài liệu từ máy tính</label><button class="secondary-btn" id="choose-file">📎 Chọn PDF / DOCX / TXT / MD / CSV</button><p class="notice" id="file-name">Chưa chọn tài liệu</p><div class="error hidden" id="ai-error"></div><button class="primary-btn" style="width:100%" id="generate-ai">✦ Tự động tạo flashcards</button><p class="notice">Thẻ được đưa ra màn hình duyệt trước khi lưu. Không tự động nhập thẻ chưa kiểm tra vào bộ học.</p></div><aside><div class="panel guide"><h3>Hai cách tạo thẻ</h3><div class="guide-row"><div><b>① Offline – miễn phí</b><small>Tạo thẻ theo mẫu ngôn ngữ và cấu trúc kiến thức trong văn bản. Không phải mô hình AI, nhưng chạy được ngay.</small></div></div><div class="guide-row"><div><b>② Ollama – AI local</b><small>Dùng mô hình mở như Qwen chạy trên PC. Cần tải model và máy đủ RAM.</small></div></div><div class="guide-row"><div><b>③ Duyệt và lưu</b><small>Đọc lại câu hỏi, đáp án và đoạn nguồn rồi mới lưu vào bộ thẻ.</small></div></div></div><div class="panel guide"><h3>Lưu ý về tài liệu</h3><p class="sub">PDF có lớp văn bản và DOCX được hỗ trợ. PDF scan chỉ chứa ảnh cần OCR riêng; bản này sẽ báo khi không trích xuất được chữ.</p></div></aside></div><div id="ai-results"></div>'}
-
-function stats(){return '<div class="page-head"><div><div class="eyebrow" style="color:var(--green)">LEARNING INSIGHTS</div><h2>Phân tích tiến độ</h2><p>Nhìn lại quá trình học để biết mình tiến bộ thế nào.</p></div></div>'+statCards()+'<div class="panel"><h3>Hoạt động 7 ngày</h3><p class="sub">Lượt ôn tập theo ngày</p>'+chart()+'</div><div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{let n=data.cards.filter(c=>c.deckId===d.id).length,k=data.cards.filter(c=>c.deckId===d.id&&c.reps>=2).length;return '<div style="margin-top:18px"><div class="meta" style="justify-content:space-between"><b>'+esc(d.name)+'</b><span>'+k+'/'+n+' thẻ đã học vững</span></div><div class="track" style="margin-top:8px"><div class="fill" style="width:'+(n?k/n*100:0)+'%"></div></div></div>'}).join('')+'</div>'}
-function settings(){return '<div class="page-head"><div><div class="eyebrow" style="color:var(--green)">PREFERENCES</div><h2>Cài đặt ReMind</h2><p>Tùy chỉnh trải nghiệm học tập.</p></div></div><div class="settings"><div class="panel form-panel" style="margin:0"><h3>Trải nghiệm</h3><div class="setting"><div class="copy"><b>Giao diện tối</b><small>Giảm độ sáng khi học buổi tối</small></div><button class="secondary-btn" id="toggle-theme">'+(data.theme==='dark'?'Đang bật':'Đang tắt')+'</button></div><div class="setting"><div class="copy"><b>Mục tiêu ôn tập mỗi ngày</b><small>Số lượt đánh giá flashcard</small></div><select id="daily-goal">'+[10,15,20,30,40,50,75,100].map(n=>'<option '+(data.dailyGoal===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div><div class="setting"><div class="copy"><b>Nhắc nhở (khi ứng dụng đang mở)</b><small>Hiện thông báo trình duyệt trong ứng dụng</small></div><button class="secondary-btn" id="toggle-reminder">'+(data.reminderEnabled?'Đang bật':'Đang tắt')+'</button></div><div class="setting"><div class="copy"><b>Giờ nhắc nhở</b><small>Khung giờ muốn được nhắc</small></div><input type="time" class="field" id="reminder-time" value="'+data.reminderTime+'"></div></div><div class="panel form-panel" style="margin:0"><h3>Dữ liệu & sao lưu</h3><p class="sub">Dữ liệu lưu cục bộ trên PC.</p><div class="data-actions"><button class="secondary-btn" id="export">↓ Xuất bản sao lưu</button><button class="secondary-btn" id="import-btn">↑ Nhập bản sao lưu</button><input id="import-file" type="file" accept=".json" class="hidden"></div><p class="notice">'+data.decks.length+' bộ thẻ · '+data.cards.length+' flashcards · '+data.logs.length+' lượt ôn tập</p></div><div class="panel form-panel" style="margin:0"><h3>Về ReMind</h3><p class="notice">ReMind Desktop 1.0 · Ứng dụng Electron độc lập. Dữ liệu lưu trên máy tính của bạn.</p><button class="danger-btn" id="reset">Xóa toàn bộ dữ liệu</button></div></div>'}
-function render(){header();const map={overview,study,cards,ai,stats,settings};$('#content').innerHTML=map[page]();bind()}
-function addCard(q,a,d,t){if(!q.trim()||!a.trim()||!d)return;data.cards.unshift({id:uid(),deckId:d,question:q.trim(),answer:a.trim(),tags:t,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});save()}
-function schedule(c,r){let i=c.interval,e=c.ease;if(r==='again'){i=10/1440;c.reps=0;c.lapses++;e=Math.max(1.3,e-.2)}else if(r==='hard'){i=Math.max(1,i===0?1:i*1.2);e=Math.max(1.3,e-.15);c.reps++}else if(r==='good'){i=i===0?1:i===1?3:i*e;c.reps++}else{i=i===0?4:i===1?5:i*e*1.3;e=Math.min(3,e+.15);c.reps++}c.interval=Math.min(365,Math.max(10/1440,i));c.ease=e;c.dueAt=now()+i*DAY;c.lastReviewed=now()}
-function rate(r){let list=due().length?due():data.cards,c=list[studyIndex%list.length];if(!c)return;schedule(c,r);data.logs.push({id:uid(),cardId:c.id,rating:r,reviewedAt:now()});save();studyIndex++;showAnswer=false;render()}
-function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ReMind-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
-function importData(file){if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.cards)||!Array.isArray(d.decks))throw Error();data=d;save();render();notify('Đã nhập bản sao lưu.')}catch{notify('Tệp sao lưu không hợp lệ.')}};r.readAsText(file)}
-async function makeAI(){
-  const text=$('#ai-text').value.trim(),mode=$('#generator-mode').value,subject=$('#ai-subject').value,count=Number($('#ai-count').value);
-  const err=$('#ai-error'),btn=$('#generate-ai');
-  err.classList.add('hidden');
-  if(text.length<30){err.textContent='Hãy nhập nội dung hoặc chọn tài liệu có ít nhất 30 ký tự.';err.classList.remove('hidden');return}
-  btn.disabled=true;btn.textContent=mode==='offline'?'Đang tạo thẻ offline...':'AI local đang phân tích...';
-  try{
-    let result;
-    if(mode==='offline'){
-      result=await window.remindAPI.generateOffline({text,subject,count});
-      if(!result.cards?.length) throw new Error('Chưa tìm thấy câu có cấu trúc rõ để tạo thẻ. Hãy thử tài liệu có tiêu đề, định nghĩa, tính chất, gạch đầu dòng hoặc công thức.');
-    }else{
-      const model=$('#ollama-model').value.trim()||'qwen2.5:1.5b';
-      const status=await window.remindAPI.checkOllama();
-      const found=(status.models||[]).some(m=>m.name===model||m.name.startsWith(model+':'));
-      if(!found) throw new Error('Chưa tìm thấy model '+model+'. Hãy bấm “Tải model về máy” trước.');
-      result=await window.remindAPI.generateWithOllama({text,subject,count,model});
-      if(!result.cards?.length) throw new Error('Model không tạo được thẻ. Thử giảm số lượng hoặc chọn model lớn hơn.');
-    }
-    draft=result.cards||[];
-    showDraft();
-    notify(mode==='offline'?'Đã tạo '+draft.length+' thẻ bằng bộ máy offline.':'Đã tạo '+draft.length+' thẻ bằng AI Ollama local.');
-  }catch(e){err.textContent=e.message||'Không thể tạo flashcard.';err.classList.remove('hidden')}
-  finally{btn.disabled=false;btn.textContent='✦ Tự động tạo flashcards'}
+function deckCard(d){
+ const cards=data.cards.filter(c=>c.deckId===d.id),learned=cards.filter(c=>c.reps>=2).length,pct=cards.length?Math.round(learned/cards.length*100):0;
+ return '<article class="deck-card-v2" style="--deck-color:'+esc(d.color)+'"><div class="deck-card-head"><div class="deck-art">'+esc(d.icon||subjectInfo(d.subject).icon)+'</div><button class="kebab" data-edit-deck="'+d.id+'" title="Tùy chỉnh">⋮</button></div><div class="deck-title-line"><h3>'+esc(d.name)+'</h3><span class="subject-mini">'+esc(d.subject||'Khác')+'</span></div><p class="deck-count">'+cards.length+' thẻ · '+cards.filter(c=>c.dueAt<=now()).length+' đến hạn</p><div class="deck-progress"><div class="progress-track"><i style="width:'+pct+'%"></i></div><small>Đã học '+pct+'%</small></div><div class="deck-card-actions"><button class="text-btn" data-use-deck="'+d.id+'">Ôn bộ này →</button><button class="icon-btn" data-edit-deck="'+d.id+'" title="Chỉnh sửa bộ thẻ">✎</button></div></article>';
 }
-
-function showDraft(){
-  let root=$('#ai-results');
-  root.innerHTML=draft.length?'<div class="panel form-panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><h3>Duyệt flashcards ('+draft.length+')</h3><p class="sub">Kiểm tra đáp án và đoạn nguồn trước khi lưu.</p></div><button class="primary-btn" id="save-ai">✓ Lưu tất cả</button></div>'+draft.map((c,i)=>'<div class="ai-result"><div class="number">'+(i+1)+'</div><div class="fields"><label>Câu hỏi<input class="field" data-q="'+i+'" value="'+esc(c.question)+'"></label><label>Đáp án<textarea class="field" rows="2" data-a="'+i+'">'+esc(c.answer)+'</textarea></label>'+(c.source?'<p class="notice"><b>Nguồn:</b> '+esc(c.source)+'</p>':'')+'</div></div>').join('')+'</div>':'';
-  const b=$('#save-ai');
-  if(b)b.onclick=()=>{
-    let deck=data.decks.find(d=>d.name===$('#ai-subject').value)||data.decks[0];
-    draft=draft.map((c,i)=>({...c,question:$('[data-q="'+i+'"]').value,answer:$('[data-a="'+i+'"]').value}));
-    draft.forEach(c=>addCard(c.question,c.answer,deck.id,c.tags||[]));
-    notify('Đã lưu '+draft.length+' flashcard.');
-    draft=[];go('cards')
-  }
+function modeTiles(){
+ return '<div class="mode-tiles">'+MODES.map(m=>'<button class="mode-tile '+m.color+(data.studyPrefs.mode===m.id?' active':'')+'" data-mode="'+m.id+'"><span>'+m.icon+'</span><b>'+m.name+'</b><small>'+m.sub+'</small></button>').join('')+'</div>';
+}
+function deckSelection(){
+ const ids=getSelectedDeckIds();
+ return '<div class="session-deck-list"><div class="session-list-top"><b>Chọn bộ thẻ để ôn tập</b><button class="text-btn" id="select-all-decks">Chọn tất cả</button></div>'+
+ data.decks.map(d=>'<label class="session-deck-row"><input type="checkbox" data-session-deck="'+d.id+'" '+(ids.includes(d.id)?'checked':'')+'><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+esc(d.icon||subjectInfo(d.subject).icon)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button type="button" class="icon-btn" data-edit-deck="'+d.id+'" title="Thiết lập bộ thẻ">⚙</button></label>').join('')+
+ '<button class="add-deck-inline" data-action="add-deck">＋ Thêm bộ thẻ</button></div>';
+}
+function studySettings(){
+ const p=data.studyPrefs;
+ return '<div class="panel session-settings"><h3>⚙ Tùy chỉnh ôn tập</h3><div class="form-row"><label>Dạng câu hỏi<select id="pref-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(p.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Số câu/thẻ<select id="pref-count">'+[5,10,15,20,30,40,50,100].map(n=>'<option value="'+n+'" '+(Number(p.questionCount)===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div><div class="form-row"><label>Thứ tự<select id="pref-order"><option value="random" '+(p.order==='random'?'selected':'')+'>Trộn ngẫu nhiên</option><option value="deck" '+(p.order==='deck'?'selected':'')+'>Theo từng bộ thẻ</option><option value="due" '+(p.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label><label class="check-setting"><input type="checkbox" id="pref-due" '+(p.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label></div><button class="primary-btn start-session" id="start-session">▶ Bắt đầu ôn tập</button></div>';
+}
+function autoCreatePanel(){
+ return '<div class="panel ai-quick-panel"><div class="ai-panel-heading"><span>✦</span><div><b>Tạo flashcard tự động</b><small>Từ tài liệu, văn bản hoặc ảnh (không cần API)</small></div></div><div class="mini-drop" id="quick-file-drop"><b>⇧</b><strong>Kéo thả hoặc chọn file</strong><small>PDF, DOCX, TXT, MD, ảnh PNG/JPG (OCR)</small><button class="secondary-btn" data-go="ai">Chọn tài liệu</button></div><div class="ai-checks"><span>✓ Đọc thông minh</span><span>✓ Trích ý chính</span><span>✓ Tạo nhiều dạng câu hỏi</span></div><button class="primary-btn" data-go="ai" style="width:100%">✦ Mở công cụ tạo thẻ</button></div>';
+}
+function selectedDeckPanel(){
+ const ids=getSelectedDeckIds(),d=data.decks.find(x=>x.id===ids[0]);
+ if(!d)return '<div class="panel"><h3>Tùy chỉnh bộ thẻ</h3><p class="sub">Chọn một bộ thẻ để thiết lập.</p></div>';
+ return '<div class="panel deck-custom-panel"><div class="panel-title"><span>☷</span><h3>Tùy chỉnh bộ thẻ</h3></div><div class="selected-deck-mini"><span class="deck-art small">'+esc(d.icon)+'</span><div><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ · '+esc(d.subject)+'</small></div><button class="icon-btn" data-edit-deck="'+d.id+'">✎</button></div><button class="setting-link" data-edit-deck="'+d.id+'">✎ Chỉnh sửa thông tin, màu, biểu tượng, ảnh bìa</button><button class="setting-link" data-go="cards">▤ Quản lý thẻ (thêm, sửa, xóa, chèn ảnh)</button><button class="setting-link" data-edit-deck="'+d.id+'">⚙ Thiết lập ôn tập riêng</button><button class="setting-link" data-go="cards">◇ Gắn thẻ tag và phân nhóm</button><button class="setting-link" id="merge-selected">⤨ Trộn với bộ thẻ khác</button></div>';
+}
+function overview(){
+ const filtered=data.decks.filter(d=>activeSubject==='Tất cả'||d.subject===activeSubject);
+ const recent=[...filtered].sort((a,b)=>(b.lastOpened||b.createdAt||0)-(a.lastOpened||a.createdAt||0)).slice(0,4);
+ return '<div class="dashboard-layout"><div class="dash-main">'+
+ '<section class="hero-banner"><div><div class="eyebrow">REMIND SMART LEARNING</div><h2>Ôn tập thông minh cùng ReMind</h2><p>Flashcard · Trắc nghiệm · Điền khuyết · Đúng / Sai · Trộn bộ thẻ</p></div><div class="hero-spark">✦</div></section>'+
+ subjectTiles()+
+ '<div class="section-head"><div><h3>▤ Bộ thẻ của tôi</h3><p>'+(activeSubject==='Tất cả'?'Tất cả môn học':esc(activeSubject))+' · '+filtered.length+' bộ thẻ</p></div><button class="text-btn" data-go="cards">Xem tất cả →</button></div>'+
+ '<div class="deck-grid-v2">'+(recent.map(deckCard).join('')||'<div class="empty">Chưa có bộ thẻ cho môn học này.</div>')+'</div>'+
+ '<div class="section-head"><div><h3>▶ Chọn chế độ ôn tập</h3><p>Học theo cách phù hợp với từng dạng kiến thức</p></div></div>'+modeTiles()+
+ '<div class="section-head"><div><h3>▱ Ôn tập theo bộ thẻ</h3><p>Chọn một hoặc nhiều bộ để trộn chung trong một phiên</p></div></div>'+
+ '<div class="session-builder">'+deckSelection()+studySettings()+'</div>'+
+ '</div><aside class="dash-rail">'+autoCreatePanel()+selectedDeckPanel()+
+ '<div class="panel progress-panel"><div class="panel-title"><span>▥</span><h3>Thống kê học tập</h3></div><div class="progress-summary"><div class="donut" style="--pct:'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%"><b>'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%</b></div><div><b>Tiến độ chung</b><small>'+data.cards.filter(c=>c.reps>=2).length+' / '+data.cards.length+' thẻ đã học vững</small></div></div><div class="today-line"><span>▦ Lịch ôn hôm nay</span><b>'+due().length+' thẻ</b></div></div>'+statCards()+
+ '</aside></div>';
+}
+function pageHead(title,desc,action){return '<div class="page-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+(action||'')+'</div>'}
+function cardsPage(){
+ const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase())));
+ return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
+ '<div class="toolbar"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
+ '<div class="card-list-v2">'+(list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(c.image?'<img src="'+c.image+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+c.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('')||'<div class="empty">Không có flashcard phù hợp.</div>')+'</div>'+
+ '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+esc(d.icon)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
+}
+function aiPage(){
+ return pageHead('Tạo flashcards tự động','Tạo thẻ từ file, văn bản hoặc ảnh. Không cần ChatGPT API.','<span class="pill">Offline · Free</span>')+
+ '<div class="ai-layout"><div class="panel ai-panel-v2"><div class="ai-banner"><span>✦</span><div><b>ReMind Auto Flashcards</b><small>Đọc tài liệu, trích ý chính và gợi ý câu hỏi – đáp án.</small></div></div>'+
+ '<div class="form-grid"><label>Môn học<select id="ai-subject">'+SUBJECTS.map(s=>'<option>'+esc(s.name)+'</option>').join('')+'</select></label><label>Lưu vào bộ thẻ<select id="ai-target-deck">'+data.decks.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select></label></div>'+
+ '<div class="form-grid"><label>Số lượng thẻ<select id="ai-count">'+[5,10,15,20,30,40,50].map(n=>'<option '+(n===10?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label>Phương pháp tạo<select id="generator-mode"><option value="offline">Tự động offline – miễn phí</option><option value="ollama">AI mã nguồn mở – Ollama local</option></select></label></div>'+
+ '<div class="mode-info" id="offline-info"><b>✦ Bộ máy offline thông minh</b><p>Tự nhận diện định nghĩa, tính chất, công thức, phản ứng, bảng và gạch đầu dòng. Nếu PDF là bản scan hoặc ảnh, ReMind dùng OCR tiếng Việt + tiếng Anh ngay trên máy. Câu hỏi có trích đoạn nguồn để kiểm tra trước khi lưu.</p></div>'+
+ '<div class="ollama-box hidden" id="ollama-box"><div class="ollama-head"><div><b>AI cục bộ với Ollama</b><p>Model chạy trên máy; không gửi tài liệu tới dịch vụ đám mây.</p></div><span class="status-pill" id="ollama-status">Chưa kiểm tra</span></div><label>Model<input class="field" id="ollama-model" value="qwen2.5:1.5b"></label><div class="ollama-buttons"><button class="secondary-btn" id="check-ollama">↻ Kiểm tra</button><button class="secondary-btn" id="download-ollama">↓ Tải model</button></div><div class="progress-wrap hidden" id="ollama-progress-wrap"><div class="progress-label"><span id="ollama-progress-text">Đang tải...</span><span id="ollama-progress-percent">0%</span></div><div class="track"><div class="fill" id="ollama-progress-bar" style="width:0%"></div></div></div><p class="notice">Cần cài Ollama một lần từ <a href="https://ollama.com/download/windows" target="_blank" rel="noreferrer">ollama.com/download/windows</a>.</p></div>'+
+ '<label>Nội dung tài liệu<textarea id="ai-text" class="ai-text" placeholder="Dán nội dung bài học hoặc đề cương vào đây..."></textarea></label><div class="file-picker-line"><button class="secondary-btn" id="choose-file">📎 Chọn PDF / DOCX / TXT / MD / CSV / ẢNH</button><span id="file-name" class="notice">Chưa chọn tài liệu</span></div>'+
+ '<div class="ocr-progress hidden" id="ocr-progress"><span id="ocr-progress-text">Đang nhận diện chữ...</span><div class="track"><div class="fill" id="ocr-progress-bar" style="width:0%"></div></div></div>'+
+ '<div class="error hidden" id="ai-error"></div><button class="primary-btn full-width" id="generate-ai">✦ Tạo flashcards</button><p class="notice">Ảnh/PDF scan: OCR chạy cục bộ, cần tải dữ liệu OCR lần đầu. Sau khi tải xong có thể dùng offline. Chữ viết tay hoặc ảnh mờ có thể nhận sai.</p></div>'+
+ '<aside><div class="panel guide"><h3>Quy trình tạo thẻ</h3><div class="guide-row"><b>01 · Chọn tài liệu</b><small>PDF, Word, TXT, bảng, ảnh JPG/PNG.</small></div><div class="guide-row"><b>02 · Đọc & trích ý</b><small>OCR nếu file là ảnh hoặc PDF scan.</small></div><div class="guide-row"><b>03 · Duyệt thẻ</b><small>Kiểm tra nguồn, sửa đáp án rồi mới lưu.</small></div><div class="guide-row"><b>04 · Ôn tập</b><small>Thẻ mới sẽ nằm trong bộ thẻ đã chọn.</small></div></div><div class="panel guide"><h3>Hai chế độ</h3><p class="sub">Offline quy tắc: hoàn toàn miễn phí, không phải LLM. Ollama: dùng model mã nguồn mở local, cần tải model và có RAM phù hợp.</p></div></aside></div><div id="ai-results"></div>';
+}
+function statsPage(){
+ const learned=data.cards.filter(c=>c.reps>=2).length,pct=Math.round(learned/Math.max(1,data.cards.length)*100);
+ return pageHead('Thống kê học tập','Theo dõi sự tiến bộ theo từng môn và từng bộ thẻ.')+statCards()+
+ '<div class="panel"><h3>Hoạt động 7 ngày</h3><p class="sub">Số lượt ôn tập theo ngày</p>'+chart()+'</div>'+
+ '<div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{const cards=data.cards.filter(c=>c.deckId===d.id),k=cards.filter(c=>c.reps>=2).length;return '<div class="deck-progress-row"><div class="meta"><span>'+esc(d.icon)+'</span><b>'+esc(d.name)+'</b><span>'+k+'/'+cards.length+' thẻ</span></div><div class="track"><div class="fill" style="width:'+(cards.length?k/cards.length*100:0)+'%;background:'+d.color+'"></div></div></div>'}).join('')+'</div>';
+}
+function settingsPage(){
+ return pageHead('Cài đặt','Tùy chỉnh trải nghiệm và sao lưu dữ liệu.')+
+ '<div class="settings"><div class="panel form-panel"><h3>Trải nghiệm</h3><div class="setting"><div class="copy"><b>Giao diện tối</b><small>Giảm độ sáng khi học buổi tối</small></div><button class="secondary-btn" id="toggle-theme">'+(data.theme==='dark'?'Đang bật':'Đang tắt')+'</button></div><div class="setting"><div class="copy"><b>Mục tiêu ôn tập mỗi ngày</b><small>Số lượt đánh giá flashcard</small></div><select id="daily-goal">'+[10,15,20,30,40,50,75,100].map(n=>'<option '+(data.dailyGoal===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
+ '<div class="panel form-panel"><h3>Dữ liệu & sao lưu</h3><p class="sub">Flashcards và ảnh lưu trên PC. Xuất bản sao lưu định kỳ để tránh mất dữ liệu.</p><div class="data-actions"><button class="secondary-btn" id="export">↓ Xuất bản sao lưu JSON</button><button class="secondary-btn" id="import-btn">↑ Nhập bản sao lưu JSON</button><input id="import-file" type="file" accept=".json" class="hidden"></div><p class="notice">'+data.decks.length+' bộ thẻ · '+data.cards.length+' flashcards · '+data.logs.length+' lượt ôn tập</p></div></div>';
 }
 
-function bind(){const on=(id,ev,fn)=>{let e=document.getElementById(id);if(e)e.addEventListener(ev,fn)};document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-deck]').forEach(b=>b.onclick=()=>{selectedDeck=b.dataset.deck;go('cards')});
-if(page==='study'){on('flip','click',()=>{showAnswer=!showAnswer;render()});on('previous','click',()=>{studyIndex=Math.max(0,studyIndex-1);showAnswer=false;render()});on('skip','click',()=>{studyIndex++;showAnswer=false;render()});document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>rate(b.dataset.rate))}
-if(page==='cards'){on('jump-add','click',()=>$('#add-form').scrollIntoView({behavior:'smooth'}));on('search','input',e=>{search=e.target.value;let list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&(c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase()));$('.card-list').innerHTML=list.map(c=>'<div class="card-row"><div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p></div><button class="icon-btn" data-delete="'+c.id+'">×</button></div>').join('');$('.card-list').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.delete))});on('deck-filter','change',e=>{selectedDeck=e.target.value;render()});on('add-card','submit',e=>{e.preventDefault();addCard($('#card-q').value,$('#card-a').value,$('#card-deck').value,$('#card-tags').value.split(',').map(x=>x.trim()).filter(Boolean));notify('Đã thêm flashcard.');render()});on('create-deck','click',()=>{let n=$('#deck-name').value.trim();if(!n)return;data.decks.push({id:uid(),name:n,color:['#239b78','#687bdd','#df994b'][data.decks.length%3]});save();render()});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.delete));document.querySelectorAll('[data-study]').forEach(b=>b.onclick=()=>{let c=data.cards.find(x=>x.id===b.dataset.study);if(c)c.dueAt=now();studyIndex=0;save();go('study')});document.querySelectorAll('[data-delete-deck]').forEach(b=>b.onclick=()=>{if(confirm('Xóa bộ thẻ này?')){data.decks=data.decks.filter(x=>x.id!==b.dataset.deleteDeck);data.cards=data.cards.filter(x=>x.deckId!==b.dataset.deleteDeck);save();render()}})}
-if(page==='ai'){
-  on('choose-file','click',async()=>{
-    try{let f=await window.remindAPI.selectDocument();if(f){$('#ai-text').value=f.text;$('#file-name').textContent=f.name+(f.truncated?' · Đã giới hạn nội dung':'');notify('Đã đọc '+f.name)}}
-    catch(e){$('#ai-error').textContent=e.message;$('#ai-error').classList.remove('hidden')}
-  });
-  on('generator-mode','change',e=>{
-    const ollama=e.target.value==='ollama';
-    $('#ollama-box').classList.toggle('hidden',!ollama);
-    $('#offline-info').classList.toggle('hidden',ollama);
-    if(ollama) checkOllamaUI();
-  });
-  on('check-ollama','click',checkOllamaUI);
-  on('download-ollama','click',downloadOllamaUI);
-  on('generate-ai','click',makeAI);
-  if(window.remindAPI.onOllamaProgress) window.remindAPI.onOllamaProgress(updateOllamaProgress);
+/* ---------- Deck settings and visual identity ---------- */
+function openDeckModal(deckId){
+ const existing=data.decks.find(d=>d.id===deckId);
+ const d=existing||{id:null,name:'',subject:'Hóa học',icon:'⚗️',color:'#239b78',description:'',settings:{dailyGoal:20,sessionLimit:20,order:'random'}};
+ const subject=subjectInfo(d.subject);
+ const modal=document.createElement('div');modal.className='modal-backdrop';modal.id='editor-modal';
+ modal.innerHTML='<div class="modal-card"><div class="modal-head"><div><div class="eyebrow">DECK CUSTOMIZATION</div><h2>'+(existing?'Tùy chỉnh bộ thẻ':'Tạo bộ thẻ mới')+'</h2></div><button class="icon-btn" id="close-modal">×</button></div>'+
+ '<form id="deck-form"><label>Tên bộ thẻ<input class="field" id="deck-edit-name" maxlength="80" required value="'+esc(d.name)+'" placeholder="Ví dụ: Polymer – Hóa 12"></label>'+
+ '<div class="form-grid"><label>Môn học<select id="deck-edit-subject">'+SUBJECTS.map(s=>'<option value="'+esc(s.name)+'" '+(d.subject===s.name?'selected':'')+'>'+s.icon+' '+esc(s.name)+'</option>').join('')+'</select></label><label>Màu chủ đạo<input type="color" class="field color-field" id="deck-edit-color" value="'+esc(d.color||subject.ink)+'"></label></div>'+
+ '<label>Biểu tượng bộ thẻ</label><div class="icon-picker">'+ICONS.map(icon=>'<button type="button" class="icon-choice '+(icon===d.icon?'active':'')+'" data-icon-choice="'+esc(icon)+'">'+icon+'</button>').join('')+'</div>'+
+ '<label>Mô tả<input class="field" id="deck-edit-description" maxlength="160" value="'+esc(d.description||'')+'" placeholder="Mô tả ngắn về nội dung bộ thẻ"></label>'+
+ '<div class="form-grid"><label>Mục tiêu ôn mỗi ngày<input class="field" type="number" min="1" max="200" id="deck-daily-goal" value="'+Number(d.settings.dailyGoal||20)+'"></label><label>Số thẻ tối đa mỗi phiên<input class="field" type="number" min="1" max="200" id="deck-session-limit" value="'+Number(d.settings.sessionLimit||20)+'"></label></div>'+
+ '<div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Hủy</button><button class="primary-btn">Lưu bộ thẻ</button></div></form></div>';
+ document.body.appendChild(modal);let selectedIcon=d.icon||subject.icon;
+ modal.querySelectorAll('[data-icon-choice]').forEach(b=>b.onclick=()=>{selectedIcon=b.dataset.iconChoice;modal.querySelectorAll('[data-icon-choice]').forEach(x=>x.classList.toggle('active',x===b))});
+ modal.querySelector('#close-modal').onclick=modal.querySelector('#cancel-modal').onclick=()=>modal.remove();
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ modal.querySelector('#deck-form').onsubmit=e=>{
+  e.preventDefault();
+  const name=modal.querySelector('#deck-edit-name').value.trim(),sub=modal.querySelector('#deck-edit-subject').value;
+  const obj={id:d.id||uid(),name,subject:sub,icon:selectedIcon,color:modal.querySelector('#deck-edit-color').value,description:modal.querySelector('#deck-edit-description').value.trim(),settings:{dailyGoal:Math.max(1,Number(modal.querySelector('#deck-daily-goal').value)||20),sessionLimit:Math.max(1,Number(modal.querySelector('#deck-session-limit').value)||20),order:'random'},createdAt:d.createdAt||now()};
+  if(existing){Object.assign(existing,obj)}else{data.decks.push(obj);data.studyPrefs.selectedDeckIds.push(obj.id)}
+  save();modal.remove();render();notify(existing?'Đã cập nhật bộ thẻ.':'Đã tạo bộ thẻ mới.');
+ };
+}
+function openCardModal(cardId){
+ const existing=data.cards.find(c=>c.id===cardId);
+ const c=existing||{question:'',answer:'',deckId:data.decks[0]?.id||'',tags:[],image:null,answerImage:null};
+ pendingImage=c.image||null;pendingAnswerImage=c.answerImage||null;
+ const modal=document.createElement('div');modal.className='modal-backdrop';modal.id='editor-modal';
+ const imageField=(key,label)=>'<div class="image-editor"><b>'+label+'</b><div class="image-preview" id="'+key+'-preview">'+((key==='question-image'?pendingImage:pendingAnswerImage)?'<img src="'+(key==='question-image'?pendingImage:pendingAnswerImage)+'">':'<span>＋</span>')+'</div><input class="field image-input" type="file" id="'+key+'-file" accept="image/png,image/jpeg,image/webp"><button type="button" class="text-btn" id="'+key+'-remove">Gỡ ảnh</button></div>';
+ modal.innerHTML='<div class="modal-card large"><div class="modal-head"><div><div class="eyebrow">FLASHCARD EDITOR</div><h2>'+(existing?'Chỉnh sửa flashcard':'Thêm flashcard mới')+'</h2></div><button class="icon-btn" id="close-modal">×</button></div>'+
+ '<form id="card-form"><label>Bộ thẻ<select class="field" id="edit-card-deck">'+data.decks.map(d=>'<option value="'+d.id+'" '+(c.deckId===d.id?'selected':'')+'>'+esc(d.icon)+' '+esc(d.name)+'</option>').join('')+'</select></label>'+
+ '<label>Mặt trước – Câu hỏi<textarea class="field" id="edit-card-question" rows="3" required>'+esc(c.question)+'</textarea></label>'+
+ '<label>Mặt sau – Đáp án<textarea class="field" id="edit-card-answer" rows="4" required>'+esc(c.answer)+'</textarea></label>'+
+ '<label>Tags (ngăn cách bằng dấu phẩy)<input class="field" id="edit-card-tags" value="'+esc((c.tags||[]).join(', '))+'"></label>'+
+ '<div class="form-grid">'+imageField('question-image','Ảnh ở mặt trước')+imageField('answer-image','Ảnh ở mặt sau')+'</div>'+
+ '<div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Hủy</button><button class="primary-btn">Lưu flashcard</button></div></form></div>';
+ document.body.appendChild(modal);
+ const close=()=>{modal.remove();pendingImage=null;pendingAnswerImage=null};
+ modal.querySelector('#close-modal').onclick=modal.querySelector('#cancel-modal').onclick=close;
+ modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ const bindImage=(prefix,which)=>{
+  const file=modal.querySelector('#'+prefix+'-file'),preview=modal.querySelector('#'+prefix+'-preview'),remove=modal.querySelector('#'+prefix+'-remove');
+  file.onchange=async()=>{const f=file.files[0];if(!f)return;try{const uri=await compressImage(f);if(which==='front')pendingImage=uri;else pendingAnswerImage=uri;preview.innerHTML='<img src="'+uri+'">'}catch(err){notify(err.message)}};
+  remove.onclick=()=>{if(which==='front')pendingImage=null;else pendingAnswerImage=null;preview.innerHTML='<span>＋</span>';file.value=''};
+ };
+ bindImage('question-image','front');bindImage('answer-image','back');
+ modal.querySelector('#card-form').onsubmit=e=>{
+  e.preventDefault();
+  const obj={id:c.id||uid(),deckId:modal.querySelector('#edit-card-deck').value,question:modal.querySelector('#edit-card-question').value.trim(),answer:modal.querySelector('#edit-card-answer').value.trim(),tags:modal.querySelector('#edit-card-tags').value.split(',').map(x=>x.trim()).filter(Boolean),image:pendingImage,answerImage:pendingAnswerImage,createdAt:c.createdAt||now(),dueAt:c.dueAt||now(),interval:c.interval||0,ease:c.ease||2.5,reps:c.reps||0,lapses:c.lapses||0};
+  if(existing)Object.assign(existing,obj);else data.cards.unshift(obj);
+  save();close();render();notify(existing?'Đã cập nhật flashcard.':'Đã thêm flashcard.');
+ };
+}
+async function compressImage(file){
+ if(!file.type.startsWith('image/'))throw new Error('Tệp đã chọn không phải hình ảnh.');
+ if(file.size>15*1024*1024)throw new Error('Ảnh quá lớn. Hãy chọn ảnh nhỏ hơn 15 MB.');
+ const url=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Không đọc được ảnh.'));r.readAsDataURL(file)});
+ const img=await new Promise((resolve,reject)=>{const x=new Image();x.onload=()=>resolve(x);x.onerror=()=>reject(new Error('Ảnh không hợp lệ.'));x.src=url});
+ const max=1200,ratio=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL('image/jpeg',.78);
 }
 
-if(page==='settings'){on('toggle-theme','click',()=>{data.theme=data.theme==='dark'?'light':'dark';save();render()});on('daily-goal','change',e=>{data.dailyGoal=Number(e.target.value);save()});on('toggle-reminder','click',async()=>{if(!data.reminderEnabled&&'Notification'in window){let p=await Notification.requestPermission();if(p!=='granted'){notify('Chưa cấp quyền thông báo');return}}data.reminderEnabled=!data.reminderEnabled;save();render()});on('reminder-time','change',e=>{data.reminderTime=e.target.value;save()});on('export','click',exportData);on('import-btn','click',()=>$('#import-file').click());on('import-file','change',e=>importData(e.target.files[0]));on('reset','click',()=>{if(confirm('Xóa toàn bộ dữ liệu ReMind?')){localStorage.removeItem(KEY);data=JSON.parse(JSON.stringify(seed));save();render()}})}
+/* ---------- Study-session engine ---------- */
+function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startSession(preferredDeckId){
+ let ids=preferredDeckId?[preferredDeckId]:getSelectedDeckIds();
+ if(!ids.length)ids=data.decks.map(d=>d.id);
+ let list=deckCards(ids);
+ const p=data.studyPrefs;
+ if(p.dueOnly){const d=list.filter(c=>c.dueAt<=now());if(d.length)list=d;else notify('Không có thẻ đến hạn trong bộ đã chọn. Đang chuyển sang toàn bộ thẻ.')}
+ if(p.order==='due')list.sort((a,b)=>(a.dueAt||0)-(b.dueAt||0));
+ else if(p.order==='random')list=shuffle(list);
+ else list.sort((a,b)=>ids.indexOf(a.deckId)-ids.indexOf(b.deckId));
+ const count=preferredDeckId?Number((data.decks.find(d=>d.id===preferredDeckId)||{}).settings?.sessionLimit||p.questionCount):Number(p.questionCount||20);
+ list=list.slice(0,Math.max(1,count));
+ if(!list.length){notify('Bộ thẻ này chưa có flashcard.');return}
+ session={cards:list.map(c=>c.id),index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0};
+ studyIndex=0;showAnswer=false;quizState=null;go('study');
+}
+const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
+function actualMode(){if(session.mode!=='mixed')return session.mode;return ['flashcard','mcq','cloze','tf'][session.index%4]}
+function makeQuiz(card,mode){
+ const pool=data.cards.filter(c=>c.id!==card.id&&c.deckId===card.deckId&&c.answer!==card.answer);
+ if(mode==='mcq'){
+  const distractors=shuffle(pool).slice(0,3).map(c=>c.answer);
+  const choices=shuffle([card.answer,...distractors]).filter((v,i,a)=>a.indexOf(v)===i);
+  return {mode,question:card.question,choices:choices.length>1?choices:[card.answer,'Không đủ dữ liệu để tạo đáp án nhiễu','Hãy tự đối chiếu tài liệu'],correct:card.answer};
+ }
+ if(mode==='tf'){
+  const falseAnswer=shuffle(pool)[0]?.answer||'Thông tin này không được nêu trong thẻ gốc.';
+  const isTrue=Math.random()>=.5;
+  return {mode,question:card.question,statement:isTrue?card.answer:falseAnswer,correct:isTrue?'Đúng':'Sai',isTrue,correctAnswer:card.answer};
+ }
+ if(mode==='cloze'){
+  const words=card.answer.match(/[\p{L}\d][\p{L}\d-]{2,}/gu)||[];
+  const candidates=words.filter(w=>w.length>=4&&!/^(trong|được|không|chất|phản|ứng|những|thành|phần|hoặc|với|của)$/i.test(w));
+  const token=candidates.sort((a,b)=>b.length-a.length)[0];
+  if(!token)return {mode,question:card.question,blank:card.answer,correct:card.answer,full:card.answer};
+  return {mode,question:card.question,blank:card.answer.replace(token,'________'),correct:token,full:card.answer};
+ }
+ return {mode,question:card.question};
+}
+function renderStudy(){
+ if(!session)return '<div class="empty"><h3>Chưa có phiên ôn tập</h3><button class="primary-btn" data-go="overview">Chọn bộ thẻ để ôn</button></div>';
+ if(session.index>=session.cards.length)return renderSessionSummary();
+ const card=getCurrentCard();if(!card){session.index++;return renderStudy()}
+ const mode=actualMode(),q=quizState||makeQuiz(card,mode);
+ const progress=Math.round(session.index/session.cards.length*100);
+ const photo=(!showAnswer||mode!=='flashcard')&&card.image?'<img class="study-image" src="'+card.image+'" alt="Ảnh câu hỏi">':'';
+ const answerPhoto=showAnswer&&card.answerImage?'<img class="study-image" src="'+card.answerImage+'" alt="Ảnh đáp án">':'';
+ let body='';
+ if(mode==='flashcard'){
+  body='<div class="flashcard-v2"><div class="flash-top"><span class="card-label">FLASHCARD</span><span class="meta">'+esc(deckName(card.deckId))+'</span></div><div class="flash-body">'+(!showAnswer?photo:'')+'<h2>'+esc(showAnswer?card.answer:card.question)+'</h2>'+(showAnswer?answerPhoto:'')+'</div><div class="flash-foot"><span>'+(showAnswer?'Bạn nhớ được đến đâu?':'Hãy tự trả lời trước khi lật thẻ')+'</span><button class="primary-btn" id="flip-card">'+(showAnswer?'Quay lại câu hỏi':'Hiện đáp án')+' ↻</button></div></div>'+
+  (showAnswer?'<div class="rating-grid"><button class="rate again" data-review="again">Again<small>10 phút</small></button><button class="rate hard" data-review="hard">Hard<small>1 ngày</small></button><button class="rate good" data-review="good">Good<small>3 ngày</small></button><button class="rate easy" data-review="easy">Easy<small>4 ngày</small></button></div>':'');
+ }else if(mode==='mcq'){
+  body='<div class="quiz-card">'+photo+'<span class="card-label">TRẮC NGHIỆM · CHỌN 1 ĐÁP ÁN</span><h2>'+esc(q.question)+'</h2><div class="choice-list">'+q.choices.map((x,i)=>'<button class="choice '+(quizState?(x===q.correct?'correct':x===quizState.selected?'incorrect':''):'')+'" data-choice="'+i+'" '+(quizState?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(x)+'</button>').join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác!':'✕ Chưa chính xác.')+' <small>Đáp án: '+esc(q.correct)+'</small></div>':'')+'</div>';
+ }else if(mode==='cloze'){
+  body='<div class="quiz-card">'+photo+'<span class="card-label">ĐIỀN KHUYẾT · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="cloze-text">'+esc(q.blank).replace('________','<span class="blank-slot">________</span>')+'</div><input class="field cloze-input" id="cloze-answer" placeholder="Nhập từ hoặc cụm từ còn thiếu..." '+(quizState?'disabled':'')+'>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác!':'✕ Đáp án: '+esc(q.correct))+'<small>Đầy đủ: '+esc(q.full)+'</small></div>':'<button class="primary-btn" id="check-cloze">Kiểm tra đáp án</button>')+'</div>';
+ }else{
+  body='<div class="quiz-card">'+photo+'<span class="card-label">ĐÚNG / SAI · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="statement-box">'+esc(q.statement)+'</div><div class="tf-actions"><button class="tf-btn true" data-tf="Đúng" '+(quizState?'disabled':'')+'>✓ Đúng</button><button class="tf-btn false" data-tf="Sai" '+(quizState?'disabled':'')+'>✕ Sai</button></div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác!':'✕ Nhận định '+q.correct+'.')+'<small>Kiến thức đúng: '+esc(card.answer)+'</small></div>':'')+'</div>';
+ }
+ return pageHead('Phiên ôn tập','Bộ thẻ đã chọn · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
+ '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai</span></div>'+
+ '<div class="study-focus"><div class="study-focus-main">'+body+
+ (mode!=='flashcard'&&quizState?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
+ '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai'}[mode])+'</small></div></div>'+
+ '<aside class="panel study-side"><h3>Tiến độ phiên học</h3><div class="study-score"><b>'+session.correct+'</b><small>Đúng</small><b>'+session.wrong+'</b><small>Sai</small></div><div class="guide-row"><b>'+esc(deckName(card.deckId))+'</b><small>'+esc(card.tags.join(' · '))+'</small></div><button class="text-btn" id="shuffle-remaining">⤨ Trộn phần còn lại</button></aside></div>';
+}
+function renderSessionSummary(){
+ const total=session.correct+session.wrong,pct=total?Math.round(session.correct/total*100):0;
+ return '<div class="session-summary"><div class="summary-icon">🎉</div><div class="eyebrow">SESSION COMPLETED</div><h2>Hoàn thành phiên ôn tập!</h2><p>Bạn đã hoàn thành '+session.done+' thẻ.</p><div class="summary-stats"><div><b>'+session.correct+'</b><small>Đúng</small></div><div><b>'+session.wrong+'</b><small>Sai</small></div><div><b>'+pct+'%</b><small>Chính xác</small></div></div><button class="primary-btn" id="repeat-session">↻ Ôn tập lại</button> <button class="secondary-btn" data-go="overview">Về trang chủ</button></div>';
+}
+function schedule(card,rating){
+ let interval=Number(card.interval||0),ease=Number(card.ease||2.5);
+ if(rating==='again'){interval=10/1440;card.reps=0;card.lapses=(card.lapses||0)+1;ease=Math.max(1.3,ease-.2)}
+ else if(rating==='hard'){interval=Math.max(1,interval===0?1:interval*1.2);ease=Math.max(1.3,ease-.15);card.reps=(card.reps||0)+1}
+ else if(rating==='good'){interval=interval===0?1:interval===1?3:interval*ease;card.reps=(card.reps||0)+1}
+ else{interval=interval===0?4:interval===1?5:interval*ease*1.3;ease=Math.min(3,ease+.15);card.reps=(card.reps||0)+1}
+ card.interval=Math.min(365,Math.max(10/1440,interval));card.ease=ease;card.dueAt=now()+interval*DAY;card.lastReviewed=now();
+}
+function logAnswer(card,rating,correct){
+ data.logs.push({id:uid(),cardId:card.id,rating,correct,reviewedAt:now()});
+ if(correct===true)session.correct++;else if(correct===false)session.wrong++;
+ session.done++;save();
+}
+function nextQuestion(){session.index++;showAnswer=false;quizState=null;render()}
+function chooseQuizAnswer(answer){
+ const card=getCurrentCard(),q=quizState||makeQuiz(card,actualMode());
+ let isCorrect=false;
+ if(q.mode==='mcq')isCorrect=answer===q.correct;
+ else if(q.mode==='tf')isCorrect=answer===q.correct;
+ else if(q.mode==='cloze')isCorrect=normalizeAnswer(answer)===normalizeAnswer(q.correct);
+ quizState={...q,selected:answer,isCorrect,checked:true};
+ logAnswer(card,isCorrect?'good':'again',isCorrect);render();
+}
+function normalizeAnswer(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()}
+function recordFlashcardReview(rating){const card=getCurrentCard();if(!card)return;schedule(card,rating);logAnswer(card,rating,rating!=='again');nextQuestion()}
+function startAgain(){const ids=session.cards;const mode=session.mode;session={cards:ids.slice(),index:0,mode,correct:0,wrong:0,done:0};quizState=null;showAnswer=false;render()}
+
+/* ---------- CRUD, AI creation and persistence ---------- */
+function addCard(q,a,deckId,tags,image=null,answerImage=null){
+ if(!q.trim()||!a.trim()||!deckId)return;
+ data.cards.unshift({id:uid(),deckId,question:q.trim(),answer:a.trim(),tags,image,answerImage,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});
+ save();
 }
 function deleteCard(id){if(confirm('Xóa flashcard này?')){data.cards=data.cards.filter(c=>c.id!==id);save();render()}}
-$('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ReMind-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(file){
+ if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cards)||!Array.isArray(d.decks))throw Error();data=Object.assign({},seed,d);data.studyPrefs=Object.assign({},seed.studyPrefs,d.studyPrefs||{});save();render();notify('Đã nhập bản sao lưu.')}catch{notify('Tệp sao lưu không hợp lệ.')}};r.readAsText(file);
+}
+async function makeAI(){
+ const text=$('#ai-text').value.trim(),mode=$('#generator-mode').value,subject=$('#ai-subject').value,count=Number($('#ai-count').value);
+ const err=$('#ai-error'),btn=$('#generate-ai');err.classList.add('hidden');
+ if(text.length<30){err.textContent='Hãy nhập nội dung hoặc chọn tài liệu có ít nhất 30 ký tự.';err.classList.remove('hidden');return}
+ btn.disabled=true;btn.textContent=mode==='offline'?'Đang phân tích tài liệu offline...':'AI local đang phân tích...';
+ try{
+  let result;
+  if(mode==='offline'){
+   result=await window.remindAPI.generateOffline({text,subject,count});
+   if(!result.cards?.length)throw new Error('Chưa trích được ý phù hợp. Hãy thử file có chữ rõ, tiêu đề, bảng hoặc gạch đầu dòng.');
+  }else{
+   const model=$('#ollama-model').value.trim()||'qwen2.5:1.5b';
+   const status=await window.remindAPI.checkOllama();
+   const found=(status.models||[]).some(m=>m.name===model||m.name.startsWith(model+':'));
+   if(!found)throw new Error('Chưa tìm thấy model '+model+'. Hãy tải model trước.');
+   result=await window.remindAPI.generateWithOllama({text,subject,count,model});
+   if(!result.cards?.length)throw new Error('Model không tạo được thẻ. Hãy thử giảm số lượng hoặc đổi model lớn hơn.');
+  }
+  draft=result.cards||[];showDraft();notify('Đã tạo '+draft.length+' flashcard. Hãy kiểm tra nguồn trước khi lưu.');
+ }catch(e){err.textContent=e.message||'Không thể tạo flashcard.';err.classList.remove('hidden')}
+ finally{btn.disabled=false;btn.textContent='✦ Tạo flashcards'}
+}
+function showDraft(){
+ const root=$('#ai-results');
+ root.innerHTML=draft.length?'<div class="panel form-panel"><div class="panel-title"><h3>Duyệt flashcards ('+draft.length+')</h3><button class="primary-btn" id="save-ai">✓ Lưu tất cả</button></div>'+draft.map((c,i)=>'<div class="ai-result"><div class="number">'+(i+1)+'</div><div class="fields"><label>Câu hỏi<input class="field" data-q="'+i+'" value="'+esc(c.question)+'"></label><label>Đáp án<textarea class="field" rows="2" data-a="'+i+'">'+esc(c.answer)+'</textarea></label>'+(c.source?'<p class="notice"><b>Nguồn:</b> '+esc(c.source)+'</p>':'')+'</div></div>').join('')+'</div>':'';
+ const b=$('#save-ai');
+ if(b)b.onclick=()=>{
+  const deckId=$('#ai-target-deck').value||data.decks.find(d=>d.subject=== $('#ai-subject').value)?.id||data.decks[0]?.id;
+  draft=draft.map((c,i)=>({...c,question:$('[data-q="'+i+'"]').value,answer:$('[data-a="'+i+'"]').value}));
+  draft.forEach(c=>addCard(c.question,c.answer,deckId,c.tags||[]));
+  notify('Đã lưu '+draft.length+' flashcard.');draft=[];go('cards');
+ };
+}
+
+/* Ollama setup helpers */
+async function checkOllamaUI(){
+ const status=$('#ollama-status'),err=$('#ai-error');status.textContent='Đang kiểm tra...';status.className='status-pill';
+ try{const result=await window.remindAPI.checkOllama(),model=$('#ollama-model').value.trim()||'qwen2.5:1.5b',found=(result.models||[]).some(m=>m.name===model||m.name.startsWith(model+':'));status.textContent=found?'Đã kết nối · Có model':'Đã kết nối · Chưa có model';status.className='status-pill '+(found?'good':'warn');}
+ catch(e){status.textContent='Chưa kết nối';status.className='status-pill bad';err.textContent=e.message;err.classList.remove('hidden')}
+}
+async function downloadOllamaUI(){
+ const model=$('#ollama-model').value.trim()||'qwen2.5:1.5b',btn=$('#download-ollama'),err=$('#ai-error');btn.disabled=true;err.classList.add('hidden');$('#ollama-progress-wrap').classList.remove('hidden');
+ try{await window.remindAPI.pullOllamaModel(model);$('#ollama-progress-text').textContent='Đã tải model';$('#ollama-progress-percent').textContent='100%';$('#ollama-progress-bar').style.width='100%';await checkOllamaUI();notify('Đã tải model '+model)}
+ catch(e){err.textContent=e.message;err.classList.remove('hidden')}
+ finally{btn.disabled=false}
+}
+function updateOllamaProgress(p){
+ const wrap=$('#ollama-progress-wrap');if(!wrap)return;wrap.classList.remove('hidden');
+ const pct=p.total>0?Math.min(100,Math.round(p.completed/p.total*100)):(p.done?100:0);
+ $('#ollama-progress-text').textContent=p.status||'Đang tải model';$('#ollama-progress-percent').textContent=p.total>0?pct+'%':'...';$('#ollama-progress-bar').style.width=p.total>0?pct+'%':(p.done?'100%':'8%');
+}
+function updateOcrProgress(p){
+ const wrap=$('#ocr-progress');if(!wrap)return;wrap.classList.remove('hidden');
+ $('#ocr-progress-text').textContent=p.status||'Đang nhận diện chữ...';$('#ocr-progress-bar').style.width=Math.round((p.progress||0)*100)+'%';
+}
+
+/* ---------- Event wiring ---------- */
+function render(){
+ updateHeader();
+ const map={overview,cards:cardsPage,study:renderStudy,ai:aiPage,stats:statsPage,settings:settingsPage};
+ $('#content').innerHTML=(map[page]||overview)();
+ bindPage();
+}
+function bindPage(){
+ const on=(id,event,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener(event,fn)};
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{activeSubject=b.dataset.subject===activeSubject?'Tất cả':b.dataset.subject;render()});
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{data.studyPrefs.mode=b.dataset.mode;save();render()});
+ document.querySelectorAll('[data-edit-deck]').forEach(b=>b.onclick=e=>{e.stopPropagation();openDeckModal(b.dataset.editDeck)});
+ document.querySelectorAll('[data-use-deck]').forEach(b=>b.onclick=()=>{data.studyPrefs.selectedDeckIds=[b.dataset.useDeck];data.studyPrefs.mode='mixed';save();startSession(b.dataset.useDeck)});
+ document.querySelectorAll('[data-action="add-deck"]').forEach(b=>b.onclick=()=>openDeckModal(null));
+
+ if(page==='overview'){
+  on('select-all-decks','click',()=>{const all=data.decks.map(d=>d.id),current=getSelectedDeckIds();data.studyPrefs.selectedDeckIds=current.length===all.length?[]:all;save();render()});
+  document.querySelectorAll('[data-session-deck]').forEach(box=>box.onchange=()=>{
+   const checked=[...document.querySelectorAll('[data-session-deck]:checked')].map(x=>x.dataset.sessionDeck);
+   data.studyPrefs.selectedDeckIds=checked;save();
+  });
+  on('pref-mode','change',e=>{data.studyPrefs.mode=e.target.value;save();render()});
+  on('pref-count','change',e=>{data.studyPrefs.questionCount=Number(e.target.value);save()});
+  on('pref-order','change',e=>{data.studyPrefs.order=e.target.value;save()});
+  on('pref-due','change',e=>{data.studyPrefs.dueOnly=e.target.checked;save()});
+  on('start-session','click',()=>startSession());
+  on('merge-selected','click',()=>{page='overview';$('#content').scrollIntoView({behavior:'smooth'});notify('Đánh dấu các bộ thẻ muốn trộn trong danh sách bên dưới rồi bắt đầu ôn tập.')});
+ }
+ if(page==='cards'){
+  on('new-card','click',()=>openCardModal(null));on('new-deck','click',()=>openDeckModal(null));
+  on('card-filter','change',e=>{selectedDeck=e.target.value;render()});
+  on('card-search','input',e=>{search=e.target.value;const pos=e.target.selectionStart;const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&(c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase()));const holder=$('.card-list-v2');holder.innerHTML=list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(c.image?'<img src="'+c.image+'">':'<span>▤</span>')+'</div><div class="flash-row-body"><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p></div><div><button class="icon-btn" data-edit-card="'+c.id+'">✎</button><button class="icon-btn" data-delete-card="'+c.id+'">×</button></div></article>').join('');holder.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));holder.querySelectorAll('[data-delete-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.deleteCard));e.target.focus();e.target.setSelectionRange(pos,pos)});
+  document.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));
+  document.querySelectorAll('[data-delete-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.deleteCard));
+  document.querySelectorAll('[data-study-card]').forEach(b=>b.onclick=()=>{data.studyPrefs.selectedDeckIds=[data.cards.find(c=>c.id===b.dataset.studyCard)?.deckId].filter(Boolean);save();const c=data.cards.find(c=>c.id===b.dataset.studyCard);if(c)c.dueAt=now();startSession(c?.deckId)});
+ }
+ if(page==='study'){
+  on('flip-card','click',()=>{showAnswer=true;render()});
+  on('end-session','click',()=>{session.index=session.cards.length;render()});
+  on('skip-question','click',()=>{if(session){session.done++;nextQuestion()}});
+  on('next-question','click',nextQuestion);
+  on('repeat-session','click',startAgain);
+  on('shuffle-remaining','click',()=>{const rest=shuffle(session.cards.slice(session.index+1));session.cards=[...session.cards.slice(0,session.index+1),...rest];notify('Đã trộn các câu còn lại.')});
+  document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>recordFlashcardReview(b.dataset.review));
+  document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>chooseQuizAnswer(qChoiceValue(b.dataset.choice)));
+  document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>chooseQuizAnswer(b.dataset.tf));
+  on('check-cloze','click',()=>chooseQuizAnswer($('#cloze-answer').value));
+  on('cloze-answer','keydown',e=>{if(e.key==='Enter')chooseQuizAnswer(e.target.value)});
+ }
+ if(page==='ai'){
+  on('choose-file','click',async()=>{
+   try{const f=await window.remindAPI.selectDocument();if(f){$('#ai-text').value=f.text;$('#file-name').textContent=f.name+(f.ocrUsed?' · Đã OCR':'')+(f.ocrPages?' · OCR '+f.ocrPages+' trang':'')+(f.truncated?' · Đã giới hạn nội dung':'');notify(f.ocrUsed?'Đã đọc tài liệu bằng OCR.':'Đã đọc tài liệu.');}}
+   catch(e){$('#ai-error').textContent=e.message;$('#ai-error').classList.remove('hidden')}
+  });
+  on('generator-mode','change',e=>{const local=e.target.value==='ollama';$('#ollama-box').classList.toggle('hidden',!local);$('#offline-info').classList.toggle('hidden',local);if(local)checkOllamaUI()});
+  on('check-ollama','click',checkOllamaUI);on('download-ollama','click',downloadOllamaUI);on('generate-ai','click',makeAI);
+  if(window.remindAPI.onOllamaProgress)window.remindAPI.onOllamaProgress(updateOllamaProgress);
+  if(window.remindAPI.onOcrProgress)window.remindAPI.onOcrProgress(updateOcrProgress);
+ }
+ if(page==='settings'){
+  on('toggle-theme','click',()=>{data.theme=data.theme==='dark'?'light':'dark';save();render()});
+  on('daily-goal','change',e=>{data.dailyGoal=Number(e.target.value);save()});
+  on('export','click',exportData);on('import-btn','click',()=>$('#import-file').click());on('import-file','change',e=>importData(e.target.files[0]));
+ }
+}
+function qChoiceValue(index){
+ const c=getCurrentCard(),q=quizState||makeQuiz(c,'mcq');return q.choices[Number(index)];
+}
+function startOcrNoop(){}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
 $('#theme-toggle').onclick=()=>{data.theme=data.theme==='dark'?'light':'dark';save();render()};
 $('#quick-ai').onclick=()=>go('ai');
 $('#mobile-menu').onclick=()=>$('#sidebar').classList.toggle('open');
 render();
 })();
-// Build revision: include the latest renderer security policy updates from app/index.html.
