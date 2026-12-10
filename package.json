@@ -1,13 +1,14 @@
 {
   "name": "remind-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ReMind - Smart Learning Desktop App",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --publish never"
+    "dist:win": "electron-builder --win nsis --publish never",
+    "test": "node --test"
   },
   "devDependencies": {
     "electron": "33.2.1",
