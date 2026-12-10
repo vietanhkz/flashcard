@@ -5,6 +5,67 @@ const { generateOfflineCards } = require('./flashcard-engine.cjs');
 
 app.setAppUserModelId('vn.remind.desktop');
 let mainWindow;
+
+function formatPdfTextItems(items) {
+  const rows = [];
+  for (const item of items || []) {
+    const value = String(item.str || '').replace(/\s+/g, ' ').trim();
+    if (!value) continue;
+    const transform = Array.isArray(item.transform) ? item.transform : [];
+    const x = Number(transform[4] || 0);
+    const y = Number(transform[5] || 0);
+    let row = rows.find(candidate => Math.abs(candidate.y - y) <= 2.5);
+    if (!row) {
+      row = { y, items: [] };
+      rows.push(row);
+    }
+    row.items.push({ x, width: Math.max(0, Number(item.width || 0)), text: value });
+  }
+
+  return rows
+    .sort((a, b) => b.y - a.y)
+    .map(row => {
+      let output = '';
+      let previousEnd = null;
+      for (const item of row.items.sort((a, b) => a.x - b.x)) {
+        if (previousEnd !== null) {
+          const gap = item.x - previousEnd;
+          output += gap > 26 ? '\t' : ' ';
+        }
+        output += item.text;
+        previousEnd = item.x + item.width;
+      }
+      return output.trim();
+    })
+    .filter(Boolean)
+    .join('\n');
+}
+
+function extractDocxCellText(html) {
+  return String(html || '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(?:p|div|li)>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&#(\d+);/g, (_match, value) => String.fromCodePoint(Number(value)))
+    .replace(/&#x([0-9a-f]+);/gi, (_match, value) => String.fromCodePoint(parseInt(value, 16)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractDocxTableRows(html) {
+  return Array.from(String(html || '').matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi))
+    .map(match => Array.from(match[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi))
+      .map(cell => extractDocxCellText(cell[1]))
+      .filter(Boolean))
+    .filter(cells => cells.length >= 2)
+    .map(cells => cells.join('\t'));
+}
 const hasLock = app.requestSingleInstanceLock();
 if (!hasLock) app.quit();
 
@@ -114,7 +175,7 @@ ipcMain.handle('remind:select-document', async () => {
       for (let n = 1; n <= pagesToRead; n++) {
         const page = await pdf.getPage(n);
         const contents = await page.getTextContent();
-        const pageText = contents.items.map(x => ('str' in x ? x.str + (x.hasEOL ? '\n' : ' ') : '')).join('').trim();
+        const structuredText = formatPdfTextItems(contents.items);\n        const pageText = structuredText || contents.items.map(x => ('str' in x ? x.str + (x.hasEOL ? '\n' : ' ') : '')).join('').trim();
         if (pageText.length >= 25) {
           text += pageText + '\n';
         } else {
@@ -142,7 +203,12 @@ ipcMain.handle('remind:select-document', async () => {
       }
     } else if (ext === '.docx') {
       const mammoth = await import('mammoth');
-      text = (await mammoth.extractRawText({ buffer })).value;
+      const [raw, converted] = await Promise.all([
+        mammoth.extractRawText({ buffer }),
+        mammoth.convertToHtml({ buffer })
+      ]);
+      const tableRows = extractDocxTableRows(converted.value);
+      text = raw.value + (tableRows.length ? '\n\n[Bảng trong tài liệu]\n' + tableRows.join('\n') : '');
     } else {
       text = buffer.toString('utf8');
     }
