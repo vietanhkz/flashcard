@@ -7,6 +7,7 @@ on:
     paths:
       - "app/**"
       - "electron/**"
+      - "tests/**"
       - "package.json"
       - ".github/workflows/build-windows.yml"
 
@@ -26,6 +27,12 @@ jobs:
           node-version: 20
       - name: Install packages
         run: npm install --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: |
+          node --check electron/main.cjs
+          node --check electron/preload.cjs
+          node --check electron/flashcard-engine.cjs
+          node --check app/renderer.js
       - name: Test offline flashcard generator
         run: npm test
       - name: Build Windows installer
