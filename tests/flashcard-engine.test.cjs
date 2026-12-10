@@ -35,3 +35,30 @@ test('extracts reaction product when an arrow is present', () => {
   const cards = generateOfflineCards(source, 'Hóa học 12', 5);
   assert.ok(cards.some(card => card.tags.includes('Phản ứng')));
 });
+
+
+test('extracts oxidation number facts with the original numeric sign', () => {
+  const source = 'Số oxi hóa của oxygen trong H2O là −2.';
+  const cards = generateOfflineCards(source, 'Hóa học 12', 5);
+  assert.ok(cards.some(card => card.question.includes('oxygen') && card.answer.includes('−2')));
+});
+
+test('extracts units and formulas as focused questions', () => {
+  const source = [
+    'Đơn vị đo cường độ dòng điện là ampe.',
+    'Nước có công thức phân tử là H2O.'
+  ].join('\n');
+  const cards = generateOfflineCards(source, 'Vật lí 12', 5);
+  assert.ok(cards.some(card => card.tags.includes('Đơn vị') && card.answer.toLowerCase().includes('ampe')));
+  assert.ok(cards.some(card => card.tags.includes('Công thức') && card.answer.includes('H2O')));
+});
+
+test('keeps table headers connected to row values', () => {
+  const source = [
+    'Chất\tMonomer\tỨng dụng',
+    'Polyethylene\tEthylene monomer\tSản xuất túi và màng bọc',
+    'PVC\tVinyl chloride monomer\tSản xuất ống nhựa'
+  ].join('\n');
+  const cards = generateOfflineCards(source, 'Hóa học 12', 10);
+  assert.ok(cards.some(card => card.question.includes('Monomer của Polyethylene') && card.answer.includes('Ethylene')));
+});
