@@ -122,7 +122,7 @@ function modeTiles(){
 function deckSelection(){
  const ids=getSelectedDeckIds();
  return '<div class="session-deck-list"><div class="session-list-top"><b>Chọn bộ thẻ để ôn tập</b><button class="text-btn" id="select-all-decks">Chọn tất cả</button></div>'+
- data.decks.map(d=>'<label class="session-deck-row"><input type="checkbox" data-session-deck="'+d.id+'" '+(ids.includes(d.id)?'checked':'')+'><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+logoHtml(d.subject)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button type="button" class="icon-btn" data-edit-deck="'+d.id+'" title="Thiết lập bộ thẻ">⚙</button></label>').join('')+
+ data.decks.map(d=>'<div class="session-deck-row"><input type="checkbox" data-session-deck="'+d.id+'" '+(ids.includes(d.id)?'checked':'')+'><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+logoHtml(d.subject)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button type="button" class="icon-btn" data-edit-deck="'+d.id+'" title="Thiết lập bộ thẻ">⚙</button></div>').join('')+
  '<button class="add-deck-inline" data-action="add-deck">＋ Thêm bộ thẻ</button></div>';
 }
 function studySettings(){
@@ -341,7 +341,7 @@ function chooseQuizAnswer(answer){
  else if(q.mode==='tf')isCorrect=answer===q.correct;
  else if(q.mode==='cloze')isCorrect=normalizeAnswer(answer)===normalizeAnswer(q.correct);
  quizState={...q,selected:answer,isCorrect,checked:true};
- logAnswer(card,isCorrect?'good':'again',isCorrect);render();
+ schedule(card,isCorrect?'good':'again');logAnswer(card,isCorrect?'good':'again',isCorrect);render();
 }
 function normalizeAnswer(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()}
 function recordFlashcardReview(rating){const card=getCurrentCard();if(!card)return;schedule(card,rating);logAnswer(card,rating,rating!=='again');nextQuestion()}
