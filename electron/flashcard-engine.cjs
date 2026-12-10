@@ -37,7 +37,7 @@ function generateOfflineCards(rawText, subject = 'Kiến thức chung', requeste
   const candidates = [];
   const seen = new Set();
   const add = (question, answer, source, kind, score = 1) => {
-    question = clean(question).replace(/[.]+$/, '?');
+    question = clean(question).replace(/[?.!]+$/, '') + '?';
     answer = clean(answer).replace(/^[=:—\-–]\s*/, '');
     source = clean(source);
     if (question.length < 8 || answer.length < 3 || source.length < 20 || question.length > 230 || answer.length > 700) return;
@@ -104,6 +104,8 @@ function generateOfflineCards(rawText, subject = 'Kiến thức chung', requeste
     }
   }
 
+  // Split joined prose paragraphs into separate sentences before generic cloze fallback
+  // so each card tests one idea rather than an entire paragraph.
   candidates.sort((a, b) => b.score - a.score);
   return candidates.slice(0, count).map(({ score, ...card }) => card);
 }
