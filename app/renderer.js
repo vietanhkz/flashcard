@@ -278,7 +278,7 @@ function startSession(preferredDeckId){
  if(p.order==='due')list.sort((a,b)=>(a.dueAt||0)-(b.dueAt||0));
  else if(p.order==='random')list=shuffle(list);
  else list.sort((a,b)=>ids.indexOf(a.deckId)-ids.indexOf(b.deckId));
- const count=preferredDeckId?Number(deck?.settings?.sessionLimit||20):Number(p.questionCount||20);
+ const count=deck?Number(deck.settings?.sessionLimit||p.questionCount||20):Number(p.questionCount||20);
  list=list.slice(0,Math.max(1,count));
  if(!list.length){notify('Bộ thẻ này chưa có flashcard.');return}
  if(deck)deck.lastOpened=now();
