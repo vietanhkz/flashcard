@@ -24,3 +24,17 @@
 .ai-result .notice{margin:2px 0 0;padding:7px 9px;border-left:2px solid var(--green);background:var(--panel2);border-radius:4px}
 .ai-result .notice b{color:var(--text)}
 .ai-panel a{color:var(--green);font-weight:700}
+
+
+/* Optional custom deck logos, kept local and rendered with emoji fallbacks. */
+.deck-logo-uploader{display:flex;align-items:center;gap:14px;border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
+.deck-logo-preview{width:72px;height:72px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:15px;background:var(--panel);font-size:30px}
+.deck-logo-preview img{width:100%;height:100%;object-fit:cover}
+.deck-logo-controls{display:grid;gap:6px;min-width:0;flex:1}
+.deck-logo-controls b{font-size:11px;color:var(--text)}
+.deck-logo-controls input{font-size:10px;max-width:100%}
+.deck-logo-controls small{font-size:9px;color:var(--muted);line-height:1.4}
+.deck-logo-img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.mini-icon .deck-logo-img{width:100%;height:100%}
+.deck-stat-icon{width:22px;height:22px;display:inline-grid;place-items:center;flex:none}
+.deck-stat-icon .deck-logo-img{width:22px;height:22px}
