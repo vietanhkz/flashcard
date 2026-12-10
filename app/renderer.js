@@ -51,7 +51,7 @@ data.decks.forEach((d,i)=>{
  if(!d.icon)d.icon=s.icon;
  if(!d.color)d.color=s.ink;
  if(!d.description)d.description='';
- d.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random'},d.settings||{});
+ d.settings=Object.assign({dailyGoal:20,sessionLimit:20,mode:'mixed',order:'random',dueOnly:false},d.settings||{});
 });
 data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='string')c.image=null;if(typeof c.answerImage!=='string')c.answerImage=null});
 let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,session=null,quizState=null;
@@ -196,6 +196,8 @@ function openDeckModal(deckId){
  '<label>Biểu tượng bộ thẻ</label><div class="icon-picker">'+ICONS.map(icon=>'<button type="button" class="icon-choice '+(icon===d.icon?'active':'')+'" data-icon-choice="'+esc(icon)+'">'+icon+'</button>').join('')+'</div>'+
  '<label>Mô tả<input class="field" id="deck-edit-description" maxlength="160" value="'+esc(d.description||'')+'" placeholder="Mô tả ngắn về nội dung bộ thẻ"></label>'+
  '<div class="form-grid"><label>Mục tiêu ôn mỗi ngày<input class="field" type="number" min="1" max="200" id="deck-daily-goal" value="'+Number(d.settings.dailyGoal||20)+'"></label><label>Số thẻ tối đa mỗi phiên<input class="field" type="number" min="1" max="200" id="deck-session-limit" value="'+Number(d.settings.sessionLimit||20)+'"></label></div>'+
+ '<div class="form-grid"><label>Dạng ôn mặc định<select id="deck-review-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+((d.settings.mode||'mixed')===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Thứ tự mặc định<select id="deck-review-order"><option value="random" '+((d.settings.order||'random')==='random'?'selected':'')+'>Trộn ngẫu nhiên</option><option value="due" '+(d.settings.order==='due'?'selected':'')+'>Ưu tiên đến hạn</option><option value="deck" '+(d.settings.order==='deck'?'selected':'')+'>Theo thứ tự bộ thẻ</option></select></label></div>'+
+ '<label class="check-setting"><input type="checkbox" id="deck-due-only" '+(d.settings.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn trong bộ này</label>'+
  '<div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Hủy</button><button class="primary-btn">Lưu bộ thẻ</button></div></form></div>';
  document.body.appendChild(modal);let selectedIcon=d.icon||subject.icon;
  modal.querySelectorAll('[data-icon-choice]').forEach(b=>b.onclick=()=>{selectedIcon=b.dataset.iconChoice;modal.querySelectorAll('[data-icon-choice]').forEach(x=>x.classList.toggle('active',x===b))});
@@ -204,7 +206,7 @@ function openDeckModal(deckId){
  modal.querySelector('#deck-form').onsubmit=e=>{
   e.preventDefault();
   const name=modal.querySelector('#deck-edit-name').value.trim(),sub=modal.querySelector('#deck-edit-subject').value;
-  const obj={id:d.id||uid(),name,subject:sub,icon:selectedIcon,color:modal.querySelector('#deck-edit-color').value,description:modal.querySelector('#deck-edit-description').value.trim(),settings:{dailyGoal:Math.max(1,Number(modal.querySelector('#deck-daily-goal').value)||20),sessionLimit:Math.max(1,Number(modal.querySelector('#deck-session-limit').value)||20),order:'random'},createdAt:d.createdAt||now()};
+  const obj={id:d.id||uid(),name,subject:sub,icon:selectedIcon,color:modal.querySelector('#deck-edit-color').value,description:modal.querySelector('#deck-edit-description').value.trim(),settings:{dailyGoal:Math.max(1,Number(modal.querySelector('#deck-daily-goal').value)||20),sessionLimit:Math.max(1,Number(modal.querySelector('#deck-session-limit').value)||20),mode:modal.querySelector('#deck-review-mode').value,order:modal.querySelector('#deck-review-order').value,dueOnly:modal.querySelector('#deck-due-only').checked},createdAt:d.createdAt||now()};
   if(existing){Object.assign(existing,obj)}else{data.decks.push(obj);data.studyPrefs.selectedDeckIds=[...getSelectedDeckIds(),obj.id]}
   save();modal.remove();render();notify(existing?'Đã cập nhật bộ thẻ.':'Đã tạo bộ thẻ mới.');
  };
@@ -257,14 +259,16 @@ function startSession(preferredDeckId){
  if(!ids.length){notify('Hãy chọn ít nhất một bộ thẻ để bắt đầu.');return;}
  let list=deckCards(ids);
  const p=data.studyPrefs;
- if(p.dueOnly){const d=list.filter(c=>c.dueAt<=now());if(d.length)list=d;else notify('Không có thẻ đến hạn trong bộ đã chọn. Đang chuyển sang toàn bộ thẻ.')}
- if(p.order==='due')list.sort((a,b)=>(a.dueAt||0)-(b.dueAt||0));
- else if(p.order==='random')list=shuffle(list);
+ const singleDeck=preferredDeckId?data.decks.find(d=>d.id===preferredDeckId):null;
+ const reviewSettings=singleDeck?singleDeck.settings:p;
+ if(reviewSettings.dueOnly||(!singleDeck&&p.dueOnly)){const d=list.filter(c=>c.dueAt<=now());if(d.length)list=d;else notify('Không có thẻ đến hạn trong bộ đã chọn. Đang chuyển sang toàn bộ thẻ.')}
+ if(reviewSettings.order==='due')list.sort((a,b)=>(a.dueAt||0)-(b.dueAt||0));
+ else if(reviewSettings.order==='random')list=shuffle(list);
  else list.sort((a,b)=>ids.indexOf(a.deckId)-ids.indexOf(b.deckId));
- const count=preferredDeckId?Number((data.decks.find(d=>d.id===preferredDeckId)||{}).settings?.sessionLimit||p.questionCount):Number(p.questionCount||20);
+ const count=singleDeck?Number(singleDeck.settings.sessionLimit||p.questionCount):Number(p.questionCount||20);
  list=list.slice(0,Math.max(1,count));
  if(!list.length){notify('Bộ thẻ này chưa có flashcard.');return}
- session={cards:list.map(c=>c.id),index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0};
+ session={cards:list.map(c=>c.id),index:0,mode:reviewSettings.mode||p.mode||'mixed',correct:0,wrong:0,done:0};
  studyIndex=0;showAnswer=false;quizState=null;go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
@@ -444,7 +448,7 @@ function bindPage(){
   on('pref-order','change',e=>{data.studyPrefs.order=e.target.value;save()});
   on('pref-due','change',e=>{data.studyPrefs.dueOnly=e.target.checked;save()});
   on('start-session','click',()=>startSession());
-  on('merge-selected','click',()=>{page='overview';$('#content').scrollIntoView({behavior:'smooth'});notify('Đánh dấu các bộ thẻ muốn trộn trong danh sách bên dưới rồi bắt đầu ôn tập.')});
+  on('merge-selected','click',()=>{$('.session-deck-list')?.scrollIntoView({behavior:'smooth',block:'center'});notify('Chọn các bộ thẻ bằng ô tích, sau đó nhấn Bắt đầu ôn tập để trộn chung.')});
  }
  if(page==='cards'){
   on('new-card','click',()=>openCardModal(null));on('new-deck','click',()=>openDeckModal(null));
