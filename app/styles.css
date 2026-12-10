@@ -295,3 +295,10 @@
  .rate{height:52px}
  .session-summary{padding:22px}
 }
+
+.brand-version{font-size:10px;letter-spacing:0;color:#9ed8c3;margin-left:3px}
+.subject-symbol img{width:47px;height:47px;object-fit:contain;display:block}
+.deck-art img{width:44px;height:44px;object-fit:contain;display:block}
+.deck-art.small img{width:40px;height:40px}
+.mini-icon img{width:25px;height:25px;object-fit:contain;display:block}
+.flash-row-image img{max-width:100%;max-height:100%}
