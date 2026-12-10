@@ -34,8 +34,10 @@ function generateOfflineCards(rawText, subject = 'Kiến thức chung', requeste
 
   const segments = [];
   let tableHeader = null;
-  for (const line of lines) {
-    const cells = line.split(/\t+|\s{3,}/).map(clean).filter(cell => cell.length >= 2);
+  const tableLines = text.split(/\n+/).map(line => line.trim()).filter(line => line.length >= 12 && line.length <= 1500);
+  for (const rawLine of tableLines) {
+    const line = clean(rawLine);
+    const cells = rawLine.split(/\t+|\s{3,}/).map(clean).filter(cell => cell.length >= 2);
     if (cells.length >= 2 && cells.length <= 6) {
       const isHeader = cells.some(cell => /^(chất|hợp chất|polymer|polime|monomer|đặc điểm|tính chất|ứng dụng|công thức|đơn vị|hiện tượng|điều chế|tên gọi)$/i.test(cell));
       if (isHeader) {
