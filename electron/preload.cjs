@@ -6,6 +6,11 @@ contextBridge.exposeInMainWorld('remindAPI', Object.freeze({
   checkOllama: () => ipcRenderer.invoke('remind:ollama-status'),
   pullOllamaModel: model => ipcRenderer.invoke('remind:ollama-pull', { model }),
   generateWithOllama: payload => ipcRenderer.invoke('remind:generate-ollama', payload),
+  onOcrProgress: callback => {
+    const listener = (_event, progress) => callback(progress);
+    ipcRenderer.on('remind:ocr-progress', listener);
+    return () => ipcRenderer.removeListener('remind:ocr-progress', listener);
+  },
   onOllamaProgress: callback => {
     const listener = (_event, progress) => callback(progress);
     ipcRenderer.on('remind:ollama-progress', listener);
