@@ -62,41 +62,105 @@ async function ollamaFetch(endpoint, options = {}) {
   return response;
 }
 
+async function createOcrWorker() {
+  const { createWorker } = await import('tesseract.js');
+  return createWorker('vie+eng', 1, {
+    cachePath: path.join(app.getPath('userData'), 'ocr-language-cache'),
+    logger: message => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('remind:ocr-progress', {
+          status: message.status || 'Đang nhận diện chữ',
+          progress: Number(message.progress || 0)
+        });
+      }
+    }
+  });
+}
+
 ipcMain.handle('remind:select-document', async () => {
   const picked = await dialog.showOpenDialog(mainWindow, {
-    title: 'Chọn tài liệu học tập',
+    title: 'Chọn tài liệu học tập hoặc ảnh chụp',
     properties: ['openFile'],
-    filters: [{ name: 'Tài liệu học tập', extensions: ['pdf', 'docx', 'txt', 'md', 'csv'] }]
+    filters: [{ name: 'Tài liệu học tập', extensions: ['pdf', 'docx', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'bmp'] }]
   });
   if (picked.canceled || !picked.filePaths[0]) return null;
+
   const filePath = picked.filePaths[0];
   const ext = path.extname(filePath).toLowerCase();
   const buffer = await fs.readFile(filePath);
+  const isImage = ['.png', '.jpg', '.jpeg', '.webp', '.bmp'].includes(ext);
   let text = '';
-  if (ext === '.pdf') {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const pdf = await pdfjs.getDocument({
-      data: new Uint8Array(buffer), useSystemFonts: true,
-      isEvalSupported: false, verbosity: 0
-    }).promise;
-    for (let n = 1; n <= Math.min(pdf.numPages, 60); n++) {
-      const page = await pdf.getPage(n);
-      const contents = await page.getTextContent();
-      text += contents.items.map(x => ('str' in x ? x.str + (x.hasEOL ? '\n' : ' ') : '')).join('') + '\n';
-      if (text.length >= 60000) break;
-    }
-  } else if (ext === '.docx') {
-    const mammoth = await import('mammoth');
-    text = (await mammoth.extractRawText({ buffer })).value;
-  } else {
-    text = buffer.toString('utf8');
-  }
-  if (text.trim().length < 30) {
-    throw new Error('Không trích xuất được văn bản. Nếu PDF là bản scan/ảnh, cần OCR trước khi tạo thẻ.');
-  }
-  return { name: path.basename(filePath), text: text.slice(0, 60000), truncated: text.length > 60000 };
-});
+  let ocrUsed = false;
+  let ocrPages = 0;
+  let worker = null;
 
+  try {
+    if (isImage) {
+      worker = await createOcrWorker();
+      ocrUsed = true;
+      const result = await worker.recognize(buffer);
+      text = result.data.text || '';
+    } else if (ext === '.pdf') {
+      const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      const pdf = await pdfjs.getDocument({
+        data: new Uint8Array(buffer),
+        useSystemFonts: true,
+        isEvalSupported: false,
+        verbosity: 0
+      }).promise;
+
+      const pagesToRead = Math.min(pdf.numPages, 60);
+      const scannedPages = [];
+      for (let n = 1; n <= pagesToRead; n++) {
+        const page = await pdf.getPage(n);
+        const contents = await page.getTextContent();
+        const pageText = contents.items.map(x => ('str' in x ? x.str + (x.hasEOL ? '\n' : ' ') : '')).join('').trim();
+        if (pageText.length >= 25) {
+          text += pageText + '\n';
+        } else {
+          scannedPages.push({ page, pageNumber: n });
+        }
+        if (text.length >= 60000) break;
+      }
+
+      // A scanned PDF has no text layer. Render only pages without extractable text,
+      // with a safety cap, then OCR locally using the Vietnamese + English model.
+      if (scannedPages.length) {
+        worker = await createOcrWorker();
+        const { createCanvas } = require('@napi-rs/canvas');
+        for (const item of scannedPages.slice(0, 20)) {
+          const viewport = item.page.getViewport({ scale: 1.35 });
+          const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+          await item.page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          const result = await worker.recognize(canvas.toBuffer('image/png'));
+          const pageText = String(result.data.text || '').trim();
+          if (pageText) text += '\n' + pageText + '\n';
+          ocrUsed = true;
+          ocrPages++;
+          if (text.length >= 60000) break;
+        }
+      }
+    } else if (ext === '.docx') {
+      const mammoth = await import('mammoth');
+      text = (await mammoth.extractRawText({ buffer })).value;
+    } else {
+      text = buffer.toString('utf8');
+    }
+  } finally {
+    if (worker) await worker.terminate().catch(() => {});
+  }
+
+  if (text.trim().length < 30) {
+    throw new Error('Không đọc được nội dung. Ảnh/PDF scan có thể mờ, nghiêng hoặc chữ viết tay; hãy thử ảnh rõ hơn hoặc PDF có chất lượng cao hơn.');
+  }
+  return {
+    name: path.basename(filePath),
+    text: text.slice(0, 60000),
+    truncated: text.length > 60000,
+    ocrUsed,
+    ocrPages
+  };
+});
 ipcMain.handle('remind:generate-offline', async (_event, payload) => {
   const { text, subject = 'Kiến thức chung', count = 10 } = payload || {};
   return { cards: generateOfflineCards(text, subject, count), engine: 'offline-rules' };
