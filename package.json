@@ -1,6 +1,6 @@
 {
   "name": "remind-desktop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "ReMind - Smart Learning Desktop App",
   "author": "ReMind",
   "private": true,
@@ -11,8 +11,8 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "electron": "33.2.1",
-    "electron-builder": "25.1.8"
+    "electron": "45.7.0",
+    "electron-builder": "26.18.1"
   },
   "dependencies": {
     "mammoth": "1.9.0",
