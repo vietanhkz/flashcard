@@ -34,6 +34,12 @@ function generateOfflineCards(rawText, subject = 'Kiến thức chung', requeste
   }
   if (buffer) segments.push(buffer);
 
+  const sentenceSegments = [];
+  for (const segment of segments) {
+    const parts = segment.split(/(?<=[.!?])\s+(?=[A-ZÀ-ỸĐ0-9])/u);
+    for (const part of parts) if (clean(part).length >= 20) sentenceSegments.push(clean(part));
+  }
+
   const candidates = [];
   const seen = new Set();
   const add = (question, answer, source, kind, score = 1) => {
@@ -48,7 +54,7 @@ function generateOfflineCards(rawText, subject = 'Kiến thức chung', requeste
     candidates.push({ question, answer, tags: [subject || 'Kiến thức chung', kind], source, score });
   };
 
-  for (const source of segments) {
+  for (const source of sentenceSegments) {
     const s = clean(source).replace(/^[\d.)]+\s*/, '');
     if (s.length < 25 || s.length > 700) continue;
 
@@ -93,7 +99,7 @@ function generateOfflineCards(rawText, subject = 'Kiến thức chung', requeste
 
   // Generic cloze fallback for clearly capitalized terms in prose, still quoting the source.
   if (candidates.length < Math.min(5, count)) {
-    for (const s of segments) {
+    for (const s of sentenceSegments) {
       if (candidates.length >= count * 2) break;
       if (s.length < 55 || s.length > 300 || !/[.!?]$/.test(s)) continue;
       const match = s.match(/\b([A-ZÀ-ỸĐ][\p{L}\d()-]{3,}(?:\s+[A-ZÀ-ỸĐ][\p{L}\d()-]{2,}){0,3})\b/u);
