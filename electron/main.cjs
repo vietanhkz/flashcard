@@ -122,7 +122,7 @@ ipcMain.handle('remind:ollama-pull', async (event, payload) => {
   const response = await ollamaFetch('/api/pull', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: model, stream: true }),
+    body: JSON.stringify({ model, stream: true }),
     signal: AbortSignal.timeout(30 * 60 * 1000)
   });
   const reader = response.body.getReader();
