@@ -287,7 +287,7 @@ function renderStudy(){
  if(!session)return '<div class="empty"><h3>Chưa có phiên ôn tập</h3><button class="primary-btn" data-go="overview">Chọn bộ thẻ để ôn</button></div>';
  if(session.index>=session.cards.length)return renderSessionSummary();
  const card=getCurrentCard();if(!card){session.index++;return renderStudy()}
- const mode=actualMode(),q=quizState||makeQuiz(card,mode);
+ const mode=actualMode();if(mode!=='flashcard'&&!quizState)quizState=makeQuiz(card,mode);const q=quizState||makeQuiz(card,mode);
  const progress=Math.round(session.index/session.cards.length*100);
  const photo=(!showAnswer||mode!=='flashcard')&&card.image?'<img class="study-image" src="'+card.image+'" alt="Ảnh câu hỏi">':'';
  const answerPhoto=showAnswer&&card.answerImage?'<img class="study-image" src="'+card.answerImage+'" alt="Ảnh đáp án">':'';
