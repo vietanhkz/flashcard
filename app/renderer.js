@@ -37,7 +37,7 @@ const seed={
   {id:'c4',deckId:'phy',question:'Công thức tính công suất điện?',answer:'P = U·I = I²R = U²/R.',tags:['điện học'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0}
  ],
  logs:[],dailyGoal:20,theme:'light',reminderEnabled:false,reminderTime:'19:30',
- studyPrefs:{selectedDeckIds:[],mode:'mixed',questionCount:20,order:'random',dueOnly:false}
+ studyPrefs:{selectedDeckIds:null,mode:'mixed',questionCount:20,order:'random',dueOnly:false}
 };
 let data;
 try{data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))}catch{data=JSON.parse(JSON.stringify(seed))}
@@ -82,7 +82,7 @@ function today(){return data.logs.filter(l=>l.reviewedAt>=dayStart())}
 function deckName(id){return data.decks.find(d=>d.id===id)?.name||'Bộ thẻ'}
 function streak(){let n=0,d=new Date(),days=new Set(data.logs.map(x=>new Date(x.reviewedAt).toDateString()));while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
 function accuracy(){return today().length?Math.round(today().filter(x=>x.rating!=='again'&&x.correct!==false).length/today().length*100):0}
-function getSelectedDeckIds(){const ids=(data.studyPrefs.selectedDeckIds||[]).filter(id=>data.decks.some(d=>d.id===id));return ids.length?ids:data.decks.map(d=>d.id)}
+function getSelectedDeckIds(){const saved=data.studyPrefs.selectedDeckIds;if(saved===null||saved===undefined)return data.decks.map(d=>d.id);return saved.filter(id=>data.decks.some(d=>d.id===id))}
 function deckCards(ids){return data.cards.filter(c=>ids.includes(c.deckId))}
 function updateHeader(){
  const names={overview:'Trang chủ',cards:'Bộ thẻ của tôi',study:'Ôn tập',ai:'Tạo flashcard tự động',stats:'Thống kê',settings:'Cài đặt'};
@@ -205,7 +205,7 @@ function openDeckModal(deckId){
   e.preventDefault();
   const name=modal.querySelector('#deck-edit-name').value.trim(),sub=modal.querySelector('#deck-edit-subject').value;
   const obj={id:d.id||uid(),name,subject:sub,icon:selectedIcon,color:modal.querySelector('#deck-edit-color').value,description:modal.querySelector('#deck-edit-description').value.trim(),settings:{dailyGoal:Math.max(1,Number(modal.querySelector('#deck-daily-goal').value)||20),sessionLimit:Math.max(1,Number(modal.querySelector('#deck-session-limit').value)||20),order:'random'},createdAt:d.createdAt||now()};
-  if(existing){Object.assign(existing,obj)}else{data.decks.push(obj);data.studyPrefs.selectedDeckIds.push(obj.id)}
+  if(existing){Object.assign(existing,obj)}else{data.decks.push(obj);data.studyPrefs.selectedDeckIds=[...getSelectedDeckIds(),obj.id]}
   save();modal.remove();render();notify(existing?'Đã cập nhật bộ thẻ.':'Đã tạo bộ thẻ mới.');
  };
 }
@@ -254,7 +254,7 @@ async function compressImage(file){
 function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function startSession(preferredDeckId){
  let ids=preferredDeckId?[preferredDeckId]:getSelectedDeckIds();
- if(!ids.length)ids=data.decks.map(d=>d.id);
+ if(!ids.length){notify('Hãy chọn ít nhất một bộ thẻ để bắt đầu.');return;}
  let list=deckCards(ids);
  const p=data.studyPrefs;
  if(p.dueOnly){const d=list.filter(c=>c.dueAt<=now());if(d.length)list=d;else notify('Không có thẻ đến hạn trong bộ đã chọn. Đang chuyển sang toàn bộ thẻ.')}
