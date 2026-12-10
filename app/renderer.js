@@ -44,7 +44,8 @@ try{data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))
 data.decks=Array.isArray(data.decks)?data.decks:[];
 data.cards=Array.isArray(data.cards)?data.cards:[];
 data.logs=Array.isArray(data.logs)?data.logs:[];
-data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});\nif(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.selectionConfigured=false;
+data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});
+if(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.selectionConfigured=false;
 data.decks.forEach((d,i)=>{
  if(!d.subject)d.subject=inferSubject(d.name);
  const s=subjectInfo(d.subject);
@@ -180,7 +181,8 @@ function settingsPage(){
 /* ---------- Deck settings and visual identity ---------- */
 function openDeckModal(deckId){
  const existing=data.decks.find(d=>d.id===deckId);
- const d=existing||{id:null,name:'',subject:'Hóa học',icon:'⚗️',color:'#239b78',description:'',settings:{dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false}};\n d.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false},d.settings||{});
+ const d=existing||{id:null,name:'',subject:'Hóa học',icon:'⚗️',color:'#239b78',description:'',settings:{dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false}};
+ d.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false},d.settings||{});
  const subject=subjectInfo(d.subject);
  const modal=document.createElement('div');modal.className='modal-backdrop';modal.id='editor-modal';
  modal.innerHTML='<div class="modal-card"><div class="modal-head"><div><div class="eyebrow">DECK CUSTOMIZATION</div><h2>'+(existing?'Tùy chỉnh bộ thẻ':'Tạo bộ thẻ mới')+'</h2></div><button class="icon-btn" id="close-modal">×</button></div>'+
@@ -188,7 +190,9 @@ function openDeckModal(deckId){
  '<div class="form-grid"><label>Môn học<select id="deck-edit-subject">'+SUBJECTS.map(s=>'<option value="'+esc(s.name)+'" '+(d.subject===s.name?'selected':'')+'>'+s.icon+' '+esc(s.name)+'</option>').join('')+'</select></label><label>Màu chủ đạo<input type="color" class="field color-field" id="deck-edit-color" value="'+esc(d.color||subject.ink)+'"></label></div>'+
  '<label>Biểu tượng bộ thẻ</label><div class="icon-picker">'+ICONS.map(icon=>'<button type="button" class="icon-choice '+(icon===d.icon?'active':'')+'" data-icon-choice="'+esc(icon)+'">'+icon+'</button>').join('')+'</div>'+
  '<label>Mô tả<input class="field" id="deck-edit-description" maxlength="160" value="'+esc(d.description||'')+'" placeholder="Mô tả ngắn về nội dung bộ thẻ"></label>'+
- '<div class="form-grid"><label>Mục tiêu ôn mỗi ngày<input class="field" type="number" min="1" max="200" id="deck-daily-goal" value="'+Number(d.settings.dailyGoal||20)+'"></label><label>Số thẻ tối đa mỗi phiên<input class="field" type="number" min="1" max="200" id="deck-session-limit" value="'+Number(d.settings.sessionLimit||20)+'"></label></div>'+\n '<div class="form-grid"><label>Chế độ ôn mặc định<select id="deck-practice-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(d.settings.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Thứ tự thẻ<select id="deck-practice-order"><option value="random" '+(d.settings.order==='random'?'selected':'')+'>Trộn ngẫu nhiên</option><option value="deck" '+(d.settings.order==='deck'?'selected':'')+'>Theo thứ tự bộ thẻ</option><option value="due" '+(d.settings.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label></div>'+\n '<div class="form-grid"><label class="check-setting"><input type="checkbox" id="deck-due-only" '+(d.settings.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label><label class="check-setting"><input type="checkbox" id="deck-weak-only" '+(d.settings.weakOnly?'checked':'')+'> Chỉ ôn thẻ còn yếu</label></div>'+
+ '<div class="form-grid"><label>Mục tiêu ôn mỗi ngày<input class="field" type="number" min="1" max="200" id="deck-daily-goal" value="'+Number(d.settings.dailyGoal||20)+'"></label><label>Số thẻ tối đa mỗi phiên<input class="field" type="number" min="1" max="200" id="deck-session-limit" value="'+Number(d.settings.sessionLimit||20)+'"></label></div>'+
+ '<div class="form-grid"><label>Chế độ ôn mặc định<select id="deck-practice-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(d.settings.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Thứ tự thẻ<select id="deck-practice-order"><option value="random" '+(d.settings.order==='random'?'selected':'')+'>Trộn ngẫu nhiên</option><option value="deck" '+(d.settings.order==='deck'?'selected':'')+'>Theo thứ tự bộ thẻ</option><option value="due" '+(d.settings.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label></div>'+
+ '<div class="form-grid"><label class="check-setting"><input type="checkbox" id="deck-due-only" '+(d.settings.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label><label class="check-setting"><input type="checkbox" id="deck-weak-only" '+(d.settings.weakOnly?'checked':'')+'> Chỉ ôn thẻ còn yếu</label></div>'+
  '<div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Hủy</button><button class="primary-btn">Lưu bộ thẻ</button></div></form></div>';
  document.body.appendChild(modal);let selectedIcon=d.icon||subject.icon;
  modal.querySelectorAll('[data-icon-choice]').forEach(b=>b.onclick=()=>{selectedIcon=b.dataset.iconChoice;modal.querySelectorAll('[data-icon-choice]').forEach(x=>x.classList.toggle('active',x===b))});
