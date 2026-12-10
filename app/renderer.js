@@ -212,7 +212,7 @@ function openDeckModal(deckId){
  modal.querySelectorAll('[data-icon-choice]').forEach(b=>b.onclick=()=>{selectedIcon=b.dataset.iconChoice;modal.querySelectorAll('[data-icon-choice]').forEach(x=>x.classList.toggle('active',x===b))});
  const closeDeckModal=()=>{modal.remove();pendingDeckIconImage=null};
  modal.querySelector('#close-modal').onclick=modal.querySelector('#cancel-modal').onclick=closeDeckModal;
- modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ modal.addEventListener('click',e=>{if(e.target===modal)closeDeckModal()});
  modal.querySelector('#deck-form').onsubmit=e=>{
   e.preventDefault();
   const name=modal.querySelector('#deck-edit-name').value.trim(),sub=modal.querySelector('#deck-edit-subject').value;
@@ -267,8 +267,8 @@ function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const 
 function startSession(preferredDeckId){
  const ids=preferredDeckId?[preferredDeckId]:getSelectedDeckIds();
  if(!ids.length){notify('Hãy chọn ít nhất một bộ thẻ để bắt đầu ôn tập.');return}
- const deck=preferredDeckId?data.decks.find(d=>d.id===preferredDeckId):null;
- const p=preferredDeckId?Object.assign({},data.studyPrefs,deck?.settings||{}):data.studyPrefs;
+ const deck=preferredDeckId?data.decks.find(d=>d.id===preferredDeckId):(ids.length===1?data.decks.find(d=>d.id===ids[0]):null);
+ const p=deck?Object.assign({},data.studyPrefs,deck.settings||{}):data.studyPrefs;
  let list=deckCards(ids);
  if(p.dueOnly){const dueCards=list.filter(c=>c.dueAt<=now());if(dueCards.length)list=dueCards;else notify('Không có thẻ đến hạn. Đang chuyển sang toàn bộ thẻ của bộ đã chọn.')}
  if(p.weakOnly){
