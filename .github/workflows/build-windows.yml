@@ -3,7 +3,7 @@ name: Build ReMind for Windows
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/remind-v2-advanced-study]
     paths:
       - "app/**"
       - "electron/**"
@@ -24,7 +24,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - name: Install packages
         run: npm install --no-audit --no-fund
       - name: Check JavaScript syntax
@@ -33,6 +33,7 @@ jobs:
           node --check electron/preload.cjs
           node --check electron/flashcard-engine.cjs
           node --check app/renderer.js
+          node --check electron/flashcard-engine.cjs
       - name: Test offline flashcard generator
         run: npm test
       - name: Build Windows installer
