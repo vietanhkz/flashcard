@@ -7,22 +7,23 @@ app.setAppUserModelId('vn.remind.desktop');
 let mainWindow;
 
 function formatPdfTextItems(items) {
-  const rows = [];
+  const rowsByY = new Map();
   for (const item of items || []) {
     const value = String(item.str || '').replace(/\s+/g, ' ').trim();
     if (!value) continue;
     const transform = Array.isArray(item.transform) ? item.transform : [];
     const x = Number(transform[4] || 0);
     const y = Number(transform[5] || 0);
-    let row = rows.find(candidate => Math.abs(candidate.y - y) <= 2.5);
+    const key = Math.round(y / 2.5);
+    let row = rowsByY.get(key);
     if (!row) {
       row = { y, items: [] };
-      rows.push(row);
+      rowsByY.set(key, row);
     }
     row.items.push({ x, width: Math.max(0, Number(item.width || 0)), text: value });
   }
 
-  return rows
+  return Array.from(rowsByY.values())
     .sort((a, b) => b.y - a.y)
     .map(row => {
       let output = '';
@@ -40,7 +41,6 @@ function formatPdfTextItems(items) {
     .filter(Boolean)
     .join('\n');
 }
-
 function extractDocxCellText(html) {
   return String(html || '')
     .replace(/<br\s*\/?>/gi, ' ')
@@ -82,13 +82,33 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, '..', 'app', 'index.html'));
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) shell.openExternal(url);
+    try {
+      const target = new URL(url);
+      if (target.protocol === 'https:' && ['ollama.com', 'www.ollama.com'].includes(target.hostname)) {
+        shell.openExternal(target.href);
+      }
+    } catch { /* Ignore malformed or unapproved destinations. */ }
     return { action: 'deny' };
   });
   mainWindow.webContents.on('will-navigate', (event, url) => {
-    if (url.startsWith('http:') || url.startsWith('https:')) event.preventDefault();
+    if (url !== mainWindow.webContents.getURL()) event.preventDefault();
   });
   mainWindow.on('closed', () => { mainWindow = null; });
+}
+
+
+function assertTrustedSender(event) {
+  const frame = event?.senderFrame;
+  if (!frame || frame !== event.sender?.mainFrame) {
+    throw new Error('Từ chối yêu cầu IPC không đến từ cửa sổ ReMind chính.');
+  }
+  let parsed;
+  try { parsed = new URL(frame.url); } catch {
+    throw new Error('Nguồn IPC không hợp lệ.');
+  }
+  if (parsed.protocol !== 'file:' || !parsed.pathname.toLowerCase().endsWith('/app/index.html')) {
+    throw new Error('Từ chối yêu cầu IPC từ nội dung không được phép.');
+  }
 }
 
 function validateCardList(cards, limit, sourceText) {
@@ -138,7 +158,8 @@ async function createOcrWorker() {
   });
 }
 
-ipcMain.handle('remind:select-document', async () => {
+ipcMain.handle('remind:select-document', async event => {
+  assertTrustedSender(event);
   const picked = await dialog.showOpenDialog(mainWindow, {
     title: 'Chọn tài liệu học tập hoặc ảnh chụp',
     properties: ['openFile'],
@@ -175,7 +196,8 @@ ipcMain.handle('remind:select-document', async () => {
       for (let n = 1; n <= pagesToRead; n++) {
         const page = await pdf.getPage(n);
         const contents = await page.getTextContent();
-        const structuredText = formatPdfTextItems(contents.items);\n        const pageText = structuredText || contents.items.map(x => ('str' in x ? x.str + (x.hasEOL ? '\n' : ' ') : '')).join('').trim();
+        const structuredText = formatPdfTextItems(contents.items);
+        const pageText = structuredText || contents.items.map(x => ('str' in x ? x.str + (x.hasEOL ? '\n' : ' ') : '')).join('').trim();
         if (pageText.length >= 25) {
           text += pageText + '\n';
         } else {
@@ -227,12 +249,14 @@ ipcMain.handle('remind:select-document', async () => {
     ocrPages
   };
 });
-ipcMain.handle('remind:generate-offline', async (_event, payload) => {
+ipcMain.handle('remind:generate-offline', async (event, payload) => {
+  assertTrustedSender(event);
   const { text, subject = 'Kiến thức chung', count = 10 } = payload || {};
   return { cards: generateOfflineCards(text, subject, count), engine: 'offline-rules' };
 });
 
-ipcMain.handle('remind:ollama-status', async () => {
+ipcMain.handle('remind:ollama-status', async event => {
+  assertTrustedSender(event);
   const response = await ollamaFetch('/api/tags', { method: 'GET', signal: AbortSignal.timeout(3500) });
   const result = await response.json();
   return {
@@ -245,6 +269,7 @@ ipcMain.handle('remind:ollama-status', async () => {
 });
 
 ipcMain.handle('remind:ollama-pull', async (event, payload) => {
+  assertTrustedSender(event);
   const model = String(payload?.model || 'qwen2.5:1.5b').trim();
   if (!/^[a-zA-Z0-9._/-]+(?::[a-zA-Z0-9._-]+)?$/.test(model) || model.length > 120) {
     throw new Error('Tên model không hợp lệ.');
@@ -287,7 +312,8 @@ ipcMain.handle('remind:ollama-pull', async (event, payload) => {
   return { model, success: true };
 });
 
-ipcMain.handle('remind:generate-ollama', async (_event, payload) => {
+ipcMain.handle('remind:generate-ollama', async (event, payload) => {
+  assertTrustedSender(event);
   const text = String(payload?.text || '').slice(0, 24000);
   const subject = String(payload?.subject || 'Kiến thức chung').slice(0, 80);
   const count = Math.min(30, Math.max(1, Number(payload?.count) || 10));
