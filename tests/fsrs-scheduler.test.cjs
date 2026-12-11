@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 test('FSRS-7 creates memory state and schedules later reviews from user ratings', async () => {
-  const { DefaultScheduler, Rating } = await import('ts-fsrs');
+  const { DefaultScheduler, Rating, State } = await import('ts-fsrs');
   const scheduler = await DefaultScheduler({
     version: 'FSRS-7',
     desiredRetention: 0.9,
@@ -23,7 +23,8 @@ test('FSRS-7 creates memory state and schedules later reviews from user ratings'
   assert.ok(easy.card.dueAt instanceof Date);
   assert.ok(again.card.dueAt instanceof Date);
   assert.ok(easy.card.reps >= 1);
-  assert.ok(again.card.lapses >= 1);
+  assert.equal(again.card.state, State.Learning);
+  assert.ok(again.card.scheduledDays < easy.card.scheduledDays);
   assert.notEqual(easy.card.dueAt.getTime(), again.card.dueAt.getTime());
 });
 
