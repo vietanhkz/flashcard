@@ -43,6 +43,62 @@ function serializeFsrsCardState(card) {
   return JSON.parse(JSON.stringify(card));
 }
 
+
+function sanitizeCommunityCatalog(value) {
+  const decks = Array.isArray(value?.decks) ? value.decks.slice(0, 100) : [];
+  return {
+    schemaVersion: 1,
+    collection: 'ReMind Community Decks',
+    license: 'CC-BY-4.0',
+    updatedAt: String(value?.updatedAt || ''),
+    description: String(value?.description || ''),
+    decks: decks.map((deck, index) => ({
+      id: String(deck?.id || ('community-' + index)).slice(0, 100),
+      name: String(deck?.name || '').slice(0, 100),
+      subject: String(deck?.subject || 'Khác').slice(0, 50),
+      icon: String(deck?.icon || '📚').slice(0, 8),
+      description: String(deck?.description || '').slice(0, 400),
+      author: String(deck?.author || 'Community').slice(0, 80),
+      cards: (Array.isArray(deck?.cards) ? deck.cards.slice(0, 500) : [])
+        .map(card => ({
+          question: String(card?.question || '').slice(0, 1200),
+          answer: String(card?.answer || '').slice(0, 3000),
+          tags: (Array.isArray(card?.tags) ? card.tags : []).slice(0, 12).map(tag => String(tag).slice(0, 60)),
+          chapter: String(card?.chapter || '').slice(0, 100),
+          difficulty: ['easy', 'medium', 'hard'].includes(card?.difficulty) ? card.difficulty : 'medium',
+          preferredMode: ['flashcard', 'mcq', 'cloze', 'tf'].includes(card?.preferredMode) ? card.preferredMode : 'flashcard'
+        }))
+        .filter(card => card.question.length >= 2 && card.answer.length >= 1)
+    }))
+      .filter(deck => deck.name && deck.cards.length)
+  };
+}
+
+async function readCommunityCatalog() {
+  const localPath = path.join(__dirname, '..', 'community', 'catalog.json');
+  let localCatalog = null;
+  try {
+    localCatalog = JSON.parse(await fs.readFile(localPath, 'utf8'));
+  } catch { /* Installed build may only have a cached catalogue. */ }
+
+  try {
+    const response = await fetch(
+      'https://raw.githubusercontent.com/vietanhkz/flashcard/main/community/catalog.json',
+      { signal: AbortSignal.timeout(6500), headers: { Accept: 'application/json' } }
+    );
+    if (response.ok) {
+      const payload = await response.text();
+      if (payload.length <= 2 * 1024 * 1024) {
+        const remoteCatalog = sanitizeCommunityCatalog(JSON.parse(payload));
+        if (remoteCatalog.decks.length) return remoteCatalog;
+      }
+    }
+  } catch { /* Offline mode uses the bundled, curated catalogue. */ }
+
+  if (localCatalog) return sanitizeCommunityCatalog(localCatalog);
+  return { schemaVersion: 1, collection: 'ReMind Community Decks', decks: [] };
+}
+
 function formatPdfTextItems(items) {
   const rowsByY = new Map();
   for (const item of items || []) {
@@ -236,6 +292,11 @@ ipcMain.handle('remind:fsrs-review', async (event, payload) => {
         )
       : null
   };
+});
+
+ipcMain.handle('remind:community-catalog', async event => {
+  assertTrustedSender(event);
+  return readCommunityCatalog();
 });
 
 ipcMain.handle('remind:select-document', async event => {
