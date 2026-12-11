@@ -162,7 +162,7 @@ function cardThumbnailSource(card){return card.image||card.occlusion?.imageData|
 function cardsPage(){
  const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase())));
  return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="secondary-btn" id="community-browser">Kho bộ thẻ</button><button class="secondary-btn" id="anki-import">Nhập Anki</button><button class="secondary-btn" id="anki-export">Xuất Anki</button><button class="secondary-btn" id="new-occlusion">▧ Image Occlusion</button><button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+\n '<input type="file" id="anki-file" class="hidden" accept=".txt,.tsv,text/plain">'+
- '<div class="toolbar"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
+ '<div class="toolbar"><input type="file" id="community-file" class="hidden" accept=".remind.json,.json"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
  '<div class="card-list-v2">'+(list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+c.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('')||'<div class="empty">Không có flashcard phù hợp.</div>')+'</div>'+
  '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
 }
@@ -695,6 +695,108 @@ function addCard(q,a,deckId,tags,image=null,answerImage=null){
  save();
 }
 function deleteCard(id){if(confirm('Xóa flashcard này?')){data.cards=data.cards.filter(c=>c.id!==id);save();render()}}
+function exportSharedDeck(deckId){
+ const deck=data.decks.find(item=>item.id===deckId);
+ if(!deck){notify('Hãy chọn một bộ thẻ để xuất.');return}
+ const cards=data.cards.filter(card=>card.deckId===deckId).map(card=>({
+  question:card.question,answer:card.answer,tags:Array.isArray(card.tags)?card.tags:[],
+  chapter:card.chapter||'',difficulty:card.difficulty||'medium',preferredMode:card.preferredMode||'flashcard',
+  image:card.image||null,answerImage:card.answerImage||null,
+  occlusion:card.occlusion?{
+   imageData:card.occlusion.imageData||data.occlusionAssets?.[card.occlusion.assetId]||null,
+   masks:card.occlusion.masks,maskIndex:card.occlusion.maskIndex
+  }:null
+ }));
+ const pack={schemaVersion:1,type:'remind-deck',license:'CC-BY-4.0',deck:{name:deck.name,subject:deck.subject,icon:deck.icon,description:deck.description},cards};
+ const blob=new Blob([JSON.stringify(pack,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=deck.name.replace(/[^a-z0-9-_]+/gi,'-')+'.remind.json';
+ link.click();URL.revokeObjectURL(url);
+ notify('Đã xuất '+cards.length+' thẻ. Hãy chia sẻ file này nếu bạn có quyền phân phối nội dung.');
+}
+function importSharedDeckPayload(payload){
+ if(!payload||payload.schemaVersion!==1||payload.type!=='remind-deck'||!payload.deck||!Array.isArray(payload.cards))throw new Error('File chia sẻ không đúng định dạng ReMind.');
+ if(payload.cards.length>2000)throw new Error('Mỗi file chia sẻ tối đa 2.000 thẻ.');
+ const sourceDeck=payload.deck;
+ const deckId=uid();
+ const subject=SUBJECTS.some(item=>item.name===sourceDeck.subject)?sourceDeck.subject:'Khác';
+ const deck={
+  id:deckId,name:String(sourceDeck.name||'Bộ thẻ chia sẻ').slice(0,80),
+  subject,icon:String(sourceDeck.icon||subjectInfo(subject).icon).slice(0,8),
+  color:subjectInfo(subject).ink,description:String(sourceDeck.description||'').slice(0,160),
+  settings:{dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false},createdAt:now()
+ };
+ data.decks.push(deck);
+ let imported=0;
+ for(const item of payload.cards){
+  const question=String(item?.question||'').trim().slice(0,1200),answer=String(item?.answer||'').trim().slice(0,4000);
+  if(question.length<2||!answer)continue;
+  let occlusion=null;
+  if(item.occlusion?.imageData&&Array.isArray(item.occlusion.masks)){
+   const assetId='occlusion-'+uid();data.occlusionAssets[assetId]=String(item.occlusion.imageData);
+   occlusion={assetId,masks:item.occlusion.masks.slice(0,100).map(mask=>({
+    x:Math.max(0,Math.min(1,Number(mask.x)||0)),y:Math.max(0,Math.min(1,Number(mask.y)||0)),
+    w:Math.max(0,Math.min(1,Number(mask.w)||0)),h:Math.max(0,Math.min(1,Number(mask.h)||0))
+   })),maskIndex:Math.max(0,Number(item.occlusion.maskIndex)||0)};
+  }
+  data.cards.push({
+   id:uid(),deckId,question,answer,tags:(Array.isArray(item.tags)?item.tags:[]).map(tag=>String(tag).slice(0,60)).slice(0,12),
+   chapter:String(item.chapter||'').slice(0,100),difficulty:['easy','medium','hard'].includes(item.difficulty)?item.difficulty:'medium',
+   preferredMode:['flashcard','mcq','cloze','tf'].includes(item.preferredMode)?item.preferredMode:'flashcard',
+   image:typeof item.image==='string'?item.image:null,answerImage:typeof item.answerImage==='string'?item.answerImage:null,
+   occlusion,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
+  });
+  imported++;
+ }
+ if(!imported){data.decks=data.decks.filter(item=>item.id!==deckId);throw new Error('File chia sẻ không có thẻ hợp lệ.')}
+ save();return {deckId,deckName:deck.name,count:imported};
+}
+function importSharedDeckFile(file){
+ if(!file)return;
+ if(file.size>20*1024*1024){notify('File chia sẻ vượt quá 20 MB.');return}
+ const reader=new FileReader();
+ reader.onerror=()=>notify('Không đọc được file chia sẻ.');
+ reader.onload=()=>{
+  try{
+   const result=importSharedDeckPayload(JSON.parse(reader.result));
+   selectedDeck=result.deckId;render();
+   notify('Đã nhập '+result.count+' thẻ từ '+result.deckName+'.');
+  }catch(error){notify(error.message||'File chia sẻ không hợp lệ.')}
+ };
+ reader.readAsText(file,'UTF-8');
+}
+async function openCommunityModal(){
+ const modal=document.createElement('div');modal.className='modal-backdrop';modal.id='community-modal';
+ modal.innerHTML='<div class="modal-card large community-modal"><div class="modal-head"><div><div class="eyebrow">REMIND COMMUNITY</div><h2>Kho bộ thẻ công khai</h2><p class="sub">Bộ thẻ được đóng góp và rà soát. Có thể tải về để học offline.</p></div><button class="icon-btn" id="community-close">×</button></div>'+
+ '<div class="community-toolbar"><label>Xuất bộ thẻ của bạn<select class="field" id="community-share-deck">'+data.decks.map(deck=>'<option value="'+esc(deck.id)+'">'+esc(deck.name)+'</option>').join('')+'</select></label><div class="community-actions"><button class="secondary-btn" id="community-export">Xuất file chia sẻ</button><button class="secondary-btn" id="community-import-file">Nhập .remind.json</button></div></div>'+
+ '<div id="community-content"><div class="empty">Đang tải kho bộ thẻ...</div></div>'+
+ '<p class="notice">Nội dung kho cộng đồng được lưu công khai trên GitHub, có bản dự phòng kèm ứng dụng để dùng offline. Hãy kiểm tra đáp án trước khi ôn thi.</p></div>';
+ document.body.appendChild(modal);
+ const $m=selector=>modal.querySelector(selector);
+ const close=()=>modal.remove();
+ $m('#community-close').onclick=close;
+ modal.addEventListener('click',event=>{if(event.target===modal)close()});
+ $m('#community-export').onclick=()=>exportSharedDeck($m('#community-share-deck').value);
+ $m('#community-import-file').onclick=()=>$('#community-file').click();
+ let catalog;
+ try{catalog=await window.remindAPI.getCommunityCatalog()}catch(error){
+  $m('#community-content').innerHTML='<div class="empty">Không tải được kho cộng đồng: '+esc(error.message)+'</div>';return;
+ }
+ const packs=Array.isArray(catalog.decks)?catalog.decks:[];
+ $m('#community-content').innerHTML=packs.length?'<div class="community-pack-grid">'+packs.map(pack=>'<article class="community-pack"><div class="community-pack-icon">'+esc(pack.icon||'📚')+'</div><span class="subject-mini">'+esc(pack.subject)+'</span><h3>'+esc(pack.name)+'</h3><p>'+esc(pack.description||'')+'</p><div class="community-pack-meta"><span>'+pack.cards.length+' thẻ</span><span>'+esc(pack.author||'Cộng đồng')+'</span></div><button class="primary-btn" data-community-install="'+esc(pack.id)+'">＋ Thêm vào ReMind</button></article>').join('')+'</div>':'<div class="empty">Kho cộng đồng hiện chưa có bộ thẻ.</div>';
+ modal.querySelectorAll('[data-community-install]').forEach(button=>button.onclick=()=>{
+  const pack=packs.find(item=>item.id===button.dataset.communityInstall);if(!pack)return;
+  const deckId=uid(),subject=SUBJECTS.some(item=>item.name===pack.subject)?pack.subject:'Khác';
+  data.decks.push({id:deckId,name:pack.name,subject,icon:pack.icon||subjectInfo(subject).icon,color:subjectInfo(subject).ink,description:pack.description||'',createdAt:now(),settings:{dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false}});
+  pack.cards.forEach(card=>data.cards.push({
+   id:uid(),deckId,question:card.question,answer:card.answer,tags:card.tags||[],
+   chapter:card.chapter||'',difficulty:card.difficulty||'medium',preferredMode:card.preferredMode||'flashcard',
+   createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
+  }));
+  save();close();render();notify('Đã thêm bộ thẻ '+pack.name+'.');
+ });
+}
+
 function flattenAnkiField(value){
  return String(value??'').replace(/\r\n?/g,' ').replace(/\n/g,' <br> ').replace(/\t/g,' ').trim();
 }
@@ -853,7 +955,7 @@ function bindPage(){
   on('merge-selected','click',()=>{page='overview';$('#content').scrollIntoView({behavior:'smooth'});notify('Đánh dấu các bộ thẻ muốn trộn trong danh sách bên dưới rồi bắt đầu ôn tập.')});
  }
  if(page==='cards'){
-  on('new-card','click',()=>openCardModal(null));on('new-occlusion','click',openOcclusionModal);on('new-deck','click',()=>openDeckModal(null));\n  on('anki-export','click',exportAnkiTsv);on('anki-import','click',()=>$('#anki-file').click());on('anki-file','change',event=>importAnkiTsv(event.target.files[0]));
+  on('new-card','click',()=>openCardModal(null));on('new-occlusion','click',openOcclusionModal);on('new-deck','click',()=>openDeckModal(null));\n  on('community-browser','click',openCommunityModal);on('community-file','change',event=>importSharedDeckFile(event.target.files[0]));\n  on('anki-export','click',exportAnkiTsv);on('anki-import','click',()=>$('#anki-file').click());on('anki-file','change',event=>importAnkiTsv(event.target.files[0]));
   on('card-filter','change',e=>{selectedDeck=e.target.value;render()});
   on('card-search','input',e=>{search=e.target.value;const pos=e.target.selectionStart;const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&(c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase()));const holder=$('.card-list-v2');holder.innerHTML=list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'">':'<span>▤</span>')+'</div><div class="flash-row-body"><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p></div><div><button class="icon-btn" data-edit-card="'+c.id+'">✎</button><button class="icon-btn" data-delete-card="'+c.id+'">×</button></div></article>').join('');holder.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));holder.querySelectorAll('[data-delete-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.deleteCard));e.target.focus();e.target.setSelectionRange(pos,pos)});
   document.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));
