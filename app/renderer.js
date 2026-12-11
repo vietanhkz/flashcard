@@ -182,6 +182,7 @@ function aiPage(){
  '<aside><div class="panel guide"><h3>Quy trình tạo thẻ</h3><div class="guide-row"><b>01 · Chọn tài liệu</b><small>PDF, Word, Excel XLSX (cột A: câu hỏi, cột B: đáp án), TXT, ảnh JPG/PNG.</small></div><div class="guide-row"><b>02 · Đọc & trích ý</b><small>OCR nếu file là ảnh hoặc PDF scan.</small></div><div class="guide-row"><b>03 · Duyệt thẻ</b><small>Kiểm tra nguồn, sửa đáp án rồi mới lưu.</small></div><div class="guide-row"><b>04 · Ôn tập</b><small>Thẻ mới sẽ nằm trong bộ thẻ đã chọn.</small></div></div><div class="panel guide"><h3>Hai chế độ</h3><p class="sub">Offline quy tắc: hoàn toàn miễn phí, không phải LLM. Ollama: dùng model mã nguồn mở local, cần tải model và có RAM phù hợp.</p></div></aside></div><div id="ai-results"></div>';
 }
 function chapterLabelForCard(card){
+ const explicit=String(card.chapter||'').trim();if(explicit)return explicit;
  const tags=Array.isArray(card.tags)?card.tags:[];
  const chapter=tags.find(tag=>/^(chương|chuong|bài|bai|phần|phan|chapter)\b/i.test(String(tag).trim()));
  return chapter||tags[0]||deckName(card.deckId);
@@ -385,7 +386,7 @@ function openOcclusionModal(){
    data.cards.unshift({
     id:uid(),deckId,question:questionPrefix+' (vùng '+(index+1)+')',answer,
     tags:['Image Occlusion',...tags].slice(0,12),image:null,answerImage:null,
-    occlusion:{assetId:assetId,masks:maskCopies,maskIndex:index},
+    occlusion:{assetId:assetId,masks:maskCopies,maskIndex:index},preferredMode:'flashcard',chapter:tags.find(tag=>/chương|bài|phần/i.test(tag))||'',difficulty:'medium',
     createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
    });
   });
@@ -691,7 +692,7 @@ function normalizeAnswer(s){
   .replace(/[^a-z0-9+\-./=*]/g,'');
 }
 
-function startAgain(){const ids=session.cards,deckIds=session.deckIds||[];const mode=session.mode;session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:now()};activeQuiz=null;quizState=null;showAnswer=false;render()}
+function startAgain(){const ids=session.cards,deckIds=session.deckIds||[],mode=session.mode,goalMinutes=Number(session.goalMinutes||0);const startedAt=now();session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:startedAt,startedAt,goalMinutes,deadline:goalMinutes?startedAt+goalMinutes*60000:0};activeQuiz=null;quizState=null;showAnswer=false;startSessionCountdown();render()}
 
 /* ---------- CRUD, AI creation and persistence ---------- */
 function addCard(q,a,deckId,tags,image=null,answerImage=null){
@@ -712,7 +713,7 @@ function exportSharedDeck(deckId){
    masks:card.occlusion.masks,maskIndex:card.occlusion.maskIndex
   }:null
  }));
- const pack={schemaVersion:1,type:'remind-deck',license:'CC-BY-4.0',deck:{name:deck.name,subject:deck.subject,icon:deck.icon,description:deck.description},cards};
+ const pack={schemaVersion:1,type:'remind-deck',license:'UNSPECIFIED',deck:{name:deck.name,subject:deck.subject,icon:deck.icon,description:deck.description},cards};
  const blob=new Blob([JSON.stringify(pack,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download=deck.name.replace(/[^a-z0-9-_]+/gi,'-')+'.remind.json';
@@ -737,7 +738,7 @@ function importSharedDeckPayload(payload){
   const question=String(item?.question||'').trim().slice(0,1200),answer=String(item?.answer||'').trim().slice(0,4000);
   if(question.length<2||!answer)continue;
   let occlusion=null;
-  if(item.occlusion?.imageData&&Array.isArray(item.occlusion.masks)){
+  if(safeDeckImage(item.occlusion?.imageData)&&Array.isArray(item.occlusion.masks)){
    const assetId='occlusion-'+uid();data.occlusionAssets[assetId]=String(item.occlusion.imageData);
    occlusion={assetId,masks:item.occlusion.masks.slice(0,100).map(mask=>({
     x:Math.max(0,Math.min(1,Number(mask.x)||0)),y:Math.max(0,Math.min(1,Number(mask.y)||0)),
@@ -748,7 +749,7 @@ function importSharedDeckPayload(payload){
    id:uid(),deckId,question,answer,tags:(Array.isArray(item.tags)?item.tags:[]).map(tag=>String(tag).slice(0,60)).slice(0,12),
    chapter:String(item.chapter||'').slice(0,100),difficulty:['easy','medium','hard'].includes(item.difficulty)?item.difficulty:'medium',
    preferredMode:['flashcard','mcq','cloze','tf'].includes(item.preferredMode)?item.preferredMode:'flashcard',
-   image:typeof item.image==='string'?item.image:null,answerImage:typeof item.answerImage==='string'?item.answerImage:null,
+   image:safeDeckImage(item.image)||null,answerImage:safeDeckImage(item.answerImage)||null,
    occlusion,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
   });
   imported++;
