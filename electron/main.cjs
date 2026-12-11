@@ -293,7 +293,7 @@ ipcMain.handle('remind:fsrs-review', async (event, payload) => {
     retrievability: Number(result.card.stability || 0) > 0
       ? scheduler.model.forgettingCurve(
           result.card,
-          Math.max(0, scheduler.chrono.difference(now, due))
+          elapsedDays
         )
       : null
   };
