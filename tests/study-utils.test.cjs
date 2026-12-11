@@ -10,7 +10,7 @@ test('each self-assessment level exposes a Vietnamese label and review interval'
   assert.equal(getReviewLevel('hard').label, 'Còn khó');
   assert.equal(getReviewLevel('good').label, 'Đã nhớ');
   assert.equal(getReviewLevel('easy').label, 'Rất dễ');
-  assert.equal(getReviewLevel('easy').interval, '4 ngày');
+  assert.equal(getReviewLevel('easy').interval, 'Khoảng ôn dài hơn theo FSRS');
 });
 test('session percentage is bounded and handles an empty session', () => {
   assert.equal(getSessionPercent(6, 9), 67);
