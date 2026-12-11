@@ -570,7 +570,7 @@ function renderStudy(){
  let body='';
  if(questionMode==='flashcard'){
   body='<div class="flashcard-v2"><div class="flash-top"><span class="card-label">FLASHCARD</span><span class="meta">'+esc(deckName(card.deckId))+'</span></div><div class="flash-body">'+(!showAnswer?photo:'')+'<h2>'+esc(showAnswer?card.answer:card.question)+'</h2>'+(showAnswer?answerPhoto:'')+'</div><div class="flash-foot"><span>'+(showAnswer?'Bạn nhớ được đến đâu?':'Hãy tự trả lời trước khi lật thẻ')+'</span><button class="primary-btn" id="flip-card">'+(showAnswer?'Quay lại câu hỏi':'Hiện đáp án')+' ↻</button></div></div>'+
-  (showAnswer?'<div class="rating-instruction">Tự đánh giá mức độ ghi nhớ. Mỗi thẻ tối đa 3 điểm.</div><div class="rating-grid"><button class="rate again" data-review="again">Chưa nhớ<small>0 điểm · 10 phút</small></button><button class="rate hard" data-review="hard">Còn khó<small>1 điểm · 1 ngày</small></button><button class="rate good" data-review="good">Đã nhớ<small>2 điểm · 3 ngày</small></button><button class="rate easy" data-review="easy">Rất dễ<small>3 điểm · 4 ngày</small></button></div>':'');
+  (showAnswer?'<div class="rating-instruction">Tự đánh giá mức độ ghi nhớ. FSRS sẽ tự tính khoảng cách ôn tiếp theo dựa trên lịch sử của từng thẻ.</div><div class="rating-grid"><button class="rate again" data-review="again" '+(session.pendingReview?'disabled':'')+'>Chưa nhớ<small>0 điểm · Ôn lại sớm</small></button><button class="rate hard" data-review="hard" '+(session.pendingReview?'disabled':'')+'>Còn khó<small>1 điểm · Tăng nhẹ khoảng ôn</small></button><button class="rate good" data-review="good" '+(session.pendingReview?'disabled':'')+'>Đã nhớ<small>2 điểm · Khoảng ôn tiêu chuẩn</small></button><button class="rate easy" data-review="easy" '+(session.pendingReview?'disabled':'')+'>Rất dễ<small>3 điểm · Dãn khoảng ôn</small></button></div>':'');
  }else if(questionMode==='mcq'){
   body='<div class="quiz-card">'+photo+'<span class="card-label">TRẮC NGHIỆM · CHỌN 1 ĐÁP ÁN</span><h2>'+esc(q.question)+'</h2><div class="choice-list">'+q.choices.map((x,i)=>'<button class="choice '+(quizState?(x===q.correct?'correct':x===quizState.selected?'incorrect':''):'')+'" data-choice="'+i+'" '+(quizState?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(x)+'</button>').join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+' <small>Đáp án: '+esc(q.correct)+'</small></div>':'')+'</div>';
  }else if(questionMode==='cloze'){
@@ -648,11 +648,11 @@ function quizReviewControls(){
  if(quizState.pendingAssessment)return '<div class="quiz-self-review"><b>Đang lưu mức đánh giá và cập nhật lịch FSRS…</b></div>';
  if(quizState.assessed){
   const level=window.ReMindStudyUtils.getReviewLevel(quizState.selfRating);
-  return '<div class="quiz-self-review done"><b>Đã tự đánh giá: '+esc(level.label)+'</b><span>+'+level.points+'/3 điểm · Đã lưu lịch ôn FSRS</span></div>';
+  return '<div class="quiz-self-review done"><b>Đã tự đánh giá: '+esc(level.label)+'</b><span>+'+level.points+'/3 điểm · Đã cập nhật lịch ôn</span></div>';
  }
- return '<div class="quiz-self-review"><b>3. Tự đánh giá mức độ nắm chắc</b><small>Đáp án đã được kiểm tra ở trên. Chọn mức phù hợp với mức độ bạn thực sự hiểu và có thể tự nhắc lại.</small><div class="quiz-rating-actions"><button class="rate again" data-quiz-review="again">Chưa nhớ<small>0 điểm</small></button><button class="rate hard" data-quiz-review="hard">Còn khó<small>1 điểm</small></button><button class="rate good" data-quiz-review="good">Đã nhớ<small>2 điểm</small></button><button class="rate easy" data-quiz-review="easy">Rất dễ<small>3 điểm</small></button></div></div>';
+ return '<div class="quiz-self-review"><b>3. Tự đánh giá mức độ nắm chắc</b><small>Đáp án đã được kiểm tra ở trên. Chọn mức phù hợp với mức độ bạn thực sự hiểu và có thể tự nhắc lại.</small><div class="quiz-rating-actions"><button class="rate again" data-quiz-review="again" '+(quizState.pendingAssessment?'disabled':'')+'>Chưa nhớ<small>0 điểm</small></button><button class="rate hard" data-quiz-review="hard" '+(quizState.pendingAssessment?'disabled':'')+'>Còn khó<small>1 điểm</small></button><button class="rate good" data-quiz-review="good" '+(quizState.pendingAssessment?'disabled':'')+'>Đã nhớ<small>2 điểm</small></button><button class="rate easy" data-quiz-review="easy" '+(quizState.pendingAssessment?'disabled':'')+'>Rất dễ<small>3 điểm</small></button></div></div>';
 }
-function nextQuestion(){session.index++;session.questionStartedAt=now();showAnswer=false;activeQuiz=null;quizState=null;render()}
+function nextQuestion(){if(session?.pendingReview||quizState?.pendingAssessment)return;session.index++;session.questionStartedAt=now();showAnswer=false;activeQuiz=null;quizState=null;render()}
 function chooseQuizAnswer(answer){
  if(quizState)return;
  const card=getCurrentCard(),q=activeQuiz||makeQuiz(card,actualMode());activeQuiz=q;
@@ -973,9 +973,9 @@ function bindPage(){
  }
  if(page==='study'){
   on('flip-card','click',()=>{showAnswer=!showAnswer;render()});
-  on('end-session','click',()=>{session.index=session.cards.length;render()});
-  on('skip-question','click',()=>{if(session){session.done++;session.maxPoints=(Number(session.maxPoints)||0)+3;nextQuestion()}});
-  on('next-question','click',nextQuestion);
+  on('end-session','click',()=>{if(!session.pendingReview&&!quizState?.pendingAssessment){session.index=session.cards.length;render()}});
+  on('skip-question','click',()=>{if(session&&!session.pendingReview&&!quizState?.pendingAssessment){session.done++;session.maxPoints=(Number(session.maxPoints)||0)+3;nextQuestion()}});
+  on('next-question','click',()=>{if(quizState?.assessed)nextQuestion()});
   document.querySelectorAll('[data-quiz-review]').forEach(b=>b.onclick=()=>recordQuizAssessment(b.dataset.quizReview));
   on('repeat-session','click',startAgain);
   on('shuffle-remaining','click',()=>{const rest=shuffle(session.cards.slice(session.index+1));session.cards=[...session.cards.slice(0,session.index+1),...rest];notify('Đã trộn các câu còn lại.')});
