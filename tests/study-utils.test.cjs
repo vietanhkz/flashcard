@@ -17,3 +17,9 @@ test('session percentage is bounded and handles an empty session', () => {
   assert.equal(getSessionPercent(20, 9), 100);
   assert.equal(getSessionPercent(1, 0), 0);
 });
+
+test('Pomodoro presets define work, short and long break lengths', () => {
+  const { getPomodoroSettings } = require('../app/study-utils.js');
+  assert.deepEqual(getPomodoroSettings('25-5'), { work: 25, shortBreak: 5, longBreak: 15, longBreakEvery: 4 });
+  assert.deepEqual(getPomodoroSettings('50-10'), { work: 50, shortBreak: 10, longBreak: 15, longBreakEvery: 4 });
+});
