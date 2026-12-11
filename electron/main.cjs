@@ -30,7 +30,7 @@ async function getFsrsScheduler() {
 function reviveFsrsCardState(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const state = { ...value };
-  for (const key of ['due', 'last_review']) {
+  for (const key of ['dueAt', 'lastReviewAt']) {
     if (state[key] != null) {
       const date = new Date(state[key]);
       if (Number.isNaN(date.getTime())) throw new Error('Ngày ôn FSRS không hợp lệ.');
@@ -274,13 +274,17 @@ ipcMain.handle('remind:fsrs-review', async (event, payload) => {
     grade: ratings[rating],
     now
   });
-  const due = result.card.due instanceof Date ? result.card.due : new Date(result.card.due);
-  if (Number.isNaN(due.getTime())) throw new Error('FSRS không tính được ngày ôn tiếp theo.');
+  const dueAt = result.card.dueAt instanceof Date ? result.card.dueAt : new Date(result.card.dueAt);
+  if (Number.isNaN(dueAt.getTime())) throw new Error('FSRS không tính được ngày ôn tiếp theo.');
+  const lastReviewAt = result.card.lastReviewAt instanceof Date
+    ? result.card.lastReviewAt
+    : new Date(result.card.lastReviewAt || now);
+  const elapsedDays = Math.max(0, scheduler.chrono.difference(lastReviewAt, now));
 
   return {
     cardState: serializeFsrsCardState(result.card),
-    dueAt: due.getTime(),
-    intervalDays: Math.max(0, Number(result.card.scheduled_days || 0)),
+    dueAt: dueAt.getTime(),
+    intervalDays: Math.max(0, Number(result.card.scheduledDays || 0)),
     stability: Number(result.card.stability || 0),
     difficulty: Number(result.card.difficulty || 0),
     reps: Number(result.card.reps || 0),
