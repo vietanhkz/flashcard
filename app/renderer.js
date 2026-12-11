@@ -159,7 +159,7 @@ function overview(){
 function pageHead(title,desc,action){return '<div class="page-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+(action||'')+'</div>'}
 function cardsPage(){
  const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase())));
- return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
+ return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="secondary-btn" id="new-occlusion">▧ Image Occlusion</button><button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
  '<div class="toolbar"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
  '<div class="card-list-v2">'+(list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(c.image?'<img src="'+c.image+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+c.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('')||'<div class="empty">Không có flashcard phù hợp.</div>')+'</div>'+
  '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
@@ -222,6 +222,114 @@ function openDeckModal(deckId){
   save();modal.remove();pendingDeckIconImage=null;render();notify(existing?'Đã cập nhật bộ thẻ.':'Đã tạo bộ thẻ mới.');
  };
 }
+function drawOcclusionCanvas(canvas,masks,activeRect){
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ const draw=(mask,index,isActive=false)=>{
+  const x=mask.x*canvas.width,y=mask.y*canvas.height,w=mask.w*canvas.width,h=mask.h*canvas.height;
+  ctx.fillStyle=isActive?'rgba(42,105,220,.45)':'rgba(235,113,44,.82)';
+  ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(String(index+1),x+w/2,y+h/2);
+ };
+ (masks||[]).forEach((mask,index)=>draw(mask,index));
+ if(activeRect){
+  const x=Math.min(activeRect.x,activeRect.x+activeRect.w),y=Math.min(activeRect.y,activeRect.y+activeRect.h);
+  const w=Math.abs(activeRect.w),h=Math.abs(activeRect.h);
+  ctx.fillStyle='rgba(42,105,220,.3)';ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle='#2a69dc';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);
+ }
+}
+function imageOcclusionStudyMarkup(card,reveal=false){
+ const occlusion=card?.occlusion;
+ if(!occlusion?.imageData||!Array.isArray(occlusion.masks))return '';
+ const image=esc(occlusion.imageData);
+ if(reveal)return '<div class="occlusion-study-image"><img src="'+image+'" alt="Sơ đồ đã mở đáp án"></div>';
+ const mask=occlusion.masks[Number(occlusion.maskIndex)||0];
+ if(!mask)return '<div class="occlusion-study-image"><img src="'+image+'" alt="Sơ đồ"></div>';
+ return '<div class="occlusion-study-image"><img src="'+image+'" alt="Sơ đồ có vùng che"><div class="occlusion-mask" style="left:'+(mask.x*100)+'%;top:'+(mask.y*100)+'%;width:'+(mask.w*100)+'%;height:'+(mask.h*100)+'%"><span>'+(Number(occlusion.maskIndex)+1)+'</span></div></div>';
+}
+function openOcclusionModal(){
+ if(!data.decks.length){notify('Hãy tạo bộ thẻ trước khi tạo Image Occlusion.');return}
+ let imageData=null,masks=[],drag=null,canvasSize={width:0,height:0};
+ const modal=document.createElement('div');
+ modal.className='modal-backdrop';modal.id='occlusion-modal';
+ modal.innerHTML='<div class="modal-card large occlusion-modal"><div class="modal-head"><div><div class="eyebrow">IMAGE OCCLUSION</div><h2>Tạo thẻ che ảnh</h2><p class="sub">Tải sơ đồ, bảng tuần hoàn, hình giải phẫu hoặc công thức, rồi vẽ các vùng cần che.</p></div><button class="icon-btn" id="occlusion-close">×</button></div>'+
+ '<label>Bộ thẻ lưu kết quả<select class="field" id="occlusion-deck">'+data.decks.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('')+'</select></label>'+
+ '<label>Chọn ảnh PNG / JPG / WEBP<input class="field" id="occlusion-file" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
+ '<div class="occlusion-stage-wrap"><div id="occlusion-stage" class="occlusion-stage"><div class="occlusion-empty" id="occlusion-empty">Chưa có ảnh. Tải sơ đồ lên để bắt đầu vẽ vùng che.</div><img id="occlusion-preview" alt="Ảnh gốc" hidden><canvas id="occlusion-canvas" hidden></canvas></div></div>'+
+ '<div class="occlusion-actions"><span id="occlusion-count">0 vùng đã đánh dấu</span><button class="secondary-btn" id="occlusion-undo" type="button">Hoàn tác vùng cuối</button><button class="secondary-btn" id="occlusion-clear" type="button">Xóa tất cả vùng</button></div>'+
+ '<label>Câu hỏi cho mỗi vùng<input class="field" id="occlusion-question" value="Phần được che trong hình là gì?"></label>'+
+ '<label>Đáp án từng vùng (mỗi dòng một đáp án)<textarea class="field" id="occlusion-labels" rows="4" placeholder="Ví dụ: Anot&#10;Catot&#10;Cầu muối"></textarea></label>'+
+ '<label>Tags / chương<input class="field" id="occlusion-tags" placeholder="Ví dụ: điện phân, chương 5"></label>'+
+ '<div class="modal-actions"><button type="button" class="secondary-btn" id="occlusion-cancel">Hủy</button><button type="button" class="primary-btn" id="occlusion-save">Tạo flashcard theo từng vùng che</button></div></div>';
+ document.body.appendChild(modal);
+ const $m=selector=>modal.querySelector(selector);
+ const img=$m('#occlusion-preview'),canvas=$m('#occlusion-canvas');
+ const close=()=>modal.remove();
+ $m('#occlusion-close').onclick=$m('#occlusion-cancel').onclick=close;
+ modal.addEventListener('click',event=>{if(event.target===modal)close()});
+ function refresh(){
+  $m('#occlusion-count').textContent=masks.length+' vùng đã đánh dấu';
+  drawOcclusionCanvas(canvas,masks,null);
+ }
+ function resizeCanvas(){
+  if(!img.complete||!img.naturalWidth)return;
+  canvas.width=Math.max(1,Math.round(img.clientWidth));
+  canvas.height=Math.max(1,Math.round(img.clientHeight));
+  canvas.style.width=img.clientWidth+'px';canvas.style.height=img.clientHeight+'px';
+  canvasSize={width:canvas.width,height:canvas.height};refresh();
+ }
+ $m('#occlusion-file').onchange=async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{
+   imageData=await compressImage(file);masks=[];
+   img.onload=()=>{img.hidden=false;canvas.hidden=false;$m('#occlusion-empty').hidden=true;resizeCanvas()};
+   img.src=imageData;
+  }catch(error){notify(error.message)}
+ };
+ canvas.addEventListener('pointerdown',event=>{
+  if(!imageData)return;
+  const rect=canvas.getBoundingClientRect();
+  drag={x:(event.clientX-rect.left)/canvasSize.width,y:(event.clientY-rect.top)/canvasSize.height};
+  canvas.setPointerCapture(event.pointerId);
+ });
+ canvas.addEventListener('pointermove',event=>{
+  if(!drag)return;
+  const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)/canvasSize.width,y=(event.clientY-rect.top)/canvasSize.height;
+  drawOcclusionCanvas(canvas,masks,{x:drag.x*canvasSize.width,y:drag.y*canvasSize.height,w:(x-drag.x)*canvasSize.width,h:(y-drag.y)*canvasSize.height});
+ });
+ canvas.addEventListener('pointerup',event=>{
+  if(!drag)return;
+  const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)/canvasSize.width,y=(event.clientY-rect.top)/canvasSize.height;
+  const left=Math.max(0,Math.min(drag.x,x)),top=Math.max(0,Math.min(drag.y,y));
+  const width=Math.min(1-left,Math.abs(x-drag.x)),height=Math.min(1-top,Math.abs(y-drag.y));
+  if(width>.015&&height>.015)masks.push({x:left,y:top,w:width,h:height});
+  drag=null;refresh();
+ });
+ $m('#occlusion-undo').onclick=()=>{masks.pop();refresh()};
+ $m('#occlusion-clear').onclick=()=>{masks=[];refresh()};
+ $m('#occlusion-save').onclick=()=>{
+  if(!imageData||!masks.length){notify('Hãy tải ảnh và vẽ ít nhất một vùng cần che.');return}
+  const deckId=$m('#occlusion-deck').value;
+  const questionPrefix=$m('#occlusion-question').value.trim()||'Phần được che trong hình là gì?';
+  const labels=$m('#occlusion-labels').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const tags=$m('#occlusion-tags').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const maskCopies=masks.map(mask=>({...mask}));
+  masks.forEach((mask,index)=>{
+   const answer=labels[index]||('Vùng được đánh dấu số '+(index+1));
+   data.cards.unshift({
+    id:uid(),deckId,question:questionPrefix+' (vùng '+(index+1)+')',answer,
+    tags:['Image Occlusion',...tags].slice(0,12),image:imageData,answerImage:imageData,
+    occlusion:{imageData,masks:maskCopies,maskIndex:index},
+    createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
+   });
+  });
+  save();close();render();notify('Đã tạo '+masks.length+' thẻ che ảnh trong bộ thẻ.');
+ };
+}
+
 function openCardModal(cardId){
  const existing=data.cards.find(c=>c.id===cardId);
  const c=existing||{question:'',answer:'',deckId:data.decks[0]?.id||'',tags:[],image:null,answerImage:null};
@@ -393,8 +501,8 @@ function renderStudy(){
  const card=getCurrentCard();if(!card){session.index++;return renderStudy()}
  const mode=actualMode();if(mode!=='flashcard'&&!activeQuiz)activeQuiz=makeQuiz(card,mode);const q=activeQuiz||{mode:'flashcard'};const questionMode=q.mode||mode;
  const progress=Math.round(session.index/session.cards.length*100);
- const photo=(!showAnswer||mode!=='flashcard')&&card.image?'<img class="study-image" src="'+card.image+'" alt="Ảnh câu hỏi">':'';
- const answerPhoto=showAnswer&&card.answerImage?'<img class="study-image" src="'+card.answerImage+'" alt="Ảnh đáp án">':'';
+ const photo=(!showAnswer||mode!=='flashcard')?(card.occlusion?imageOcclusionStudyMarkup(card,false):(card.image?'<img class="study-image" src="'+card.image+'" alt="Ảnh câu hỏi">':'')):'';
+ const answerPhoto=showAnswer?(card.occlusion?imageOcclusionStudyMarkup(card,true):(card.answerImage?'<img class="study-image" src="'+card.answerImage+'" alt="Ảnh đáp án">':'')):'';
  let body='';
  if(questionMode==='flashcard'){
   body='<div class="flashcard-v2"><div class="flash-top"><span class="card-label">FLASHCARD</span><span class="meta">'+esc(deckName(card.deckId))+'</span></div><div class="flash-body">'+(!showAnswer?photo:'')+'<h2>'+esc(showAnswer?card.answer:card.question)+'</h2>'+(showAnswer?answerPhoto:'')+'</div><div class="flash-foot"><span>'+(showAnswer?'Bạn nhớ được đến đâu?':'Hãy tự trả lời trước khi lật thẻ')+'</span><button class="primary-btn" id="flip-card">'+(showAnswer?'Quay lại câu hỏi':'Hiện đáp án')+' ↻</button></div></div>'+
@@ -625,7 +733,7 @@ function bindPage(){
   on('merge-selected','click',()=>{page='overview';$('#content').scrollIntoView({behavior:'smooth'});notify('Đánh dấu các bộ thẻ muốn trộn trong danh sách bên dưới rồi bắt đầu ôn tập.')});
  }
  if(page==='cards'){
-  on('new-card','click',()=>openCardModal(null));on('new-deck','click',()=>openDeckModal(null));
+  on('new-card','click',()=>openCardModal(null));on('new-occlusion','click',openOcclusionModal);on('new-deck','click',()=>openDeckModal(null));
   on('card-filter','change',e=>{selectedDeck=e.target.value;render()});
   on('card-search','input',e=>{search=e.target.value;const pos=e.target.selectionStart;const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&(c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase()));const holder=$('.card-list-v2');holder.innerHTML=list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(c.image?'<img src="'+c.image+'">':'<span>▤</span>')+'</div><div class="flash-row-body"><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p></div><div><button class="icon-btn" data-edit-card="'+c.id+'">✎</button><button class="icon-btn" data-delete-card="'+c.id+'">×</button></div></article>').join('');holder.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));holder.querySelectorAll('[data-delete-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.deleteCard));e.target.focus();e.target.setSelectionRange(pos,pos)});
   document.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));
