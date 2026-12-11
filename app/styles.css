@@ -57,3 +57,53 @@
  .session-deck-row .icon-btn{display:none}
  .rating-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* FSRS scoring, goal sessions, image occlusion and learning analytics */
+.goal-row{margin-top:12px}
+.goal-weak{display:flex;align-items:center;gap:8px;margin:9px 0}
+.goal-weak input{accent-color:#267b68}
+.goal-hint{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:9px}
+.session-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.session-progress .progress-track{flex:1;min-width:130px}
+.session-progress #session-countdown{font-variant-numeric:tabular-nums;font-size:12px;font-weight:800;color:var(--green);padding:5px 9px;background:var(--green-soft);border-radius:8px}
+.quiz-self-review{display:grid;gap:8px;margin:14px 0 10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.quiz-self-review>b{font-size:12px}
+.quiz-self-review>small,.quiz-self-review>span{font-size:10px;line-height:1.5;color:var(--muted)}
+.quiz-self-review.done{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.quiz-rating-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quiz-rating-actions .rate{min-width:0;padding:10px 5px;font-size:11px}
+.quiz-rating-actions .rate small{display:block;font-size:9px;margin-top:4px}
+.occlusion-modal{max-width:900px;max-height:92vh;overflow:auto}
+.occlusion-stage-wrap{display:grid;place-items:center;min-height:180px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto}
+.occlusion-stage{position:relative;display:inline-block;max-width:100%;min-width:180px;min-height:150px}
+.occlusion-stage img{display:block;max-width:100%;max-height:460px;object-fit:contain;border-radius:6px}
+.occlusion-stage canvas{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+.occlusion-empty{min-height:145px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.occlusion-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.occlusion-actions span{margin-right:auto;font-size:10px;font-weight:800;color:var(--green)}
+.occlusion-actions button{font-size:10px}
+.occlusion-study-image{position:relative;display:grid;place-items:center;max-width:750px;margin:14px auto;overflow:hidden;border-radius:10px}
+.occlusion-study-image img{display:block;max-width:100%;max-height:380px;object-fit:contain}
+.occlusion-mask{position:absolute;background:linear-gradient(135deg,#3561b4,#203d76);border:2px solid #fff;box-shadow:0 3px 10px #0003;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px}
+.occlusion-mask span{border-radius:999px;width:26px;height:26px;display:grid;place-items:center;background:#ffffff30}
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.analytics-table{width:100%;border-collapse:collapse;font-size:10px}
+.analytics-table th,.analytics-table td{padding:9px 7px;text-align:left;border-bottom:1px solid var(--line)}
+.analytics-table th{color:var(--muted);font-weight:700}
+.analytics-table td strong{font-size:11px}
+.analytics-empty{font-size:11px;color:var(--muted);padding:10px 0}
+.gamification-head{display:flex;align-items:center;gap:14px}
+.gamification-level{width:58px;height:58px;flex:none;border-radius:18px;background:linear-gradient(145deg,#ede5ff,#dce7ff);color:#4f49a4;display:grid;place-items:center;font-size:22px;font-weight:900}
+.gamification-copy{display:grid;gap:4px;flex:1}
+.gamification-copy b{font-size:15px}
+.gamification-copy small{font-size:10px;color:var(--muted)}
+.xp-track{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:12px 0}
+.xp-track i{height:100%;display:block;background:linear-gradient(90deg,#7d68d8,#46a98d);border-radius:99px}
+.badge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.badge-item{border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;display:grid;gap:4px;opacity:.42}
+.badge-item.unlocked{opacity:1;background:var(--panel2)}
+.badge-item span{font-size:20px}
+.badge-item b{font-size:9px}
+.badge-item small{font-size:8px;color:var(--muted)}
+@media(max-width:760px){.analytics-grid{grid-template-columns:1fr}.quiz-rating-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
