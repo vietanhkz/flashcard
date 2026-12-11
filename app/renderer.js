@@ -97,7 +97,7 @@ function updateHeader(){
  document.documentElement.classList.toggle('dark',data.theme==='dark');
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
 }
-function go(p){page=p;showAnswer=false;$('#sidebar').classList.remove('open');render()}
+function go(p){page=p;showAnswer=false;$('#sidebar').classList.remove('open');if(p==='study')startSessionCountdown();else clearSessionCountdown();render()}
 function statCards(){
  return '<div class="stats-grid"><div class="stat"><div class="stat-icon">▤</div><label>Tổng flashcard</label><strong>'+data.cards.length.toLocaleString('vi-VN')+'</strong><small>'+data.decks.length+' bộ thẻ</small></div>'+
  '<div class="stat"><div class="stat-icon">◷</div><label>Đến hạn ôn tập</label><strong>'+due().length.toLocaleString('vi-VN')+'</strong><small>Thẻ cần ôn ngay</small></div>'+
@@ -131,7 +131,7 @@ function deckSelection(){
 }
 function studySettings(){
  const p=data.studyPrefs;
- return '<div class="panel session-settings"><h3>⚙ Tùy chỉnh ôn tập</h3><div class="form-row"><label>Dạng câu hỏi<select id="pref-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(p.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Số câu/thẻ<select id="pref-count">'+[5,10,15,20,30,40,50,100].map(n=>'<option value="'+n+'" '+(Number(p.questionCount)===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div><div class="form-row"><label>Thứ tự<select id="pref-order"><option value="random" '+(p.order==='random'?'selected':'')+'>Trộn ngẫu nhiên các bộ đã chọn</option><option value="deck" '+(p.order==='deck'?'selected':'')+'>Theo từng bộ thẻ</option><option value="due" '+(p.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label><label class="check-setting"><input type="checkbox" id="pref-due" '+(p.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label></div><button class="primary-btn start-session" id="start-session">▶ Bắt đầu ôn tập</button></div>';
+ return '<div class="panel session-settings"><h3>⚙ Tùy chỉnh ôn tập</h3><div class="form-row"><label>Dạng câu hỏi<select id="pref-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(p.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Số câu mặc định<select id="pref-count">'+[5,10,15,20,30,40,50,100].map(n=>'<option value="'+n+'" '+(Number(p.questionCount)===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div><div class="form-row"><label>Thứ tự<select id="pref-order"><option value="random" '+(p.order==='random'?'selected':'')+'>Trộn ngẫu nhiên các bộ đã chọn</option><option value="deck" '+(p.order==='deck'?'selected':'')+'>Theo từng bộ thẻ</option><option value="due" '+(p.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label><label class="check-setting"><input type="checkbox" id="pref-due" '+(p.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label></div><div class="form-row goal-row"><label>Mục tiêu số thẻ<select id="pref-goal-count"><option value="0" '+(!Number(p.goalCount)?'selected':'')+'>Theo số thẻ mặc định</option>'+[20,30,50,100].map(n=>'<option value="'+n+'" '+(Number(p.goalCount)===n?'selected':'')+'>'+n+' thẻ</option>').join('')+'</select></label><label>Thời gian mục tiêu<select id="pref-goal-minutes"><option value="0" '+(!Number(p.goalMinutes)?'selected':'')+'>Không giới hạn</option>'+[15,20,30,45,60].map(n=>'<option value="'+n+'" '+(Number(p.goalMinutes)===n?'selected':'')+'>'+n+' phút</option>').join('')+'</select></label></div><label class="check-setting goal-weak"><input type="checkbox" id="pref-weak-only" '+(p.weakOnly?'checked':'')+'> Ưu tiên / chỉ ôn thẻ yếu trước kỳ kiểm tra</label><button class="primary-btn start-session" id="start-session">▶ Bắt đầu ôn tập</button><small class="goal-hint">Ví dụ: chọn 50 thẻ và 30 phút để tạo phiên có mục tiêu; FSRS tự cập nhật lịch ôn sau mỗi lần đánh giá.</small></div>';
 }
 function autoCreatePanel(){
  return '<div class="panel ai-quick-panel"><div class="ai-panel-heading"><span>✦</span><div><b>Tạo flashcard tự động</b><small>Từ Excel 2 cột, tài liệu, văn bản hoặc ảnh (offline)</small></div></div><div class="mini-drop" id="quick-file-drop"><b>⇧</b><strong>Kéo thả hoặc chọn file</strong><small>PDF, DOCX, TXT, MD, ảnh PNG/JPG (OCR)</small><button class="secondary-btn" data-go="ai">Chọn tài liệu</button></div><div class="ai-checks"><span>✓ Đọc thông minh</span><span>✓ Trích ý chính</span><span>✓ Tạo nhiều dạng câu hỏi</span></div><button class="primary-btn" data-go="ai" style="width:100%">✦ Mở công cụ tạo thẻ</button></div>';
@@ -265,6 +265,33 @@ async function compressImage(file){
 
 /* ---------- Study-session engine ---------- */
 function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function clearSessionCountdown(){
+ if(sessionTimerHandle){clearInterval(sessionTimerHandle);sessionTimerHandle=null}
+}
+function formatCountdown(milliseconds){
+ const seconds=Math.max(0,Math.ceil(milliseconds/1000));
+ const minutes=Math.floor(seconds/60),remaining=seconds%60;
+ return String(minutes).padStart(2,'0')+':'+String(remaining).padStart(2,'0');
+}
+function updateSessionCountdown(){
+ if(!session||!session.deadline)return;
+ const remaining=session.deadline-now();
+ const el=$('#session-countdown');
+ if(el)el.textContent='⏱ '+formatCountdown(remaining);
+ if(remaining<=0){
+  clearSessionCountdown();
+  session.goalExpired=true;
+  session.index=session.cards.length;
+  notify('Đã hết thời gian mục tiêu. Phiên ôn tập được tổng kết.');
+  render();
+ }
+}
+function startSessionCountdown(){
+ clearSessionCountdown();
+ if(!session?.deadline||session.goalExpired)return;
+ updateSessionCountdown();
+ sessionTimerHandle=setInterval(updateSessionCountdown,1000);
+}
 function startSession(preferredDeckId){
  const ids=preferredDeckId?[preferredDeckId]:getSelectedDeckIds();
  if(!ids.length){notify('Hãy chọn ít nhất một bộ thẻ để bắt đầu ôn tập.');return}
@@ -273,17 +300,20 @@ function startSession(preferredDeckId){
  let list=deckCards(ids);
  if(p.dueOnly){const dueCards=list.filter(c=>c.dueAt<=now());if(dueCards.length)list=dueCards;else notify('Không có thẻ đến hạn. Đang chuyển sang toàn bộ thẻ của bộ đã chọn.')}
  if(p.weakOnly){
-  const weak=list.filter(c=>Number(c.reps||0)===0||Number(c.lapses||0)>0||Number(c.ease||2.5)<2.3);
+  const weak=list.filter(c=>Number(c.reps||0)===0||Number(c.lapses||0)>0||Number(c.ease||2.5)<2.3||Number(c.fsrs?.difficulty||0)>=7||Number(c.fsrs?.stability||99)<1);
   if(weak.length)list=weak;else notify('Chưa có thẻ yếu. Đang ôn toàn bộ bộ thẻ.');
  }
  if(p.order==='due')list.sort((a,b)=>(a.dueAt||0)-(b.dueAt||0));
  else if(p.order==='random')list=shuffle(list);
  else list.sort((a,b)=>ids.indexOf(a.deckId)-ids.indexOf(b.deckId));
- const count=deck?Number(deck.settings?.sessionLimit||p.questionCount||20):Number(p.questionCount||20);
+ const fallbackCount=deck?Number(deck.settings?.sessionLimit||p.questionCount||20):Number(p.questionCount||20);
+ const count=Math.max(1,Math.min(200,Number(p.goalCount)||fallbackCount));
  list=list.slice(0,Math.max(1,count));
  if(!list.length){notify('Bộ thẻ này chưa có flashcard.');return}
  if(deck)deck.lastOpened=now();
- session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:now()};
+ const goalMinutes=Math.max(0,Math.min(240,Number(p.goalMinutes)||0));
+ const sessionStart=now();
+ session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:sessionStart,startedAt:sessionStart,goalCount:count,goalMinutes,deadline:goalMinutes?sessionStart+goalMinutes*60000:0};
  studyIndex=0;showAnswer=false;activeQuiz=null;quizState=null;save();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
@@ -377,7 +407,7 @@ function renderStudy(){
   body='<div class="quiz-card">'+photo+'<span class="card-label">ĐÚNG / SAI · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="statement-box">'+esc(q.statement)+'</div><div class="tf-actions"><button class="tf-btn true" data-tf="Đúng" '+(quizState?'disabled':'')+'>✓ Đúng</button><button class="tf-btn false" data-tf="Sai" '+(quizState?'disabled':'')+'>✕ Sai</button></div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác · +3 điểm':'✕ Chưa chính xác · 0 điểm')+'<small>Đáp án: '+esc(q.correct)+' · Kiến thức đúng: '+esc(card.answer)+'</small></div>':'')+'</div>';
  }
  return pageHead('Phiên ôn tập',(session.mixDecks?(session.deckIds.length+' bộ thẻ trộn chung'): 'Bộ thẻ đã chọn')+' · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
- '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span></div>'+
+ '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span>'+(session.deadline?'<b id="session-countdown">⏱ '+formatCountdown(session.deadline-now())+'</b>':'')+'</div>'+
  '<div class="study-focus"><div class="study-focus-main">'+body+
  (questionMode!=='flashcard'&&quizState?.assessed?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
  (questionMode!=='flashcard'&&quizState?quizReviewControls():'')+
@@ -385,6 +415,7 @@ function renderStudy(){
  '<aside class="panel study-side"><h3>Tiến độ phiên học</h3><div class="study-score"><b>'+session.correct+'</b><small>Đúng</small><b>'+session.wrong+'</b><small>Sai</small></div><div class="guide-row"><b>'+esc(deckName(card.deckId))+'</b><small>'+esc(card.tags.join(' · '))+'</small></div><button class="text-btn" id="shuffle-remaining">⤨ Trộn phần còn lại</button></aside></div>';
 }
 function renderSessionSummary(){
+ clearSessionCountdown();
  const total=session.correct+session.wrong,pct=total?Math.round(session.correct/total*100):0;
  const points=Number(session.points||0),maxPoints=Number(session.maxPoints||0),scorePct=window.ReMindStudyUtils.getSessionPercent(points,maxPoints);
  return '<div class="session-summary"><div class="summary-icon">🎉</div><div class="eyebrow">SESSION COMPLETED</div><h2>Hoàn thành phiên ôn tập!</h2><p>Bạn đã hoàn thành '+session.done+' thẻ.</p><div class="summary-stats"><div><b>'+points+'/'+maxPoints+'</b><small>Điểm tự đánh giá</small></div><div><b>'+scorePct+'%</b><small>Điểm quy đổi</small></div><div><b>'+pct+'%</b><small>Độ chính xác</small></div></div><div class="score-note">Mỗi câu tối đa 3 điểm. Flashcard được tính theo mức tự đánh giá; câu trắc nghiệm, điền khuyết và đúng/sai được chấm theo kết quả trả lời.</div><button class="primary-btn" id="repeat-session">↻ Ôn tập lại</button> <button class="secondary-btn" data-go="overview">Về trang chủ</button></div>';
@@ -586,6 +617,9 @@ function bindPage(){
   on('pref-count','change',e=>{data.studyPrefs.questionCount=Number(e.target.value);save()});
   on('pref-order','change',e=>{data.studyPrefs.order=e.target.value;save()});
   on('pref-due','change',e=>{data.studyPrefs.dueOnly=e.target.checked;save()});
+  on('pref-goal-count','change',e=>{data.studyPrefs.goalCount=Number(e.target.value);save()});
+  on('pref-goal-minutes','change',e=>{data.studyPrefs.goalMinutes=Number(e.target.value);save()});
+  on('pref-weak-only','change',e=>{data.studyPrefs.weakOnly=e.target.checked;save()});
   on('start-session','click',()=>startSession());
   on('merge-selected','click',()=>{page='overview';$('#content').scrollIntoView({behavior:'smooth'});notify('Đánh dấu các bộ thẻ muốn trộn trong danh sách bên dưới rồi bắt đầu ôn tập.')});
  }
