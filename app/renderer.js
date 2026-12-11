@@ -176,10 +176,66 @@ function aiPage(){
  '<div class="error hidden" id="ai-error"></div><button class="primary-btn full-width" id="generate-ai">✦ Tạo flashcards</button><p class="notice">Ảnh/PDF scan: OCR chạy cục bộ, cần tải dữ liệu OCR lần đầu. Sau khi tải xong có thể dùng offline. Chữ viết tay hoặc ảnh mờ có thể nhận sai.</p></div>'+
  '<aside><div class="panel guide"><h3>Quy trình tạo thẻ</h3><div class="guide-row"><b>01 · Chọn tài liệu</b><small>PDF, Word, Excel XLSX (cột A: câu hỏi, cột B: đáp án), TXT, ảnh JPG/PNG.</small></div><div class="guide-row"><b>02 · Đọc & trích ý</b><small>OCR nếu file là ảnh hoặc PDF scan.</small></div><div class="guide-row"><b>03 · Duyệt thẻ</b><small>Kiểm tra nguồn, sửa đáp án rồi mới lưu.</small></div><div class="guide-row"><b>04 · Ôn tập</b><small>Thẻ mới sẽ nằm trong bộ thẻ đã chọn.</small></div></div><div class="panel guide"><h3>Hai chế độ</h3><p class="sub">Offline quy tắc: hoàn toàn miễn phí, không phải LLM. Ollama: dùng model mã nguồn mở local, cần tải model và có RAM phù hợp.</p></div></aside></div><div id="ai-results"></div>';
 }
+function chapterLabelForCard(card){
+ const tags=Array.isArray(card.tags)?card.tags:[];
+ const chapter=tags.find(tag=>/^(chương|chuong|bài|bai|phần|phan|chapter)\b/i.test(String(tag).trim()));
+ return chapter||tags[0]||deckName(card.deckId);
+}
+function weaknessGroups(){
+ const chapterMap=new Map(),typeMap=new Map();
+ for(const log of data.logs){
+  const card=data.cards.find(item=>item.id===log.cardId);
+  if(!card)continue;
+  const chapter=chapterLabelForCard(card);
+  const type=log.questionType||'Chưa phân loại';
+  const elapsed=Math.max(0,Number(log.durationMs)||0);
+  const wrong=log.correct===false||log.rating==='again';
+  for(const [map,key] of [[chapterMap,chapter],[typeMap,type]]){
+   const item=map.get(key)||{name:key,attempts:0,wrong:0,totalMs:0,timed:0};
+   item.attempts++;if(wrong)item.wrong++;
+   if(elapsed>0){item.totalMs+=elapsed;item.timed++}
+   map.set(key,item);
+  }
+ }
+ const finish=map=>Array.from(map.values()).map(item=>({
+  ...item,
+  accuracy:item.attempts?Math.round((item.attempts-item.wrong)/item.attempts*100):0,
+  averageSeconds:item.timed?Math.round(item.totalMs/item.timed/1000):0
+ }));
+ return {
+  chapters:finish(chapterMap).sort((a,b)=>a.accuracy-b.accuracy||b.attempts-a.attempts),
+  types:finish(typeMap).sort((a,b)=>a.accuracy-b.accuracy)
+ };
+}
+function gamificationSummary(){
+ const xp=data.logs.reduce((sum,log)=>sum+Math.max(0,Number(log.points??(log.correct===true?3:0))||0),0);
+ const level=Math.floor(xp/100)+1,progress=xp%100,accuracyRate=data.logs.length?Math.round(data.logs.filter(log=>log.correct===true).length/data.logs.length*100):0;
+ const badges=[
+  {icon:'🌱',name:'Bắt đầu học',hint:'Hoàn thành lượt ôn đầu tiên',unlocked:data.logs.length>=1},
+  {icon:'🔥',name:'Bền bỉ',hint:'Chuỗi học 3 ngày',unlocked:streak()>=3},
+  {icon:'🏅',name:'50 lượt ôn',hint:'Hoàn thành 50 lượt đánh giá',unlocked:data.logs.length>=50},
+  {icon:'🎯',name:'Chính xác',hint:'Đạt từ 80% sau ít nhất 20 câu',unlocked:data.logs.length>=20&&accuracyRate>=80},
+  {icon:'📚',name:'Thư viện',hint:'Sở hữu 100 flashcard',unlocked:data.cards.length>=100},
+  {icon:'🖼️',name:'Thị giác',hint:'Tạo thẻ Image Occlusion đầu tiên',unlocked:data.cards.some(card=>card.occlusion)}
+ ];
+ return {xp,level,progress,accuracyRate,badges,unlocked:badges.filter(b=>b.unlocked).length};
+}
+function weaknessPanel(){
+ const groups=weaknessGroups();
+ const chapterRows=groups.chapters.slice(0,7).map(item=>'<tr><td><b>'+esc(item.name)+'</b></td><td>'+item.attempts+'</td><td><strong>'+item.accuracy+'%</strong></td><td>'+item.wrong+'</td><td>'+item.averageSeconds+'s</td></tr>').join('');
+ const typeRows=groups.types.map(item=>'<tr><td><b>'+esc(({flashcard:'Flashcard',mcq:'Trắc nghiệm',cloze:'Điền khuyết',tf:'Đúng / Sai'})[item.name]||item.name)+'</b></td><td>'+item.attempts+'</td><td>'+item.accuracy+'%</td><td>'+item.averageSeconds+'s</td></tr>').join('');
+ return '<div class="panel form-panel"><div class="panel-title"><span>⌁</span><h3>Phân tích điểm yếu</h3></div><p class="sub">Xếp theo độ chính xác thấp nhất. Thời gian trung bình được tính từ các lượt ôn mới có ghi nhận thời gian trả lời.</p><div class="analytics-grid"><div><h4>Chương / nhóm tag cần ôn lại</h4>'+ (chapterRows?'<table class="analytics-table"><thead><tr><th>Nhóm kiến thức</th><th>Lượt</th><th>Đúng</th><th>Sai</th><th>TB</th></tr></thead><tbody>'+chapterRows+'</tbody></table>':'<div class="analytics-empty">Chưa đủ dữ liệu. Hãy gắn tag theo chương cho flashcard.</div>')+'</div><div><h4>Dạng câu hỏi hay sai</h4>'+(typeRows?'<table class="analytics-table"><thead><tr><th>Dạng</th><th>Lượt</th><th>Đúng</th><th>TB</th></tr></thead><tbody>'+typeRows+'</tbody></table>':'<div class="analytics-empty">Dữ liệu dạng câu hỏi sẽ tích lũy sau các phiên ôn mới.</div>')+'</div></div><p class="notice">Lưu ý: dữ liệu cũ chưa có thời gian trả lời hoặc loại câu hỏi có thể được hiển thị là chưa phân loại. Tag theo chương giúp phân tích chính xác hơn.</p></div>';
+}
+function gamificationPanel(){
+ const game=gamificationSummary();
+ return '<div class="panel form-panel"><div class="panel-title"><span>✦</span><h3>Level, XP và huy hiệu</h3></div><div class="gamification-head"><div class="gamification-level">'+game.level+'</div><div class="gamification-copy"><b>Level '+game.level+' · '+game.xp+' XP</b><small>'+game.progress+'/100 XP để lên Level '+(game.level+1)+' · '+game.unlocked+'/'+game.badges.length+' huy hiệu đã mở</small></div></div><div class="xp-track"><i style="width:'+game.progress+'%"></i></div><div class="badge-grid">'+game.badges.map(badge=>'<div class="badge-item '+(badge.unlocked?'unlocked':'')+'"><span>'+badge.icon+'</span><b>'+esc(badge.name)+'</b><small>'+esc(badge.hint)+'</small></div>').join('')+'</div><p class="notice">XP được cộng từ mức tự đánh giá. Bảng xếp hạng lớp/trường chưa bật vì ứng dụng hiện chưa có hệ thống tài khoản và máy chủ đồng bộ công khai.</p></div>';
+}
 function statsPage(){
  const learned=data.cards.filter(c=>c.reps>=2).length,pct=Math.round(learned/Math.max(1,data.cards.length)*100);
- return pageHead('Thống kê học tập','Theo dõi sự tiến bộ theo từng môn và từng bộ thẻ.')+statCards()+
+ return pageHead('Thống kê học tập','Theo dõi tiến bộ, chương yếu, thời gian trả lời và lịch ôn FSRS.')+statCards()+
  '<div class="panel"><h3>Hoạt động 7 ngày</h3><p class="sub">Số lượt ôn tập theo ngày</p>'+chart()+'</div>'+
+ '<div class="analytics-grid"><div class="panel"><h3>Thời gian và tiến độ</h3><p class="sub">Đã học vững '+learned+'/'+data.cards.length+' thẻ ('+pct+'%).</p><div class="track"><div class="fill" style="width:'+pct+'%"></div></div><p class="notice">Các thẻ có trạng thái FSRS lưu riêng độ khó và độ ổn định; lịch tiếp theo không còn chỉ dựa vào phần trăm tổng.</p></div><div class="panel"><h3>Trạng thái ôn tập</h3><p class="sub">'+data.cards.filter(c=>Number(c.dueAt||0)<=now()).length+' thẻ đến hạn · '+data.cards.filter(c=>c.srsEngine==='FSRS-7').length+' thẻ đã có lịch FSRS.</p><p class="notice">Thẻ cũ được chuyển sang FSRS dần khi được đánh giá lại, không tự bịa lịch sử ôn trước đó.</p></div></div>'+
+ weaknessPanel()+gamificationPanel()+
  '<div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{const cards=data.cards.filter(c=>c.deckId===d.id),k=cards.filter(c=>c.reps>=2).length;return '<div class="deck-progress-row"><div class="meta"><span class="deck-stat-icon">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><span>'+k+'/'+cards.length+' thẻ</span></div><div class="track"><div class="fill" style="width:'+(cards.length?k/cards.length*100:0)+'%;background:'+d.color+'"></div></div></div>'}).join('')+'</div>';
 }
 function settingsPage(){
