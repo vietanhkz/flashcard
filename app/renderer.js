@@ -445,9 +445,8 @@ function formatCountdown(milliseconds){
  const minutes=Math.floor(seconds/60),remaining=seconds%60;
  return String(minutes).padStart(2,'0')+':'+String(remaining).padStart(2,'0');
 }
-function pomodoroSettings(mode){
- return mode==='50-10'?{work:50,shortBreak:10,longBreak:15}:{work:25,shortBreak:5,longBreak:15};
-}
+function pomodoroSettings(mode){return window.ReMindStudyUtils.getPomodoroSettings(mode);}
+
 function sessionTimerText(){
  if(!session)return '';
  if(session.pomodoroMode&&session.pomodoroMode!=='off'){
