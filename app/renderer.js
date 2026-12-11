@@ -56,7 +56,7 @@ data.decks.forEach((d,i)=>{
  d.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false},d.settings||{});
 });
 data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='string')c.image=null;if(typeof c.answerImage!=='string')c.answerImage=null});
-let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,pendingDeckIconImage=null,session=null,activeQuiz=null,quizState=null;
+let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,pendingDeckIconImage=null,session=null,activeQuiz=null,quizState=null,sessionTimerHandle=null;
 
 function inferSubject(name){
  const n=String(name||'').toLowerCase();
@@ -283,7 +283,7 @@ function startSession(preferredDeckId){
  list=list.slice(0,Math.max(1,count));
  if(!list.length){notify('Bộ thẻ này chưa có flashcard.');return}
  if(deck)deck.lastOpened=now();
- session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0};
+ session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:now()};
  studyIndex=0;showAnswer=false;activeQuiz=null;quizState=null;save();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
@@ -379,8 +379,8 @@ function renderStudy(){
  return pageHead('Phiên ôn tập',(session.mixDecks?(session.deckIds.length+' bộ thẻ trộn chung'): 'Bộ thẻ đã chọn')+' · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
  '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span></div>'+
  '<div class="study-focus"><div class="study-focus-main">'+body+
- (questionMode!=='flashcard'&&quizState?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
- '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai'}[questionMode])+'</small></div></div>'+
+ (questionMode!=='flashcard'&&quizState?.assessed?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
+ (questionMode!=='flashcard'&&quizState?quizReviewControls():'')+\n '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai'}[questionMode])+'</small></div></div>'+
  '<aside class="panel study-side"><h3>Tiến độ phiên học</h3><div class="study-score"><b>'+session.correct+'</b><small>Đúng</small><b>'+session.wrong+'</b><small>Sai</small></div><div class="guide-row"><b>'+esc(deckName(card.deckId))+'</b><small>'+esc(card.tags.join(' · '))+'</small></div><button class="text-btn" id="shuffle-remaining">⤨ Trộn phần còn lại</button></aside></div>';
 }
 function renderSessionSummary(){
@@ -388,23 +388,64 @@ function renderSessionSummary(){
  const points=Number(session.points||0),maxPoints=Number(session.maxPoints||0),scorePct=window.ReMindStudyUtils.getSessionPercent(points,maxPoints);
  return '<div class="session-summary"><div class="summary-icon">🎉</div><div class="eyebrow">SESSION COMPLETED</div><h2>Hoàn thành phiên ôn tập!</h2><p>Bạn đã hoàn thành '+session.done+' thẻ.</p><div class="summary-stats"><div><b>'+points+'/'+maxPoints+'</b><small>Điểm tự đánh giá</small></div><div><b>'+scorePct+'%</b><small>Điểm quy đổi</small></div><div><b>'+pct+'%</b><small>Độ chính xác</small></div></div><div class="score-note">Mỗi câu tối đa 3 điểm. Flashcard được tính theo mức tự đánh giá; câu trắc nghiệm, điền khuyết và đúng/sai được chấm theo kết quả trả lời.</div><button class="primary-btn" id="repeat-session">↻ Ôn tập lại</button> <button class="secondary-btn" data-go="overview">Về trang chủ</button></div>';
 }
+async function scheduleSmart(card,rating){
+ const level=window.ReMindStudyUtils.getReviewLevel(rating);
+ if(window.remindAPI && typeof window.remindAPI.scheduleFsrsReview==='function'){
+  try{
+   const result=await window.remindAPI.scheduleFsrsReview({cardState:card.fsrs||null,rating});
+   card.fsrs=result.cardState;
+   card.dueAt=Number(result.dueAt)||now()+86400000;
+   card.interval=Math.max(0,Number(result.intervalDays)||0);
+   card.ease=Math.max(1.3,Math.min(3.0,3.4-(Number(result.difficulty)||5)*0.2));
+   card.reps=Number(result.reps)||0;
+   card.lapses=Number(result.lapses)||0;
+   card.lastReviewed=now();
+   card.srsEngine='FSRS-7';
+   return {engine:'FSRS-7',intervalDays:card.interval};
+  }catch(error){
+   console.warn('FSRS review failed, using local SM-2 fallback:',error);
+   notify('FSRS tạm thời không khả dụng. Đang dùng SM-2 dự phòng cho thẻ này.');
+  }
+ }
+ schedule(card,rating);
+ card.srsEngine='SM-2+';
+ return {engine:'SM-2+',intervalDays:card.interval};
+}
 function schedule(card,rating){
  let interval=Number(card.interval||0),ease=Number(card.ease||2.5);
  if(rating==='again'){interval=10/1440;card.reps=0;card.lapses=(card.lapses||0)+1;ease=Math.max(1.3,ease-.2)}
- else if(rating==='hard'){interval=Math.max(1,interval===0?1:interval*1.2);ease=Math.max(1.3,ease-.15);card.reps=(card.reps||0)+1}
+ else if(rating==='hard'){interval=Math.max(1,interval===0?1:interval*0.8);ease=Math.max(1.3,ease-.15);card.reps=(card.reps||0)+1}
  else if(rating==='good'){interval=interval===0?1:interval===1?3:interval*ease;card.reps=(card.reps||0)+1}
  else{interval=interval===0?4:interval===1?5:interval*ease*1.3;ease=Math.min(3,ease+.15);card.reps=(card.reps||0)+1}
- card.interval=Math.min(365,Math.max(10/1440,interval));card.ease=ease;card.dueAt=now()+interval*DAY;card.lastReviewed=now();
+ const difficulty=Math.max(1,Math.min(10,Number(card.difficulty||5)+(rating==='again'?1.0:rating==='hard'?0.45:rating==='easy'?-0.65:-0.2)));
+ const difficultyFactor=1.15-(difficulty-1)*0.055;
+ interval*=rating==='hard'?0.8:rating==='easy'?1.2:1;
+ interval*=difficultyFactor;
+ card.difficulty=difficulty;
+ card.interval=Math.min(365,Math.max(10/1440,interval));
+ card.ease=ease;card.dueAt=now()+card.interval*DAY;card.lastReviewed=now();
 }
 function logAnswer(card,rating,correct,points){
  const earned=Math.max(0,Math.min(3,Number(points??(correct?3:0))||0));
  session.points=(Number(session.points)||0)+earned;
  session.maxPoints=(Number(session.maxPoints)||0)+3;
- data.logs.push({id:uid(),cardId:card.id,rating,correct,points:earned,maxPoints:3,reviewedAt:now()});
+ const elapsed=Math.max(0,now()-Number(session.questionStartedAt||now()));
+ data.logs.push({
+  id:uid(),cardId:card.id,rating,correct,points:earned,maxPoints:3,
+  questionType:activeQuiz?.mode||actualMode(),durationMs:elapsed,reviewedAt:now()
+ });
  if(correct===true)session.correct++;else if(correct===false)session.wrong++;
  session.done++;save();
 }
-function nextQuestion(){session.index++;showAnswer=false;activeQuiz=null;quizState=null;render()}
+function quizReviewControls(){
+ if(!quizState)return '';
+ if(quizState.assessed){
+  const level=window.ReMindStudyUtils.getReviewLevel(quizState.selfRating);
+  return '<div class="quiz-self-review done"><b>Đã tự đánh giá: '+esc(level.label)+'</b><span>+'+level.points+'/3 điểm · Đã lưu lịch ôn FSRS</span></div>';
+ }
+ return '<div class="quiz-self-review"><b>3. Tự đánh giá mức độ nắm chắc</b><small>Đáp án đã được kiểm tra ở trên. Chọn mức phù hợp với mức độ bạn thực sự hiểu và có thể tự nhắc lại.</small><div class="quiz-rating-actions"><button class="rate again" data-quiz-review="again">Chưa nhớ<small>0 điểm</small></button><button class="rate hard" data-quiz-review="hard">Còn khó<small>1 điểm</small></button><button class="rate good" data-quiz-review="good">Đã nhớ<small>2 điểm</small></button><button class="rate easy" data-quiz-review="easy">Rất dễ<small>3 điểm</small></button></div></div>';
+}
+function nextQuestion(){session.index++;session.questionStartedAt=now();showAnswer=false;activeQuiz=null;quizState=null;render()}
 function chooseQuizAnswer(answer){
  if(quizState)return;
  const card=getCurrentCard(),q=activeQuiz||makeQuiz(card,actualMode());activeQuiz=q;
@@ -413,7 +454,28 @@ function chooseQuizAnswer(answer){
  else if(q.mode==='tf')isCorrect=answer===q.correct;
  else if(q.mode==='cloze')isCorrect=normalizeAnswer(answer)===normalizeAnswer(q.correct);
  quizState={...q,selected:answer,isCorrect,checked:true};
- logAnswer(card,isCorrect?'good':'again',isCorrect,isCorrect?3:0);render();
+ render();
+}
+async function recordQuizAssessment(rating){
+ if(!quizState||quizState.assessed||quizState.pendingAssessment)return;
+ const card=getCurrentCard();if(!card)return;
+ quizState={...quizState,pendingAssessment:true};render();
+ const level=window.ReMindStudyUtils.getReviewLevel(rating);
+ await scheduleSmart(card,rating);
+ logAnswer(card,rating,quizState.isCorrect,level.points);
+ quizState={...quizState,pendingAssessment:false,assessed:true,selfRating:rating};
+ render();
+}
+async function recordFlashcardReview(rating){
+ if(!showAnswer||session?.pendingReview)return;
+ const card=getCurrentCard();if(!card)return;
+ session.pendingReview=true;render();
+ const level=window.ReMindStudyUtils.getReviewLevel(rating);
+ const result=await scheduleSmart(card,rating);
+ logAnswer(card,rating,rating!=='again',level.points);
+ notify(level.label+' · '+level.points+'/3 điểm · '+result.engine);
+ session.pendingReview=false;
+ nextQuestion();
 }
 function normalizeAnswer(s){
  return String(s||'').normalize('NFC').toLocaleLowerCase('vi')
@@ -423,7 +485,7 @@ function normalizeAnswer(s){
   .replace(/[^a-z0-9+\-./=*]/g,'');
 }
 function recordFlashcardReview(rating){const card=getCurrentCard();if(!card||!showAnswer)return;const level=window.ReMindStudyUtils.getReviewLevel(rating);schedule(card,rating);logAnswer(card,rating,rating!=='again',level.points);notify(level.label+' · '+level.points+'/3 điểm');nextQuestion()}
-function startAgain(){const ids=session.cards,deckIds=session.deckIds||[];const mode=session.mode;session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0};activeQuiz=null;quizState=null;showAnswer=false;render()}
+function startAgain(){const ids=session.cards,deckIds=session.deckIds||[];const mode=session.mode;session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:now()};activeQuiz=null;quizState=null;showAnswer=false;render()}
 
 /* ---------- CRUD, AI creation and persistence ---------- */
 function addCard(q,a,deckId,tags,image=null,answerImage=null){
@@ -538,7 +600,7 @@ function bindPage(){
   on('flip-card','click',()=>{showAnswer=!showAnswer;render()});
   on('end-session','click',()=>{session.index=session.cards.length;render()});
   on('skip-question','click',()=>{if(session){session.done++;session.maxPoints=(Number(session.maxPoints)||0)+3;nextQuestion()}});
-  on('next-question','click',nextQuestion);
+  on('next-question','click',nextQuestion);\n  document.querySelectorAll('[data-quiz-review]').forEach(b=>b.onclick=()=>recordQuizAssessment(b.dataset.quizReview));
   on('repeat-session','click',startAgain);
   on('shuffle-remaining','click',()=>{const rest=shuffle(session.cards.slice(session.index+1));session.cards=[...session.cards.slice(0,session.index+1),...rest];notify('Đã trộn các câu còn lại.')});
   document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>recordFlashcardReview(b.dataset.review));
