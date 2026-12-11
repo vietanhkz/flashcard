@@ -400,11 +400,11 @@ function renderStudy(){
   body='<div class="flashcard-v2"><div class="flash-top"><span class="card-label">FLASHCARD</span><span class="meta">'+esc(deckName(card.deckId))+'</span></div><div class="flash-body">'+(!showAnswer?photo:'')+'<h2>'+esc(showAnswer?card.answer:card.question)+'</h2>'+(showAnswer?answerPhoto:'')+'</div><div class="flash-foot"><span>'+(showAnswer?'Bạn nhớ được đến đâu?':'Hãy tự trả lời trước khi lật thẻ')+'</span><button class="primary-btn" id="flip-card">'+(showAnswer?'Quay lại câu hỏi':'Hiện đáp án')+' ↻</button></div></div>'+
   (showAnswer?'<div class="rating-instruction">Tự đánh giá mức độ ghi nhớ. Mỗi thẻ tối đa 3 điểm.</div><div class="rating-grid"><button class="rate again" data-review="again">Chưa nhớ<small>0 điểm · 10 phút</small></button><button class="rate hard" data-review="hard">Còn khó<small>1 điểm · 1 ngày</small></button><button class="rate good" data-review="good">Đã nhớ<small>2 điểm · 3 ngày</small></button><button class="rate easy" data-review="easy">Rất dễ<small>3 điểm · 4 ngày</small></button></div>':'');
  }else if(questionMode==='mcq'){
-  body='<div class="quiz-card">'+photo+'<span class="card-label">TRẮC NGHIỆM · CHỌN 1 ĐÁP ÁN</span><h2>'+esc(q.question)+'</h2><div class="choice-list">'+q.choices.map((x,i)=>'<button class="choice '+(quizState?(x===q.correct?'correct':x===quizState.selected?'incorrect':''):'')+'" data-choice="'+i+'" '+(quizState?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(x)+'</button>').join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác · +3 điểm':'✕ Chưa chính xác · 0 điểm')+' <small>Đáp án: '+esc(q.correct)+'</small></div>':'')+'</div>';
+  body='<div class="quiz-card">'+photo+'<span class="card-label">TRẮC NGHIỆM · CHỌN 1 ĐÁP ÁN</span><h2>'+esc(q.question)+'</h2><div class="choice-list">'+q.choices.map((x,i)=>'<button class="choice '+(quizState?(x===q.correct?'correct':x===quizState.selected?'incorrect':''):'')+'" data-choice="'+i+'" '+(quizState?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(x)+'</button>').join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+' <small>Đáp án: '+esc(q.correct)+'</small></div>':'')+'</div>';
  }else if(questionMode==='cloze'){
-  body='<div class="quiz-card">'+photo+'<span class="card-label">ĐIỀN KHUYẾT · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="cloze-text">'+esc(q.blank).replace('________','<span class="blank-slot">________</span>')+'</div><input class="field cloze-input" id="cloze-answer" placeholder="Nhập từ hoặc cụm từ còn thiếu..." '+(quizState?'disabled':'')+'>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác · +3 điểm':'✕ Chưa chính xác · 0 điểm')+'<small>Đáp án: '+esc(q.correct)+' · Đầy đủ: '+esc(q.full)+'</small></div>':'<button class="primary-btn" id="check-cloze">Kiểm tra đáp án</button>')+'</div>';
+  body='<div class="quiz-card">'+photo+'<span class="card-label">ĐIỀN KHUYẾT · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="cloze-text">'+esc(q.blank).replace('________','<span class="blank-slot">________</span>')+'</div><input class="field cloze-input" id="cloze-answer" placeholder="Nhập từ hoặc cụm từ còn thiếu..." '+(quizState?'disabled':'')+'>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+'<small>Đáp án: '+esc(q.correct)+' · Đầy đủ: '+esc(q.full)+'</small></div>':'<button class="primary-btn" id="check-cloze">Kiểm tra đáp án</button>')+'</div>';
  }else{
-  body='<div class="quiz-card">'+photo+'<span class="card-label">ĐÚNG / SAI · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="statement-box">'+esc(q.statement)+'</div><div class="tf-actions"><button class="tf-btn true" data-tf="Đúng" '+(quizState?'disabled':'')+'>✓ Đúng</button><button class="tf-btn false" data-tf="Sai" '+(quizState?'disabled':'')+'>✕ Sai</button></div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác · +3 điểm':'✕ Chưa chính xác · 0 điểm')+'<small>Đáp án: '+esc(q.correct)+' · Kiến thức đúng: '+esc(card.answer)+'</small></div>':'')+'</div>';
+  body='<div class="quiz-card">'+photo+'<span class="card-label">ĐÚNG / SAI · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="statement-box">'+esc(q.statement)+'</div><div class="tf-actions"><button class="tf-btn true" data-tf="Đúng" '+(quizState?'disabled':'')+'>✓ Đúng</button><button class="tf-btn false" data-tf="Sai" '+(quizState?'disabled':'')+'>✕ Sai</button></div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+'<small>Đáp án: '+esc(q.correct)+' · Kiến thức đúng: '+esc(card.answer)+'</small></div>':'')+'</div>';
  }
  return pageHead('Phiên ôn tập',(session.mixDecks?(session.deckIds.length+' bộ thẻ trộn chung'): 'Bộ thẻ đã chọn')+' · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
  '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span>'+(session.deadline?'<b id="session-countdown">⏱ '+formatCountdown(session.deadline-now())+'</b>':'')+'</div>'+
@@ -471,6 +471,7 @@ function logAnswer(card,rating,correct,points){
 }
 function quizReviewControls(){
  if(!quizState)return '';
+ if(quizState.pendingAssessment)return '<div class="quiz-self-review"><b>Đang lưu mức đánh giá và cập nhật lịch FSRS…</b></div>';
  if(quizState.assessed){
   const level=window.ReMindStudyUtils.getReviewLevel(quizState.selfRating);
   return '<div class="quiz-self-review done"><b>Đã tự đánh giá: '+esc(level.label)+'</b><span>+'+level.points+'/3 điểm · Đã lưu lịch ôn FSRS</span></div>';
@@ -516,7 +517,7 @@ function normalizeAnswer(s){
   .replace(/,/g,'.').replace(/\s+/g,'')
   .replace(/[^a-z0-9+\-./=*]/g,'');
 }
-function recordFlashcardReview(rating){const card=getCurrentCard();if(!card||!showAnswer)return;const level=window.ReMindStudyUtils.getReviewLevel(rating);schedule(card,rating);logAnswer(card,rating,rating!=='again',level.points);notify(level.label+' · '+level.points+'/3 điểm');nextQuestion()}
+
 function startAgain(){const ids=session.cards,deckIds=session.deckIds||[];const mode=session.mode;session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:now()};activeQuiz=null;quizState=null;showAnswer=false;render()}
 
 /* ---------- CRUD, AI creation and persistence ---------- */
@@ -635,7 +636,8 @@ function bindPage(){
   on('flip-card','click',()=>{showAnswer=!showAnswer;render()});
   on('end-session','click',()=>{session.index=session.cards.length;render()});
   on('skip-question','click',()=>{if(session){session.done++;session.maxPoints=(Number(session.maxPoints)||0)+3;nextQuestion()}});
-  on('next-question','click',nextQuestion);\n  document.querySelectorAll('[data-quiz-review]').forEach(b=>b.onclick=()=>recordQuizAssessment(b.dataset.quizReview));
+  on('next-question','click',nextQuestion);
+  document.querySelectorAll('[data-quiz-review]').forEach(b=>b.onclick=()=>recordQuizAssessment(b.dataset.quizReview));
   on('repeat-session','click',startAgain);
   on('shuffle-remaining','click',()=>{const rest=shuffle(session.cards.slice(session.index+1));session.cards=[...session.cards.slice(0,session.index+1),...rest];notify('Đã trộn các câu còn lại.')});
   document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>recordFlashcardReview(b.dataset.review));
