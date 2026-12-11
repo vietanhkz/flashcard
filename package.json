@@ -34,7 +34,8 @@
       "electron/**/*",
       "app/**/*",
       "package.json",
-      "node_modules/**/*"
+      "node_modules/**/*",
+      "community/**/*"
     ],
     "win": {
       "target": [
