@@ -2,6 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron')
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { generateOfflineCards } = require('./flashcard-engine.cjs');
+const { cardsFromExcelRows } = require('./excel-import.cjs');
 
 app.setAppUserModelId('vn.remind.desktop');
 let mainWindow;
@@ -163,12 +164,39 @@ ipcMain.handle('remind:select-document', async event => {
   const picked = await dialog.showOpenDialog(mainWindow, {
     title: 'Chọn tài liệu học tập hoặc ảnh chụp',
     properties: ['openFile'],
-    filters: [{ name: 'Tài liệu học tập', extensions: ['pdf', 'docx', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'bmp'] }]
+    filters: [{ name: 'Tài liệu học tập', extensions: ['pdf', 'docx', 'xlsx', 'txt', 'md', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'bmp'] }]
   });
   if (picked.canceled || !picked.filePaths[0]) return null;
 
   const filePath = picked.filePaths[0];
   const ext = path.extname(filePath).toLowerCase();
+
+  if (ext === '.xlsx') {
+    const fileInfo = await fs.stat(filePath);
+    if (fileInfo.size > 20 * 1024 * 1024) {
+      throw new Error('File Excel vượt quá 20 MB. Hãy lưu riêng trang tính cần nhập hoặc giảm dung lượng file.');
+    }
+    const workbookBuffer = await fs.readFile(filePath);
+    const { readSheet } = await import('read-excel-file/node');
+    let rows;
+    try {
+      rows = await readSheet(workbookBuffer, { worker: false });
+    } catch {
+      throw new Error('Không thể đọc file Excel. Hãy kiểm tra file .xlsx có mở được bằng Excel/LibreOffice và thử lưu lại.');
+    }
+    const cards = cardsFromExcelRows(rows, path.basename(filePath), 2000);
+    if (!cards.length) {
+      throw new Error('Không tìm thấy cặp Câu hỏi – Đáp án ở hai cột đầu tiên. Cột A cần là câu hỏi, cột B là đáp án.');
+    }
+    return {
+      name: path.basename(filePath),
+      text: 'Đã nhập ' + cards.length + ' cặp câu hỏi – đáp án từ hai cột đầu tiên của trang tính đầu tiên.',
+      cards,
+      excelImported: true,
+      sheetRows: rows.length
+    };
+  }
+
   const buffer = await fs.readFile(filePath);
   const isImage = ['.png', '.jpg', '.jpeg', '.webp', '.bmp'].includes(ext);
   let text = '';
