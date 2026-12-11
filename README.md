@@ -71,3 +71,30 @@ OCR tiếng Việt có thể cần tải dữ liệu ngôn ngữ lần đầu. V
 - Offline import supports `.xlsx` workbooks. ReMind reads the first worksheet and maps column A to Question and column B to Answer, optionally skipping a matching header row. Extra columns are ignored. The imported cards are previewed for editing before saving.
 - Multi-deck study displays the selected deck/card count and explicit Select All / Clear controls. Random order mixes cards from all selected decks in one session.
 - XLSX parsing uses `read-excel-file` 9.3.25 (MIT). The importer reads locally, limits XLSX input to 20 MB and imports at most 2,000 cards per workbook.
+
+
+## ReMind 2.3.0
+
+### Smart scheduling
+- Uses `ts-fsrs` 6.0.1 with FSRS-7, 90% desired retention, short learning steps and a 100-year maximum interval.
+- Each card persists its own FSRS memory state (stability, difficulty, due date, review counts and lapses). Legacy cards begin their FSRS history on the next review; no synthetic historical reviews are invented.
+- Ratings are recorded after the learner reveals/answers the card. Quiz modes also ask for a separate confidence rating before moving on. Manual rating points: 0–3.
+
+### Image Occlusion
+- Upload a diagram and draw multiple rectangular masks. One card is created per masked region, while the source image is stored once locally and shared by those cards.
+- Each card displays the hidden region during recall and reveals the full image after flipping.
+
+### Weakness analysis and goals
+- Statistics group review logs by chapter/tag and question type, show accuracy and average response time, and include level, XP and badges.
+- Goals support a card count, an overall time limit, weak-card filtering, and Pomodoro 25/5 or 50/10 cycles with a 15-minute long break after four focus rounds.
+
+### Creation and sharing
+- Offline and local-Ollama generation can segment by chapter, infer question type and estimate difficulty, or use a user-selected type/difficulty.
+- ReMind deck files (`.remind.json`) can be shared and imported. Anki-compatible text/TSV export and TSV import are available; media files are not embedded in Anki TSV exports.
+- The bundled public community catalogue starts with Hóa học 12 · Oxi hóa khử, Vật lí 12 · Điện học cơ bản, and Toán TSA · Hàm số và đạo hàm. The catalogue is read-only inside the app; contributions are reviewed through GitHub pull requests.
+
+### Limitations
+- The learning algorithm is local FSRS-7, not personalized parameter training from a large history yet. FSRS parameters use a safe default preset.
+- Chapter analysis depends on tags/chapter metadata. Old logs without question type or duration are marked unclassified.
+- The community catalogue has no accounts, user uploads, moderation dashboard, or class/school leaderboard. Shared files should only contain content the sender has rights to distribute.
+- Image Occlusion currently uses rectangular masks, not free-form polygons or OCR-generated label masks.
