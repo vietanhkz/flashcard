@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('remindAPI', Object.freeze({
   selectDocument: () => ipcRenderer.invoke('remind:select-document'),
+  scheduleFsrsReview: payload => ipcRenderer.invoke('remind:fsrs-review', payload),
   generateOffline: payload => ipcRenderer.invoke('remind:generate-offline', payload),
   checkOllama: () => ipcRenderer.invoke('remind:ollama-status'),
   pullOllamaModel: model => ipcRenderer.invoke('remind:ollama-pull', { model }),
