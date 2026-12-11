@@ -62,3 +62,12 @@ GitHub Actions kiểm tra cú pháp JavaScript, chạy unit test và tạo Windo
 ## Lưu ý về OCR và độ chính xác
 
 OCR tiếng Việt có thể cần tải dữ liệu ngôn ngữ lần đầu. Văn bản viết tay, ảnh mờ, bố cục nhiều cột hoặc bảng phức tạp có thể được nhận dạng sai. Các câu hỏi tự động luôn cần được rà soát với tài liệu gốc.
+
+
+## ReMind 2.2.0 follow-up
+
+- Study mode fixes keep the active question separate from the submitted answer, so MCQ, fill-in-the-blank and true/false questions no longer reveal the answer on first render.
+- Flashcards use self-assessment after revealing the answer: Chưa nhớ = 0, Còn khó = 1, Đã nhớ = 2, Rất dễ = 3 points. The session summary shows earned/max points and a percentage.
+- Offline import supports `.xlsx` workbooks. ReMind reads the first worksheet and maps column A to Question and column B to Answer, optionally skipping a matching header row. Extra columns are ignored. The imported cards are previewed for editing before saving.
+- Multi-deck study displays the selected deck/card count and explicit Select All / Clear controls. Random order mixes cards from all selected decks in one session.
+- XLSX parsing uses `read-excel-file` 9.3.25 (MIT). The importer reads locally, limits XLSX input to 20 MB and imports at most 2,000 cards per workbook.
