@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "collection": "ReMind Community Decks",
+  "updatedAt": "2026-12-11",
+  "license": "CC-BY-4.0",
+  "description": "Các bộ thẻ mở do cộng đồng ReMind đóng góp. Hãy rà soát đáp án trước khi dùng để ôn thi.",
+  "decks": [
+    {
+      "id": "chemistry-12-redox",
+      "name": "Hóa học 12 · Oxi hóa khử",
+      "subject": "Hóa học",
+      "icon": "⚗️",
+      "description": "Khái niệm và quy tắc cơ bản về số oxi hóa, chất oxi hóa và chất khử.",
+      "author": "ReMind Community",
+      "cards": [
+        {
+          "question": "Chất khử là chất như thế nào?",
+          "answer": "Chất nhường electron; số oxi hóa của chính nó tăng.",
+          "tags": [
+            "Chương Oxi hóa khử",
+            "Khái niệm"
+          ],
+          "chapter": "Oxi hóa khử",
+          "difficulty": "easy",
+          "preferredMode": "cloze"
+        },
+        {
+          "question": "Chất oxi hóa là chất như thế nào?",
+          "answer": "Chất nhận electron; số oxi hóa của chính nó giảm.",
+          "tags": [
+            "Chương Oxi hóa khử",
+            "Khái niệm"
+          ],
+          "chapter": "Oxi hóa khử",
+          "difficulty": "easy",
+          "preferredMode": "cloze"
+        },
+        {
+          "question": "Số oxi hóa của oxygen trong phần lớn hợp chất là bao nhiêu?",
+          "answer": "Thường là −2, trừ một số trường hợp như peroxide, OF₂ và đơn chất oxygen.",
+          "tags": [
+            "Chương Oxi hóa khử",
+            "Số oxi hóa"
+          ],
+          "chapter": "Oxi hóa khử",
+          "difficulty": "medium",
+          "preferredMode": "flashcard"
+        },
+        {
+          "question": "Trong phản ứng oxi hóa – khử, quá trình oxi hóa là quá trình nào?",
+          "answer": "Quá trình nhường electron, làm tăng số oxi hóa.",
+          "tags": [
+            "Chương Oxi hóa khử",
+            "Quá trình"
+          ],
+          "chapter": "Oxi hóa khử",
+          "difficulty": "easy",
+          "preferredMode": "tf"
+        },
+        {
+          "question": "Trong phản ứng oxi hóa – khử, quá trình khử là quá trình nào?",
+          "answer": "Quá trình nhận electron, làm giảm số oxi hóa.",
+          "tags": [
+            "Chương Oxi hóa khử",
+            "Quá trình"
+          ],
+          "chapter": "Oxi hóa khử",
+          "difficulty": "easy",
+          "preferredMode": "tf"
+        }
+      ]
+    },
+    {
+      "id": "physics-12-electricity",
+      "name": "Vật lí 12 · Điện học cơ bản",
+      "subject": "Vật lí",
+      "icon": "⚛️",
+      "description": "Công thức điện học, định luật Ohm và các đại lượng cơ bản.",
+      "author": "ReMind Community",
+      "cards": [
+        {
+          "question": "Công thức tính công suất điện là gì?",
+          "answer": "P = U·I; với điện trở thuần cũng có P = I²R = U²/R.",
+          "tags": [
+            "Điện học",
+            "Công thức"
+          ],
+          "chapter": "Điện học",
+          "difficulty": "easy",
+          "preferredMode": "cloze"
+        },
+        {
+          "question": "Phát biểu định luật Ohm đối với đoạn mạch chỉ có điện trở?",
+          "answer": "Cường độ dòng điện tỉ lệ thuận với hiệu điện thế hai đầu điện trở và tỉ lệ nghịch với điện trở: I = U/R.",
+          "tags": [
+            "Điện học",
+            "Định luật"
+          ],
+          "chapter": "Điện học",
+          "difficulty": "medium",
+          "preferredMode": "flashcard"
+        },
+        {
+          "question": "Đơn vị SI của điện trở là gì?",
+          "answer": "Ohm (ôm), kí hiệu Ω.",
+          "tags": [
+            "Điện học",
+            "Đơn vị"
+          ],
+          "chapter": "Điện học",
+          "difficulty": "easy",
+          "preferredMode": "cloze"
+        },
+        {
+          "question": "Nếu giữ U không đổi và tăng R lên gấp đôi thì cường độ dòng điện thay đổi thế nào?",
+          "answer": "Giảm còn một nửa theo I = U/R.",
+          "tags": [
+            "Điện học",
+            "Vận dụng"
+          ],
+          "chapter": "Điện học",
+          "difficulty": "medium",
+          "preferredMode": "mcq"
+        },
+        {
+          "question": "Công suất điện tiêu thụ được tính bằng tích của đại lượng nào?",
+          "answer": "Hiệu điện thế U và cường độ dòng điện I: P = U·I.",
+          "tags": [
+            "Điện học",
+            "Công thức"
+          ],
+          "chapter": "Điện học",
+          "difficulty": "easy",
+          "preferredMode": "tf"
+        }
+      ]
+    },
+    {
+      "id": "tsa-math-functions",
+      "name": "Toán TSA · Hàm số và đạo hàm",
+      "subject": "Toán học",
+      "icon": "π",
+      "description": "Công thức và kỹ năng nền tảng về hàm số thường gặp trong bài toán tư duy.",
+      "author": "ReMind Community",
+      "cards": [
+        {
+          "question": "Đạo hàm của hàm số y = xⁿ (với n là hằng số) là gì?",
+          "answer": "y' = n·xⁿ⁻¹ trên miền xác định phù hợp.",
+          "tags": [
+            "TSA",
+            "Đạo hàm"
+          ],
+          "chapter": "Hàm số và đạo hàm",
+          "difficulty": "easy",
+          "preferredMode": "cloze"
+        },
+        {
+          "question": "Điều kiện để phương trình bậc hai ax² + bx + c = 0 có hai nghiệm phân biệt là gì?",
+          "answer": "a ≠ 0 và Δ = b² − 4ac > 0.",
+          "tags": [
+            "TSA",
+            "Phương trình"
+          ],
+          "chapter": "Đại số",
+          "difficulty": "medium",
+          "preferredMode": "flashcard"
+        },
+        {
+          "question": "Tốc độ trung bình được tính bằng công thức nào?",
+          "answer": "v_tb = quãng đường đi được / thời gian thực hiện.",
+          "tags": [
+            "TSA",
+            "Vận tốc"
+          ],
+          "chapter": "Toán thực tế",
+          "difficulty": "easy",
+          "preferredMode": "cloze"
+        },
+        {
+          "question": "Nếu một đại lượng tăng từ 80 lên 100 thì phần trăm tăng là bao nhiêu?",
+          "answer": "(100 − 80) / 80 × 100% = 25%.",
+          "tags": [
+            "TSA",
+            "Phần trăm"
+          ],
+          "chapter": "Toán thực tế",
+          "difficulty": "medium",
+          "preferredMode": "flashcard"
+        },
+        {
+          "question": "Đạo hàm dương trên một khoảng cho biết hàm số có tính chất gì trên khoảng đó?",
+          "answer": "Hàm số đồng biến trên khoảng đó.",
+          "tags": [
+            "TSA",
+            "Tính đơn điệu"
+          ],
+          "chapter": "Hàm số và đạo hàm",
+          "difficulty": "medium",
+          "preferredMode": "tf"
+        }
+      ]
+    }
+  ]
+}
