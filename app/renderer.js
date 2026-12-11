@@ -44,6 +44,7 @@ try{data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))
 data.decks=Array.isArray(data.decks)?data.decks:[];
 data.cards=Array.isArray(data.cards)?data.cards:[];
 data.logs=Array.isArray(data.logs)?data.logs:[];
+data.occlusionAssets=data.occlusionAssets&&typeof data.occlusionAssets==='object'?data.occlusionAssets:{};
 data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});
 if(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.selectionConfigured=false;
 data.decks.forEach((d,i)=>{
@@ -299,8 +300,9 @@ function drawOcclusionCanvas(canvas,masks,activeRect){
 }
 function imageOcclusionStudyMarkup(card,reveal=false){
  const occlusion=card?.occlusion;
- if(!occlusion?.imageData||!Array.isArray(occlusion.masks))return '';
- const image=esc(occlusion.imageData);
+ const imageData=occlusion?.imageData||data.occlusionAssets?.[occlusion?.assetId]||'';
+ if(!imageData||!Array.isArray(occlusion.masks))return '';
+ const image=esc(imageData);
  if(reveal)return '<div class="occlusion-study-image"><img src="'+image+'" alt="Sơ đồ đã mở đáp án"></div>';
  const mask=occlusion.masks[Number(occlusion.maskIndex)||0];
  if(!mask)return '<div class="occlusion-study-image"><img src="'+image+'" alt="Sơ đồ"></div>';
@@ -373,12 +375,13 @@ function openOcclusionModal(){
   const labels=$m('#occlusion-labels').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const tags=$m('#occlusion-tags').value.split(',').map(x=>x.trim()).filter(Boolean);
   const maskCopies=masks.map(mask=>({...mask}));
+  const assetId='occlusion-'+uid();data.occlusionAssets[assetId]=imageData;
   masks.forEach((mask,index)=>{
    const answer=labels[index]||('Vùng được đánh dấu số '+(index+1));
    data.cards.unshift({
     id:uid(),deckId,question:questionPrefix+' (vùng '+(index+1)+')',answer,
-    tags:['Image Occlusion',...tags].slice(0,12),image:imageData,answerImage:imageData,
-    occlusion:{imageData,masks:maskCopies,maskIndex:index},
+    tags:['Image Occlusion',...tags].slice(0,12),image:null,answerImage:null,
+    occlusion:{assetId:assetId,masks:maskCopies,maskIndex:index},
     createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
    });
   });
