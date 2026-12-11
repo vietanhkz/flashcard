@@ -12,11 +12,15 @@
   });
   function getReviewLevel(rating) { return REVIEW_LEVELS[rating] || REVIEW_LEVELS.again; }
   function getReviewPoints(rating) { return getReviewLevel(rating).points; }
+  function getPomodoroSettings(mode) {
+    if (mode === '50-10') return Object.freeze({ work: 50, shortBreak: 10, longBreak: 15, longBreakEvery: 4 });
+    return Object.freeze({ work: 25, shortBreak: 5, longBreak: 15, longBreakEvery: 4 });
+  }
   function getSessionPercent(points, maxPoints) {
     const max = Math.max(0, Number(maxPoints) || 0);
     if (!max) return 0;
     const value = Math.min(max, Math.max(0, Number(points) || 0));
     return Math.round(value / max * 100);
   }
-  return { REVIEW_LEVELS, getReviewLevel, getReviewPoints, getSessionPercent };
+  return { REVIEW_LEVELS, getReviewLevel, getReviewPoints, getSessionPercent, getPomodoroSettings };
 });
