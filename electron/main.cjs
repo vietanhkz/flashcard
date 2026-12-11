@@ -3,6 +3,7 @@ const path = require('node:path');
 const fs = require('node:fs/promises');
 const { generateOfflineCards } = require('./flashcard-engine.cjs');
 const { cardsFromExcelRows } = require('./excel-import.cjs');
+const { splitIntoChapters, decorateCards, generateCardsByChapter } = require('./card-metadata.cjs');
 
 app.setAppUserModelId('vn.remind.desktop');
 let mainWindow;
@@ -419,8 +420,10 @@ ipcMain.handle('remind:select-document', async event => {
 });
 ipcMain.handle('remind:generate-offline', async (event, payload) => {
   assertTrustedSender(event);
-  const { text, subject = 'Kiến thức chung', count = 10 } = payload || {};
-  return { cards: generateOfflineCards(text, subject, count), engine: 'offline-rules' };
+  const { text, subject = 'Kiến thức chung', count = 10, chapterMode = 'auto', chapterName = '', difficulty = 'auto', cardType = 'auto' } = payload || {};
+  const options = { chapterMode, chapterName, difficulty, cardType };
+  const cards = generateCardsByChapter(text, subject, count, options, generateOfflineCards);
+  return { cards, engine: 'offline-rules', chapterCount: new Set(cards.map(card => card.chapter)).size };
 });
 
 ipcMain.handle('remind:ollama-status', async event => {
@@ -485,6 +488,7 @@ ipcMain.handle('remind:generate-ollama', async (event, payload) => {
   const text = String(payload?.text || '').slice(0, 24000);
   const subject = String(payload?.subject || 'Kiến thức chung').slice(0, 80);
   const count = Math.min(30, Math.max(1, Number(payload?.count) || 10));
+  const metadataOptions = { chapterMode: payload?.chapterMode || 'auto', chapterName: String(payload?.chapterName || ''), difficulty: payload?.difficulty || 'auto', cardType: payload?.cardType || 'auto' };
   const model = String(payload?.model || 'qwen2.5:1.5b').trim();
   if (text.trim().length < 30) throw new Error('Nội dung tài liệu quá ngắn.');
   const response = await ollamaFetch('/api/chat', {
@@ -511,8 +515,19 @@ ipcMain.handle('remind:generate-ollama', async (event, payload) => {
   let parsed;
   try { parsed = JSON.parse(content); }
   catch { throw new Error('Model không trả JSON hợp lệ. Hãy thử lại hoặc đổi model lớn hơn.'); }
+  const rawCards = validateCardList(parsed.cards, count, text);
+  const sections = splitIntoChapters(text);
+  const cardsWithChapter = rawCards.map(card => {
+    let chapter = metadataOptions.chapterName || 'Chưa phân chương';
+    if (metadataOptions.chapterMode === 'all') chapter = 'Toàn tài liệu';
+    else if (metadataOptions.chapterMode === 'auto') {
+      const section = sections.find(item => card.source && item.text.includes(card.source));
+      chapter = section?.title || sections[0]?.title || 'Chưa phân chương';
+    }
+    return { ...card, chapter };
+  });
   return {
-    cards: validateCardList(parsed.cards, count, text),
+    cards: decorateCards(cardsWithChapter, metadataOptions),
     engine: 'ollama-local',
     model
   };
