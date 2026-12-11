@@ -161,7 +161,7 @@ function pageHead(title,desc,action){return '<div class="page-head"><div><div cl
 function cardThumbnailSource(card){return card.image||card.occlusion?.imageData||data.occlusionAssets?.[card.occlusion?.assetId]||''}
 function cardsPage(){
  const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase())));
- return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="secondary-btn" id="new-occlusion">▧ Image Occlusion</button><button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
+ return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="secondary-btn" id="community-browser">Kho bộ thẻ</button><button class="secondary-btn" id="anki-import">Nhập Anki</button><button class="secondary-btn" id="anki-export">Xuất Anki</button><button class="secondary-btn" id="new-occlusion">▧ Image Occlusion</button><button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+\n '<input type="file" id="anki-file" class="hidden" accept=".txt,.tsv,text/plain">'+
  '<div class="toolbar"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
  '<div class="card-list-v2">'+(list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+c.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('')||'<div class="empty">Không có flashcard phù hợp.</div>')+'</div>'+
  '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
@@ -695,6 +695,66 @@ function addCard(q,a,deckId,tags,image=null,answerImage=null){
  save();
 }
 function deleteCard(id){if(confirm('Xóa flashcard này?')){data.cards=data.cards.filter(c=>c.id!==id);save();render()}}
+function flattenAnkiField(value){
+ return String(value??'').replace(/\r\n?/g,' ').replace(/\n/g,' <br> ').replace(/\t/g,' ').trim();
+}
+function exportAnkiTsv(){
+ const list=data.cards.filter(card=>selectedDeck==='all'||card.deckId===selectedDeck);
+ if(!list.length){notify('Không có thẻ để xuất.');return}
+ const lines=['#separator:Tab','#html:true','#columns:Front\tBack\tTags'];
+ for(const card of list){
+  const front=flattenAnkiField(card.question),back=flattenAnkiField(card.answer);
+  const tags=Array.isArray(card.tags)?card.tags.map(tag=>flattenAnkiField(tag).replace(/\s+/g,'_')).filter(Boolean).join(' '):'';
+  lines.push([front,back,tags].join('\t'));
+ }
+ const blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/tab-separated-values;charset=utf-8'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='ReMind-Anki-'+new Date().toISOString().slice(0,10)+'.txt';
+ link.click();URL.revokeObjectURL(url);
+ notify('Đã xuất '+list.length+' thẻ theo định dạng Anki TSV.');
+}
+function parseAnkiTsv(text){
+ const source=String(text||'').replace(/^\uFEFF/,'');
+ let delimiter='\t';
+ const separator=source.match(/^#separator:(.+)$/im);
+ if(separator){
+  const name=separator[1].trim().toLowerCase();
+  delimiter=name==='tab'?'\t':name==='comma'?',':name==='semicolon'?';':name==='pipe'?'|':'\t';
+ }
+ const rows=[];
+ for(const raw of source.split(/\r?\n/)){
+  if(!raw.trim()||raw.trim().startsWith('#'))continue;
+  const cells=raw.split(delimiter);
+  if(cells.length<2)continue;
+  const first=String(cells[0]||'').trim().toLowerCase(),second=String(cells[1]||'').trim().toLowerCase();
+  if(['front','câu hỏi','cau hoi','question'].includes(first)&&['back','đáp án','dap an','answer'].includes(second))continue;
+  const clean=value=>String(value||'').replace(/<br\s*\/?>/gi,'\n').trim();
+  const question=clean(cells[0]),answer=clean(cells[1]);
+  if(question.length<2||!answer)continue;
+  const tags=String(cells[2]||'').split(/\s+/).filter(Boolean).slice(0,12);
+  rows.push({question,answer,tags});
+  if(rows.length>=2000)break;
+ }
+ return rows;
+}
+function importAnkiTsv(file){
+ if(!file)return;
+ if(file.size>10*1024*1024){notify('File Anki lớn hơn 10 MB. Hãy chia nhỏ bộ thẻ để nhập.');return}
+ const reader=new FileReader();
+ reader.onerror=()=>notify('Không đọc được file Anki.');
+ reader.onload=()=>{
+  try{
+   const rows=parseAnkiTsv(reader.result);
+   if(!rows.length){notify('Không tìm thấy hai trường Front/Back hoặc Câu hỏi/Đáp án.');return}
+   let deckId=selectedDeck!=='all'&&data.decks.some(deck=>deck.id===selectedDeck)?selectedDeck:data.decks[0]?.id;
+   if(!deckId){notify('Hãy tạo bộ thẻ trước khi nhập Anki.');return}
+   rows.forEach(item=>addCard(item.question,item.answer,deckId,item.tags));
+   render();notify('Đã nhập '+rows.length+' thẻ Anki vào '+deckName(deckId)+'.');
+  }catch(error){notify('File Anki không hợp lệ: '+error.message)}
+ };
+ reader.readAsText(file,'UTF-8');
+}
+
 function exportData(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='ReMind-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
@@ -793,7 +853,7 @@ function bindPage(){
   on('merge-selected','click',()=>{page='overview';$('#content').scrollIntoView({behavior:'smooth'});notify('Đánh dấu các bộ thẻ muốn trộn trong danh sách bên dưới rồi bắt đầu ôn tập.')});
  }
  if(page==='cards'){
-  on('new-card','click',()=>openCardModal(null));on('new-occlusion','click',openOcclusionModal);on('new-deck','click',()=>openDeckModal(null));
+  on('new-card','click',()=>openCardModal(null));on('new-occlusion','click',openOcclusionModal);on('new-deck','click',()=>openDeckModal(null));\n  on('anki-export','click',exportAnkiTsv);on('anki-import','click',()=>$('#anki-file').click());on('anki-file','change',event=>importAnkiTsv(event.target.files[0]));
   on('card-filter','change',e=>{selectedDeck=e.target.value;render()});
   on('card-search','input',e=>{search=e.target.value;const pos=e.target.selectionStart;const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&(c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase()));const holder=$('.card-list-v2');holder.innerHTML=list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'">':'<span>▤</span>')+'</div><div class="flash-row-body"><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p></div><div><button class="icon-btn" data-edit-card="'+c.id+'">✎</button><button class="icon-btn" data-delete-card="'+c.id+'">×</button></div></article>').join('');holder.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));holder.querySelectorAll('[data-delete-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.deleteCard));e.target.focus();e.target.setSelectionRange(pos,pos)});
   document.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));
