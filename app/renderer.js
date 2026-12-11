@@ -352,7 +352,7 @@ function makeQuiz(card,mode){
   const words=card.answer.match(/[\p{L}\d][\p{L}\d-]{2,}/gu)||[];
   const candidates=words.filter(w=>w.length>=4&&!/^(trong|được|không|chất|phản|ứng|những|thành|phần|hoặc|với|của|các|một|như|đây|này)$/i.test(w));
   const token=candidates.sort((a,b)=>b.length-a.length)[0];
-  if(!token)return {mode:'flashcard',question:card.question,blank:card.answer,correct:card.answer,full:card.answer};
+  if(!token)return {mode:'cloze',question:card.question,blank:'________',correct:card.answer,full:card.answer};
   return {mode,question:card.question,blank:card.answer.replace(token,'________'),correct:token,full:card.answer};
  }
  return {mode,question:card.question};
@@ -376,7 +376,7 @@ function renderStudy(){
  }else{
   body='<div class="quiz-card">'+photo+'<span class="card-label">ĐÚNG / SAI · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="statement-box">'+esc(q.statement)+'</div><div class="tf-actions"><button class="tf-btn true" data-tf="Đúng" '+(quizState?'disabled':'')+'>✓ Đúng</button><button class="tf-btn false" data-tf="Sai" '+(quizState?'disabled':'')+'>✕ Sai</button></div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác · +3 điểm':'✕ Chưa chính xác · 0 điểm')+'<small>Đáp án: '+esc(q.correct)+' · Kiến thức đúng: '+esc(card.answer)+'</small></div>':'')+'</div>';
  }
- return pageHead('Phiên ôn tập','Bộ thẻ đã chọn · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
+ return pageHead('Phiên ôn tập',(session.mixDecks?(session.deckIds.length+' bộ thẻ trộn chung'): 'Bộ thẻ đã chọn')+' · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
  '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span></div>'+
  '<div class="study-focus"><div class="study-focus-main">'+body+
  (questionMode!=='flashcard'&&quizState?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
@@ -535,9 +535,9 @@ function bindPage(){
   document.querySelectorAll('[data-study-card]').forEach(b=>b.onclick=()=>{data.studyPrefs.selectedDeckIds=[data.cards.find(c=>c.id===b.dataset.studyCard)?.deckId].filter(Boolean);save();const c=data.cards.find(c=>c.id===b.dataset.studyCard);if(c)c.dueAt=now();startSession(c?.deckId)});
  }
  if(page==='study'){
-  on('flip-card','click',()=>{showAnswer=true;render()});
+  on('flip-card','click',()=>{showAnswer=!showAnswer;render()});
   on('end-session','click',()=>{session.index=session.cards.length;render()});
-  on('skip-question','click',()=>{if(session){session.done++;nextQuestion()}});
+  on('skip-question','click',()=>{if(session){session.done++;session.maxPoints=(Number(session.maxPoints)||0)+3;nextQuestion()}});
   on('next-question','click',nextQuestion);
   on('repeat-session','click',startAgain);
   on('shuffle-remaining','click',()=>{const rest=shuffle(session.cards.slice(session.index+1));session.cards=[...session.cards.slice(0,session.index+1),...rest];notify('Đã trộn các câu còn lại.')});
