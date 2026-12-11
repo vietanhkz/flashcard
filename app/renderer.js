@@ -132,7 +132,7 @@ function deckSelection(){
 }
 function studySettings(){
  const p=data.studyPrefs;
- return '<div class="panel session-settings"><h3>⚙ Tùy chỉnh ôn tập</h3><div class="form-row"><label>Dạng câu hỏi<select id="pref-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(p.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Số câu mặc định<select id="pref-count">'+[5,10,15,20,30,40,50,100].map(n=>'<option value="'+n+'" '+(Number(p.questionCount)===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div><div class="form-row"><label>Thứ tự<select id="pref-order"><option value="random" '+(p.order==='random'?'selected':'')+'>Trộn ngẫu nhiên các bộ đã chọn</option><option value="deck" '+(p.order==='deck'?'selected':'')+'>Theo từng bộ thẻ</option><option value="due" '+(p.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label><label class="check-setting"><input type="checkbox" id="pref-due" '+(p.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label></div><div class="form-row goal-row"><label>Mục tiêu số thẻ<select id="pref-goal-count"><option value="0" '+(!Number(p.goalCount)?'selected':'')+'>Theo số thẻ mặc định</option>'+[20,30,50,100].map(n=>'<option value="'+n+'" '+(Number(p.goalCount)===n?'selected':'')+'>'+n+' thẻ</option>').join('')+'</select></label><label>Thời gian mục tiêu<select id="pref-goal-minutes"><option value="0" '+(!Number(p.goalMinutes)?'selected':'')+'>Không giới hạn</option>'+[15,20,30,45,60].map(n=>'<option value="'+n+'" '+(Number(p.goalMinutes)===n?'selected':'')+'>'+n+' phút</option>').join('')+'</select></label></div><label class="check-setting goal-weak"><input type="checkbox" id="pref-weak-only" '+(p.weakOnly?'checked':'')+'> Ưu tiên / chỉ ôn thẻ yếu trước kỳ kiểm tra</label><button class="primary-btn start-session" id="start-session">▶ Bắt đầu ôn tập</button><small class="goal-hint">Ví dụ: chọn 50 thẻ và 30 phút để tạo phiên có mục tiêu; FSRS tự cập nhật lịch ôn sau mỗi lần đánh giá.</small></div>';
+ return '<div class="panel session-settings"><h3>⚙ Tùy chỉnh ôn tập</h3><div class="form-row"><label>Dạng câu hỏi<select id="pref-mode">'+MODES.map(m=>'<option value="'+m.id+'" '+(p.mode===m.id?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label><label>Số câu mặc định<select id="pref-count">'+[5,10,15,20,30,40,50,100].map(n=>'<option value="'+n+'" '+(Number(p.questionCount)===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div><div class="form-row"><label>Thứ tự<select id="pref-order"><option value="random" '+(p.order==='random'?'selected':'')+'>Trộn ngẫu nhiên các bộ đã chọn</option><option value="deck" '+(p.order==='deck'?'selected':'')+'>Theo từng bộ thẻ</option><option value="due" '+(p.order==='due'?'selected':'')+'>Ưu tiên thẻ đến hạn</option></select></label><label class="check-setting"><input type="checkbox" id="pref-due" '+(p.dueOnly?'checked':'')+'> Chỉ ôn thẻ đến hạn</label></div><div class="form-row goal-row"><label>Mục tiêu số thẻ<select id="pref-goal-count"><option value="0" '+(!Number(p.goalCount)?'selected':'')+'>Theo số thẻ mặc định</option>'+[20,30,50,100].map(n=>'<option value="'+n+'" '+(Number(p.goalCount)===n?'selected':'')+'>'+n+' thẻ</option>').join('')+'</select></label><label>Thời gian mục tiêu<select id="pref-goal-minutes"><option value="0" '+(!Number(p.goalMinutes)?'selected':'')+'>Không giới hạn</option>'+[15,20,30,45,60].map(n=>'<option value="'+n+'" '+(Number(p.goalMinutes)===n?'selected':'')+'>'+n+' phút</option>').join('')+'</select></label></div><div class="form-row"><label>Pomodoro<select id="pref-pomodoro"><option value="off" '+((p.pomodoroMode||'off')==='off'?'selected':'')+'>Tắt Pomodoro</option><option value="25-5" '+(p.pomodoroMode==='25-5'?'selected':'')+'>25 phút học / 5 phút nghỉ</option><option value="50-10" '+(p.pomodoroMode==='50-10'?'selected':'')+'>50 phút học / 10 phút nghỉ</option></select></label><small class="notice">Sau 4 vòng học sẽ có một lần nghỉ dài 15 phút.</small></div><label class="check-setting goal-weak"><input type="checkbox" id="pref-weak-only" '+(p.weakOnly?'checked':'')+'> Ưu tiên / chỉ ôn thẻ yếu trước kỳ kiểm tra</label><button class="primary-btn start-session" id="start-session">▶ Bắt đầu ôn tập</button><small class="goal-hint">Ví dụ: chọn 50 thẻ và 30 phút để tạo phiên có mục tiêu; FSRS tự cập nhật lịch ôn sau mỗi lần đánh giá.</small></div>';
 }
 function autoCreatePanel(){
  return '<div class="panel ai-quick-panel"><div class="ai-panel-heading"><span>✦</span><div><b>Tạo flashcard tự động</b><small>Từ Excel 2 cột, tài liệu, văn bản hoặc ảnh (offline)</small></div></div><div class="mini-drop" id="quick-file-drop"><b>⇧</b><strong>Kéo thả hoặc chọn file</strong><small>PDF, DOCX, TXT, MD, ảnh PNG/JPG (OCR)</small><button class="secondary-btn" data-go="ai">Chọn tài liệu</button></div><div class="ai-checks"><span>✓ Đọc thông minh</span><span>✓ Trích ý chính</span><span>✓ Tạo nhiều dạng câu hỏi</span></div><button class="primary-btn" data-go="ai" style="width:100%">✦ Mở công cụ tạo thẻ</button></div>';
@@ -445,22 +445,45 @@ function formatCountdown(milliseconds){
  const minutes=Math.floor(seconds/60),remaining=seconds%60;
  return String(minutes).padStart(2,'0')+':'+String(remaining).padStart(2,'0');
 }
-function updateSessionCountdown(){
- if(!session||!session.deadline)return;
- const remaining=session.deadline-now();
- const el=$('#session-countdown');
- if(el)el.textContent='⏱ '+formatCountdown(remaining);
- if(remaining<=0){
-  clearSessionCountdown();
-  session.goalExpired=true;
-  session.index=session.cards.length;
-  notify('Đã hết thời gian mục tiêu. Phiên ôn tập được tổng kết.');
-  render();
+function pomodoroSettings(mode){
+ return mode==='50-10'?{work:50,shortBreak:10,longBreak:15}:{work:25,shortBreak:5,longBreak:15};
+}
+function sessionTimerText(){
+ if(!session)return '';
+ if(session.pomodoroMode&&session.pomodoroMode!=='off'){
+  const remaining=Number(session.phaseDeadline||0)-now();
+  const label=session.pomodoroPhase==='work'?'Tập trung':session.pomodoroPhase==='long_break'?'Nghỉ dài':'Nghỉ ngắn';
+  return (session.pomodoroPhase==='work'?'⏱ ':'☕ ')+formatCountdown(remaining)+' · '+label;
  }
+ return session.deadline?'⏱ '+formatCountdown(session.deadline-now()):'';
+}
+function updateSessionCountdown(){
+ if(!session)return;
+ const currentTime=now();
+ if(session.deadline&&currentTime>=session.deadline){
+  clearSessionCountdown();session.goalExpired=true;session.index=session.cards.length;
+  notify('Đã hết thời gian mục tiêu. Phiên ôn tập được tổng kết.');render();return;
+ }
+ if(session.pomodoroMode&&session.pomodoroMode!=='off'&&session.phaseDeadline&&currentTime>=session.phaseDeadline){
+  const config=pomodoroSettings(session.pomodoroMode);
+  if(session.pomodoroPhase==='work'){
+   session.pomodoroRound=(Number(session.pomodoroRound)||0)+1;
+   const isLongBreak=session.pomodoroRound%4===0;
+   session.pomodoroPhase=isLongBreak?'long_break':'short_break';
+   session.phaseDeadline=currentTime+(isLongBreak?config.longBreak:config.shortBreak)*60000;
+   notify(isLongBreak?'Đã hoàn thành 4 vòng. Nghỉ dài 15 phút nhé!':'Đã hết một vòng tập trung. Nghỉ ngắn một chút nhé!');
+  }else{
+   session.pomodoroPhase='work';
+   session.phaseDeadline=currentTime+config.work*60000;
+   notify('Hết giờ nghỉ. Quay lại phiên học nào!');
+  }
+ }
+ const el=$('#session-countdown');
+ if(el)el.textContent=sessionTimerText();
 }
 function startSessionCountdown(){
  clearSessionCountdown();
- if(!session?.deadline||session.goalExpired)return;
+ if(!session||session.goalExpired||(!session.deadline&&!session.phaseDeadline))return;
  updateSessionCountdown();
  sessionTimerHandle=setInterval(updateSessionCountdown,1000);
 }
@@ -485,7 +508,7 @@ function startSession(preferredDeckId){
  if(deck)deck.lastOpened=now();
  const goalMinutes=Math.max(0,Math.min(240,Number(p.goalMinutes)||0));
  const sessionStart=now();
- session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:sessionStart,startedAt:sessionStart,goalCount:count,goalMinutes,deadline:goalMinutes?sessionStart+goalMinutes*60000:0};
+ session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:sessionStart,startedAt:sessionStart,goalCount:count,goalMinutes,deadline:goalMinutes?sessionStart+goalMinutes*60000:0,pomodoroMode:p.pomodoroMode||'off',pomodoroPhase:'work',pomodoroRound:0,phaseDeadline:(p.pomodoroMode&&p.pomodoroMode!=='off')?sessionStart+pomodoroSettings(p.pomodoroMode).work*60000:0};
  studyIndex=0;showAnswer=false;activeQuiz=null;quizState=null;save();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
@@ -579,7 +602,7 @@ function renderStudy(){
   body='<div class="quiz-card">'+photo+'<span class="card-label">ĐÚNG / SAI · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="statement-box">'+esc(q.statement)+'</div><div class="tf-actions"><button class="tf-btn true" data-tf="Đúng" '+(quizState?'disabled':'')+'>✓ Đúng</button><button class="tf-btn false" data-tf="Sai" '+(quizState?'disabled':'')+'>✕ Sai</button></div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+'<small>Đáp án: '+esc(q.correct)+' · Kiến thức đúng: '+esc(card.answer)+'</small></div>':'')+'</div>';
  }
  return pageHead('Phiên ôn tập',(session.mixDecks?(session.deckIds.length+' bộ thẻ trộn chung'): 'Bộ thẻ đã chọn')+' · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
- '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span>'+(session.deadline?'<b id="session-countdown">⏱ '+formatCountdown(session.deadline-now())+'</b>':'')+'</div>'+
+ '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span>'+((session.deadline||session.phaseDeadline)?'<b id="session-countdown">'+sessionTimerText()+'</b>':'')+'</div>'+
  '<div class="study-focus"><div class="study-focus-main">'+body+
  (questionMode!=='flashcard'&&quizState?.assessed?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
  (questionMode!=='flashcard'&&quizState?quizReviewControls():'')+
@@ -692,7 +715,7 @@ function normalizeAnswer(s){
   .replace(/[^a-z0-9+\-./=*]/g,'');
 }
 
-function startAgain(){const ids=session.cards,deckIds=session.deckIds||[],mode=session.mode,goalMinutes=Number(session.goalMinutes||0);const startedAt=now();session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:startedAt,startedAt,goalMinutes,deadline:goalMinutes?startedAt+goalMinutes*60000:0};activeQuiz=null;quizState=null;showAnswer=false;startSessionCountdown();render()}
+function startAgain(){const ids=session.cards,deckIds=session.deckIds||[],mode=session.mode,goalMinutes=Number(session.goalMinutes||0),pomodoroMode=session.pomodoroMode||'off';const startedAt=now();session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:startedAt,startedAt,goalMinutes,deadline:goalMinutes?startedAt+goalMinutes*60000:0,pomodoroMode,pomodoroPhase:'work',pomodoroRound:0,phaseDeadline:pomodoroMode!=='off'?startedAt+pomodoroSettings(pomodoroMode).work*60000:0};activeQuiz=null;quizState=null;showAnswer=false;startSessionCountdown();render()}
 
 /* ---------- CRUD, AI creation and persistence ---------- */
 function addCard(q,a,deckId,tags,image=null,answerImage=null){
@@ -957,6 +980,7 @@ function bindPage(){
   on('pref-due','change',e=>{data.studyPrefs.dueOnly=e.target.checked;save()});
   on('pref-goal-count','change',e=>{data.studyPrefs.goalCount=Number(e.target.value);save()});
   on('pref-goal-minutes','change',e=>{data.studyPrefs.goalMinutes=Number(e.target.value);save()});
+  on('pref-pomodoro','change',e=>{data.studyPrefs.pomodoroMode=e.target.value;save()});
   on('pref-weak-only','change',e=>{data.studyPrefs.weakOnly=e.target.checked;save()});
   on('start-session','click',()=>startSession());
   on('merge-selected','click',()=>{page='overview';$('#content').scrollIntoView({behavior:'smooth'});notify('Đánh dấu các bộ thẻ muốn trộn trong danh sách bên dưới rồi bắt đầu ôn tập.')});
