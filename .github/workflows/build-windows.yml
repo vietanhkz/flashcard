@@ -1,5 +1,9 @@
 name: Build ReMind for Windows
 
+concurrency:
+  group: remind-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
@@ -32,6 +36,9 @@ jobs:
           node --check electron/main.cjs
           node --check electron/preload.cjs
           node --check electron/flashcard-engine.cjs
+          node --check electron/excel-import.cjs
+          node --check electron/card-metadata.cjs
+          node --check app/study-utils.js
           node --check app/renderer.js
       - name: Test offline flashcard generator
         run: npm test
