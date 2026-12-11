@@ -171,7 +171,7 @@ function aiPage(){
  return pageHead('Tạo flashcards tự động','Tạo thẻ từ file, văn bản hoặc ảnh. Không cần ChatGPT API.','<span class="pill">Offline · Free</span>')+
  '<div class="ai-layout"><div class="panel ai-panel-v2"><div class="ai-banner"><span>✦</span><div><b>ReMind Auto Flashcards</b><small>Đọc tài liệu, trích ý chính và gợi ý câu hỏi – đáp án.</small></div></div>'+
  '<div class="form-grid"><label>Môn học<select id="ai-subject">'+SUBJECTS.map(s=>'<option>'+esc(s.name)+'</option>').join('')+'</select></label><label>Lưu vào bộ thẻ<select id="ai-target-deck">'+data.decks.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select></label></div>'+
- '<div class="form-grid"><label>Số lượng thẻ<select id="ai-count">'+[5,10,15,20,30,40,50].map(n=>'<option '+(n===10?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label>Phương pháp tạo<select id="generator-mode"><option value="offline">Tự động offline – miễn phí</option><option value="ollama">AI mã nguồn mở – Ollama local</option></select></label></div>'+
+ '<div class="form-grid"><label>Số lượng thẻ<select id="ai-count">'+[5,10,15,20,30,40,50].map(n=>'<option '+(n===10?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label>Phương pháp tạo<select id="generator-mode"><option value="offline">Tự động offline – miễn phí</option><option value="ollama">AI mã nguồn mở – Ollama local</option></select></label></div>'+\n '<div class="form-grid"><label>Chia theo chương<select id="ai-chapter-mode"><option value="auto">Tự nhận diện đề mục</option><option value="all">Toàn tài liệu</option><option value="manual">Chương tự nhập</option></select></label><label>Tên chương<input class="field" id="ai-chapter-name" placeholder="Ví dụ: Chương 3 – Dòng điện xoay chiều"></label></div>'+\n '<div class="form-grid"><label>Độ khó<select id="ai-difficulty"><option value="auto">Tự nhận diện</option><option value="easy">Dễ</option><option value="medium">Trung bình</option><option value="hard">Khó</option></select></label><label>Loại câu hỏi<select id="ai-card-type"><option value="auto">Tự nhận diện theo nội dung</option><option value="flashcard">Flashcard</option><option value="mcq">Trắc nghiệm</option><option value="cloze">Điền khuyết</option><option value="tf">Đúng / Sai</option></select></label></div>'+
  '<div class="mode-info" id="offline-info"><b>✦ Bộ máy offline thông minh</b><p>Tự nhận diện định nghĩa, tính chất, công thức, phản ứng, bảng và gạch đầu dòng. Nếu PDF là bản scan hoặc ảnh, ReMind dùng OCR tiếng Việt + tiếng Anh ngay trên máy. Câu hỏi có trích đoạn nguồn để kiểm tra trước khi lưu.</p></div>'+
  '<div class="ollama-box hidden" id="ollama-box"><div class="ollama-head"><div><b>AI cục bộ với Ollama</b><p>Model chạy trên máy; không gửi tài liệu tới dịch vụ đám mây.</p></div><span class="status-pill" id="ollama-status">Chưa kiểm tra</span></div><label>Model<input class="field" id="ollama-model" value="qwen2.5:1.5b"></label><div class="ollama-buttons"><button class="secondary-btn" id="check-ollama">↻ Kiểm tra</button><button class="secondary-btn" id="download-ollama">↓ Tải model</button></div><div class="progress-wrap hidden" id="ollama-progress-wrap"><div class="progress-label"><span id="ollama-progress-text">Đang tải...</span><span id="ollama-progress-percent">0%</span></div><div class="track"><div class="fill" id="ollama-progress-bar" style="width:0%"></div></div></div><p class="notice">Cần cài Ollama một lần từ <a href="https://ollama.com/download/windows" target="_blank" rel="noreferrer">ollama.com/download/windows</a>.</p></div>'+
  '<label>Nội dung tài liệu<textarea id="ai-text" class="ai-text" placeholder="Dán nội dung bài học hoặc đề cương vào đây..."></textarea></label><div class="file-picker-line"><button class="secondary-btn" id="choose-file">📎 Chọn PDF / DOCX / XLSX / TXT / MD / CSV / ẢNH</button><span id="file-name" class="notice">Chưa chọn tài liệu</span></div>'+
@@ -486,7 +486,7 @@ function startSession(preferredDeckId){
  studyIndex=0;showAnswer=false;activeQuiz=null;quizState=null;save();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
-function actualMode(){if(session.mode!=='mixed')return session.mode;return ['flashcard','mcq','cloze','tf'][session.index%4]}
+function actualMode(){if(session.mode!=='mixed')return session.mode;const preferred=getCurrentCard()?.preferredMode;if(['flashcard','mcq','cloze','tf'].includes(preferred))return preferred;return ['flashcard','mcq','cloze','tf'][session.index%4]}
 function makeFalseStatement(answer){
  const text=String(answer||'');
  const swaps=[
@@ -866,21 +866,21 @@ function importData(file){
  if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cards)||!Array.isArray(d.decks))throw Error();data=Object.assign({},seed,d);data.studyPrefs=Object.assign({},seed.studyPrefs,d.studyPrefs||{});if(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.selectionConfigured=Array.isArray(d.studyPrefs?.selectedDeckIds)&&d.studyPrefs.selectedDeckIds.length>0;save();render();notify('Đã nhập bản sao lưu.')}catch{notify('Tệp sao lưu không hợp lệ.')}};r.readAsText(file);
 }
 async function makeAI(){
- const text=$('#ai-text').value.trim(),mode=$('#generator-mode').value,subject=$('#ai-subject').value,count=Number($('#ai-count').value);
+ const text=$('#ai-text').value.trim(),mode=$('#generator-mode').value,subject=$('#ai-subject').value,count=Number($('#ai-count').value);\n const generationOptions={chapterMode:$('#ai-chapter-mode').value,chapterName:$('#ai-chapter-name').value.trim(),difficulty:$('#ai-difficulty').value,cardType:$('#ai-card-type').value};
  const err=$('#ai-error'),btn=$('#generate-ai');err.classList.add('hidden');
  if(text.length<30){err.textContent='Hãy nhập nội dung hoặc chọn tài liệu có ít nhất 30 ký tự.';err.classList.remove('hidden');return}
  btn.disabled=true;btn.textContent=mode==='offline'?'Đang phân tích tài liệu offline...':'AI local đang phân tích...';
  try{
   let result;
   if(mode==='offline'){
-   result=await window.remindAPI.generateOffline({text,subject,count});
+   result=await window.remindAPI.generateOffline({text,subject,count,...generationOptions});
    if(!result.cards?.length)throw new Error('Chưa trích được ý phù hợp. Hãy thử file có chữ rõ, tiêu đề, bảng hoặc gạch đầu dòng.');
   }else{
    const model=$('#ollama-model').value.trim()||'qwen2.5:1.5b';
    const status=await window.remindAPI.checkOllama();
    const found=(status.models||[]).some(m=>m.name===model||m.name.startsWith(model+':'));
    if(!found)throw new Error('Chưa tìm thấy model '+model+'. Hãy tải model trước.');
-   result=await window.remindAPI.generateWithOllama({text,subject,count,model});
+   result=await window.remindAPI.generateWithOllama({text,subject,count,model,...generationOptions});
    if(!result.cards?.length)throw new Error('Model không tạo được thẻ. Hãy thử giảm số lượng hoặc đổi model lớn hơn.');
   }
   draft=result.cards||[];showDraft();notify('Đã tạo '+draft.length+' flashcard. Hãy kiểm tra nguồn trước khi lưu.');
@@ -889,12 +889,12 @@ async function makeAI(){
 }
 function showDraft(){
  const root=$('#ai-results');
- root.innerHTML=draft.length?'<div class="panel form-panel"><div class="panel-title"><h3>Duyệt flashcards ('+draft.length+')</h3><button class="primary-btn" id="save-ai">✓ Lưu tất cả</button></div>'+draft.map((c,i)=>'<div class="ai-result"><div class="number">'+(i+1)+'</div><div class="fields"><label>Câu hỏi<input class="field" data-q="'+i+'" value="'+esc(c.question)+'"></label><label>Đáp án<textarea class="field" rows="2" data-a="'+i+'">'+esc(c.answer)+'</textarea></label>'+(c.source?'<p class="notice"><b>Nguồn:</b> '+esc(c.source)+'</p>':'')+'</div></div>').join('')+'</div>':'';
+ root.innerHTML=draft.length?'<div class="panel form-panel"><div class="panel-title"><h3>Duyệt flashcards ('+draft.length+')</h3><button class="primary-btn" id="save-ai">✓ Lưu tất cả</button></div>'+draft.map((c,i)=>'<div class="ai-result"><div class="number">'+(i+1)+'</div><div class="fields"><label>Câu hỏi<input class="field" data-q="'+i+'" value="'+esc(c.question)+'"></label><label>Đáp án<textarea class="field" rows="2" data-a="'+i+'">'+esc(c.answer)+'</textarea></label><div class="tag-row"><span>Chương: '+esc(c.chapter||'Chưa phân chương')+'</span><span>Độ khó: '+esc(({easy:'Dễ',medium:'Trung bình',hard:'Khó'})[c.difficulty]||'Trung bình')+'</span><span>Dạng: '+esc(({flashcard:'Flashcard',mcq:'Trắc nghiệm',cloze:'Điền khuyết',tf:'Đúng / Sai'})[c.preferredMode]||'Flashcard')+'</span></div>'+(c.source?'<p class="notice"><b>Nguồn:</b> '+esc(c.source)+'</p>':'')+'</div></div>').join('')+'</div>':'';
  const b=$('#save-ai');
  if(b)b.onclick=()=>{
   const deckId=$('#ai-target-deck').value||data.decks.find(d=>d.subject=== $('#ai-subject').value)?.id||data.decks[0]?.id;
   draft=draft.map((c,i)=>({...c,question:$('[data-q="'+i+'"]').value,answer:$('[data-a="'+i+'"]').value}));
-  draft.forEach(c=>addCard(c.question,c.answer,deckId,c.tags||[]));
+  draft.forEach(c=>{addCard(c.question,c.answer,deckId,c.tags||[]);const saved=data.cards[0];if(saved){saved.chapter=c.chapter||'';saved.difficulty=c.difficulty||'medium';saved.preferredMode=c.preferredMode||'flashcard'}});
   notify('Đã lưu '+draft.length+' flashcard.');draft=[];go('cards');
  };
 }
