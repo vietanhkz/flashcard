@@ -7,6 +7,42 @@ const { cardsFromExcelRows } = require('./excel-import.cjs');
 app.setAppUserModelId('vn.remind.desktop');
 let mainWindow;
 
+
+let fsrsSchedulerPromise;
+async function getFsrsScheduler() {
+  if (!fsrsSchedulerPromise) {
+    fsrsSchedulerPromise = import('ts-fsrs').then(({ DefaultScheduler }) =>
+      DefaultScheduler({
+        version: 'FSRS-7',
+        desiredRetention: 0.9,
+        enableShortTerm: true,
+        learningSteps: ['1m', '10m'],
+        relearningSteps: ['10m'],
+        enableFuzz: true,
+        maximumInterval: 36500
+      })
+    );
+  }
+  return fsrsSchedulerPromise;
+}
+
+function reviveFsrsCardState(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const state = { ...value };
+  for (const key of ['due', 'last_review']) {
+    if (state[key] != null) {
+      const date = new Date(state[key]);
+      if (Number.isNaN(date.getTime())) throw new Error('Ngày ôn FSRS không hợp lệ.');
+      state[key] = date;
+    }
+  }
+  return state;
+}
+
+function serializeFsrsCardState(card) {
+  return JSON.parse(JSON.stringify(card));
+}
+
 function formatPdfTextItems(items) {
   const rowsByY = new Map();
   for (const item of items || []) {
@@ -158,6 +194,49 @@ async function createOcrWorker() {
     }
   });
 }
+
+
+ipcMain.handle('remind:fsrs-review', async (event, payload) => {
+  assertTrustedSender(event);
+  const { cardState, rating } = payload || {};
+  const ratings = {
+    again: 1,
+    hard: 2,
+    good: 3,
+    easy: 4
+  };
+  if (!Object.prototype.hasOwnProperty.call(ratings, rating)) {
+    throw new Error('Mức tự đánh giá không hợp lệ.');
+  }
+
+  const scheduler = await getFsrsScheduler();
+  const now = new Date();
+  const inputCard = reviveFsrsCardState(cardState) || scheduler.newCard({ now });
+  const result = scheduler.review({
+    card: inputCard,
+    grade: ratings[rating],
+    now
+  });
+  const due = result.card.due instanceof Date ? result.card.due : new Date(result.card.due);
+  if (Number.isNaN(due.getTime())) throw new Error('FSRS không tính được ngày ôn tiếp theo.');
+
+  return {
+    cardState: serializeFsrsCardState(result.card),
+    dueAt: due.getTime(),
+    intervalDays: Math.max(0, Number(result.card.scheduled_days || 0)),
+    stability: Number(result.card.stability || 0),
+    difficulty: Number(result.card.difficulty || 0),
+    reps: Number(result.card.reps || 0),
+    lapses: Number(result.card.lapses || 0),
+    state: Number(result.card.state || 0),
+    retrievability: Number(result.card.stability || 0) > 0
+      ? scheduler.model.forgettingCurve(
+          result.card,
+          Math.max(0, scheduler.chrono.difference(now, due))
+        )
+      : null
+  };
+});
 
 ipcMain.handle('remind:select-document', async event => {
   assertTrustedSender(event);
