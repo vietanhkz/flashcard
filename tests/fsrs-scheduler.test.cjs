@@ -20,11 +20,11 @@ test('FSRS-7 creates memory state and schedules later reviews from user ratings'
 
   assert.ok(easy.card.stability > 0);
   assert.ok(easy.card.difficulty >= 1 && easy.card.difficulty <= 10);
-  assert.ok(easy.card.due instanceof Date);
-  assert.ok(again.card.due instanceof Date);
+  assert.ok(easy.card.dueAt instanceof Date);
+  assert.ok(again.card.dueAt instanceof Date);
   assert.ok(easy.card.reps >= 1);
   assert.ok(again.card.lapses >= 1);
-  assert.notEqual(easy.card.due.getTime(), again.card.due.getTime());
+  assert.notEqual(easy.card.dueAt.getTime(), again.card.dueAt.getTime());
 });
 
 test('FSRS card memory state can be serialized and restored for the next review', async () => {
@@ -34,8 +34,8 @@ test('FSRS card memory state can be serialized and restored for the next review'
   const fresh = scheduler.newCard({ now });
   const first = scheduler.review({ card: fresh, grade: Rating.Good, now });
   const saved = JSON.parse(JSON.stringify(first.card));
-  saved.due = new Date(saved.due);
-  if (saved.last_review) saved.last_review = new Date(saved.last_review);
+  saved.dueAt = new Date(saved.dueAt);
+  if (saved.lastReviewAt) saved.lastReviewAt = new Date(saved.lastReviewAt);
   const second = scheduler.review({ card: saved, grade: Rating.Hard, now: new Date(now.getTime() + 86400000) });
   assert.ok(second.card.stability > 0);
   assert.ok(second.card.reps >= 2);
