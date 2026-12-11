@@ -599,6 +599,8 @@ async function scheduleSmart(card,rating){
    card.fsrs=result.cardState;
    card.dueAt=Number(result.dueAt)||now()+86400000;
    card.interval=Math.max(0,Number(result.intervalDays)||0);
+   card.stability=Number(result.stability)||0;
+   card.difficulty=Number(result.difficulty)||5;
    card.ease=Math.max(1.3,Math.min(3.0,3.4-(Number(result.difficulty)||5)*0.2));
    card.reps=Number(result.reps)||0;
    card.lapses=Number(result.lapses)||0;
