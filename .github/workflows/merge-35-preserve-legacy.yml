@@ -1,0 +1,30 @@
+name: Integrate ReMind 3.5 while preserving legacy features
+
+on:
+  push:
+    branches:
+      - feature/remind-3.5.0-full-restore
+    paths:
+      - .github/workflows/merge-35-preserve-legacy.yml
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out restoration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/remind-3.5.0-full-restore
+          fetch-depth: 0
+      - name: Merge 3.5.0 additions without replacing legacy implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin feature/remind-3.5.0
+          git merge --no-edit -X ours FETCH_HEAD -m "merge: integrate ReMind 3.5 upgrades with full legacy features"
+          git push origin HEAD:feature/remind-3.5.0-full-restore
