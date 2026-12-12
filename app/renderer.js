@@ -832,6 +832,10 @@ function exportSharedDeck(deckId){
  const cards=data.cards.filter(card=>card.deckId===deckId).map(card=>({
   question:card.question,answer:card.answer,tags:Array.isArray(card.tags)?card.tags:[],
   chapter:card.chapter||'',difficulty:card.difficulty||'medium',preferredMode:card.preferredMode||'flashcard',
+  choices:Array.isArray(card.choices)?card.choices.slice(0,5):[],
+  clozeText:String(card.clozeText||'').slice(0,1200),
+  tfStatement:String(card.tfStatement||'').slice(0,1200),
+  tfAnswer:['Đúng','Sai'].includes(card.tfAnswer)?card.tfAnswer:'',
   image:card.image||null,answerImage:card.answerImage||null,
   occlusion:card.occlusion?{
    imageData:card.occlusion.imageData||data.occlusionAssets?.[card.occlusion.assetId]||null,
@@ -874,6 +878,10 @@ function importSharedDeckPayload(payload){
    id:uid(),deckId,question,answer,tags:(Array.isArray(item.tags)?item.tags:[]).map(tag=>String(tag).slice(0,60)).slice(0,12),
    chapter:String(item.chapter||'').slice(0,100),difficulty:['easy','medium','hard'].includes(item.difficulty)?item.difficulty:'medium',
    preferredMode:['flashcard','mcq','cloze','tf'].includes(item.preferredMode)?item.preferredMode:'flashcard',
+   choices:Array.isArray(item.choices)?item.choices.slice(0,5).map(value=>String(value).slice(0,500)) : [],
+   clozeText:String(item.clozeText||'').slice(0,1200),
+   tfStatement:String(item.tfStatement||'').slice(0,1200),
+   tfAnswer:['Đúng','Sai'].includes(item.tfAnswer)?item.tfAnswer:'',
    image:safeDeckImage(item.image)||null,answerImage:safeDeckImage(item.answerImage)||null,
    occlusion,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
   });
