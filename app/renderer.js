@@ -198,7 +198,9 @@ function statsPage(){
 }
 function shopPage(){
  const items=[{id:'doubleGold',name:'Nhân đôi vàng',desc:'Gấp 2 xu ở buổi ôn tập hoàn thành tiếp theo.',basePrice:60,icon:'🪙'},{id:'xp15',name:'Tăng 1,5× XP',desc:'Nhân 1,5 XP cho mỗi câu đúng trong buổi tiếp theo.',basePrice:80,icon:'✨'},{id:'xp3',name:'Tăng 3× XP',desc:'Nhân 3 XP cho mỗi câu đúng trong buổi tiếp theo.',basePrice:150,icon:'⚡'},{id:'streakShield',name:'Bảo vệ chuỗi streak',desc:'Một lượt bảo vệ, dùng khi lỡ một ngày học.',basePrice:100,icon:'🔥'}];
- return pageHead('Cửa hàng','Giá vật phẩm thay đổi ngẫu nhiên sau mỗi buổi ôn tập hoàn thành.')+'<div class="shop-wallet panel"><div><small>SỐ DƯ HIỆN TẠI</small><strong>🪙 '+(data.coins||0)+' xu</strong></div><span>Hoàn thành một buổi: +10 xu cơ bản · Giá dao động ±0–15 xu quanh giá gốc</span></div><div class="shop-grid">'+items.map(it=>{const price=Number(data.shopPrices[it.id]??it.basePrice);return '<article class="shop-item panel"><div class="shop-icon">'+it.icon+'</div><h3>'+it.name+'</h3><p>'+it.desc+'</p><small>Giá gốc: '+it.basePrice+' xu · Đang có: '+(data.inventory[it.id]||0)+'</small><button class="primary-btn" data-buy="'+it.id+'" '+(data.coins<price?'disabled':'')+'>Mua · 🪙 '+price+'</button></article>'}).join('')+'</div>';
+ const owned=items.filter(it=>(Number(data.inventory[it.id])||0)>0);
+ const ownedPanel='<section class="panel shop-owned"><h3>🎒 Vật phẩm đã mua</h3>'+(owned.length?'<div class="shop-owned-list">'+owned.map(it=>'<div class="shop-owned-item"><span>'+it.icon+'</span><b>'+it.name+'</b><strong>× '+Number(data.inventory[it.id])+'</strong></div>').join('')+'</div>':'<p class="sub">Bạn chưa sở hữu vật phẩm nào. Mua vật phẩm ở cửa hàng để chúng xuất hiện tại đây.</p>')+'</section>';
+ return pageHead('Cửa hàng','Giá vật phẩm thay đổi ngẫu nhiên sau mỗi buổi ôn tập hoàn thành.')+'<div class="shop-wallet panel"><div><small>SỐ DƯ HIỆN TẠI</small><strong>🪙 '+(data.coins||0)+' xu</strong></div><span>Hoàn thành một buổi: +10 xu cơ bản · Giá dao động ±0–30 xu quanh giá gốc</span></div>'+ownedPanel+'<div class="shop-grid">'+items.map(it=>{const price=Number(data.shopPrices[it.id]??it.basePrice);return '<article class="shop-item panel"><div class="shop-icon">'+it.icon+'</div><h3>'+it.name+'</h3><p>'+it.desc+'</p><small>Giá gốc: '+it.basePrice+' xu · Đang sở hữu: '+(data.inventory[it.id]||0)+'</small><button class="primary-btn" data-buy="'+it.id+'" '+(data.coins<price?'disabled':'')+'>Mua · 🪙 '+price+'</button></article>'}).join('')+'</div>';
 }
 function buyItem(id){const prices={doubleGold:60,xp15:80,xp3:150,streakShield:100},price=Number(data.shopPrices?.[id]??prices[id]);if(!price||data.coins<price){notify('Bạn chưa đủ xu.');return;}data.coins-=price;data.inventory[id]=(data.inventory[id]||0)+1;save();render();notify('Đã mua vật phẩm.');}
 function activateSessionBoosts(){const inv=data.inventory;if(inv.doubleGold>0){data.activeBoost.gold=2;inv.doubleGold--;}if(inv.xp3>0){data.activeBoost.xp=3;inv.xp3--;}else if(inv.xp15>0){data.activeBoost.xp=1.5;inv.xp15--;}save();}
@@ -349,7 +351,7 @@ function renderStudy(){
 function rerollShopPrices(){
  const base={doubleGold:60,xp15:80,xp3:150,streakShield:100};
  data.shopPrices=Object.fromEntries(Object.entries(base).map(([id,price])=>{
-  const change=Math.floor(Math.random()*16)*(Math.random()<0.5?-1:1);
+  const change=Math.floor(Math.random()*31)*(Math.random()<0.5?-1:1);
   return [id,Math.max(1,price+change)];
  }));
 }
