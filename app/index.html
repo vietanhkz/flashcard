@@ -11,17 +11,17 @@
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brandmark">R</div><div><b>ReMind <span class="brand-version">2.0</span></b><small>SMART LEARNING</small></div></div>
+  <div class="brand"><div class="brandmark">R</div><div><b>ReMind <span class="brand-version">3.5.0</span></b><small>SMART LEARNING</small></div></div>
   <div class="navcaption">KHÔNG GIAN HỌC TẬP</div>
   <nav id="nav">
     <button data-page="overview" class="active"><span class="navicon">⌂</span>Trang chủ</button>
     <button data-page="study"><span class="navicon">◉</span>Ôn tập <em id="due-count">0</em></button>
     <button data-page="cards"><span class="navicon">▤</span>Bộ thẻ của tôi</button>
     <button data-page="ai"><span class="navicon">✦</span>Tạo thẻ tự động</button>
-    <button data-page="stats"><span class="navicon">▥</span>Thống kê</button>
+    <button data-page="stats"><span class="navicon">▥</span>Thống kê</button><button data-page="profile"><span class="navicon">♙</span>Hồ sơ</button><button data-page="pet"><span class="navicon">🔥</span>Fire Spirit</button><button data-page="music"><span class="navicon">♫</span>Nhạc & Note</button>
     <button data-page="settings"><span class="navicon">⚙</span>Cài đặt</button>
   </nav>
-  <div class="sidebar-bottom"><div class="streak"><span>🔥</span><div><b id="streak-count">0 ngày liên tiếp</b><small>Giữ nhịp học mỗi ngày</small></div></div><div class="profile"><div class="avatar">R</div><div><b>Người học ReMind</b><small>Ứng dụng học tập cá nhân</small></div></div></div>
+  <div class="sidebar-bottom"><div class="streak"><span>🔥</span><div><b id="streak-count">0 ngày liên tiếp</b><small>Giữ nhịp học mỗi ngày</small></div></div><div class="profile"><div class="avatar">🎓</div><div><b>Người học ReMind</b><small>Level 1 · 0 XP</small></div></div></div>
 </aside>
 <main class="main">
 <header class="topbar"><div class="topbar-left"><button id="mobile-menu" class="icon-btn mobile-only">☰</button><div><div id="date-label" class="eyebrow"></div><h1 id="page-title">Tổng quan</h1></div></div><div class="top-actions"><button id="theme-toggle" class="icon-btn" title="Đổi giao diện">☾</button><button id="quick-ai" class="primary-btn">✦ <span>Tạo thẻ tự động</span></button></div></header>
@@ -30,6 +30,17 @@
 </main>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div id="music-bubble" class="music-bubble" title="Mở nhạc nền" role="button" tabindex="0">♫</div>
+<section id="music-dock" class="music-dock hidden" aria-label="Trình phát nhạc ReMind">
+  <header id="music-dock-drag" class="music-dock-head"><b>♫ ReMind Music</b><button id="music-dock-close" class="icon-btn" aria-label="Đóng trình phát">×</button></header>
+  <div id="music-current-track" class="music-current-track">Chưa phát bài nhạc nào</div>
+  <audio id="remind-global-audio"></audio>
+  <div class="music-dock-controls"><button id="music-prev" class="icon-btn" aria-label="Bài trước">◀</button><button id="music-play" class="primary-btn" aria-label="Phát hoặc tạm dừng">▶</button><button id="music-next" class="icon-btn" aria-label="Bài tiếp theo">▶</button></div>
+  <label class="music-dock-volume">Âm lượng <input id="music-global-volume" type="range" min="0" max="100" value="65"></label>
+  <label class="music-dock-mode">Chế độ phát<select id="music-global-mode"><option value="sequential">Tuần tự</option><option value="random">Ngẫu nhiên</option><option value="repeat">Lặp danh sách</option><option value="repeat-one">Lặp một bài</option></select></label>
+  <textarea id="music-global-note" rows="3" placeholder="Ghi chú nhanh trong khi học..."></textarea>
+  <button id="music-save-note" class="secondary-btn">Lưu Note</button>
+</section>
 <script defer src="./renderer.js"></script>
 </body>
 </html>

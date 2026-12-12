@@ -1,9 +1,11 @@
-name: Build ReMind for Windows
+name: Build ReMind 3.5.0 Final Validation
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
+  push:
+    branches: [main, feature/remind-3.5.0]
     paths:
       - "app/**"
       - "electron/**"
@@ -44,7 +46,7 @@ jobs:
       - name: Upload setup executable
         uses: actions/upload-artifact@v4
         with:
-          name: ReMind-v2.0-Windows-Installer
+          name: ReMind-v3.5.0-Windows-Installer
           path: release/*.exe
           if-no-files-found: error
           retention-days: 30
