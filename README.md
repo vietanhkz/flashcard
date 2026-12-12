@@ -1,10 +1,55 @@
-# ReMind Desktop 3.1.0
+# ReMind Desktop 3.2.2
 
 **ReMind** là ứng dụng flashcard desktop dành cho Windows, giúp tổ chức kiến thức theo môn học và bộ thẻ, ôn tập chủ động với nhiều dạng câu hỏi, theo dõi tiến độ và tạo flashcard từ tài liệu học tập.
 
-> **Phiên bản tài liệu:** 3.1.0  
+> **Phiên bản tài liệu:** 3.2.2  
 > **Nền tảng:** Windows 10/11 (x64)  
 > **Công nghệ:** Electron
+
+
+> **Tải bản cài đặt Windows x64:** [ReMind-3.2.2-Setup.exe](https://github.com/vietanhkz/flashcard/releases/download/v3.2.2/ReMind-3.2.2-Setup.exe) · [Trang phát hành và ghi chú phiên bản](https://github.com/vietanhkz/flashcard/releases/tag/v3.2.2)
+
+## Điểm mới trong ReMind 3.2.2
+
+### 1. Cây Tri Thức và hệ thống kinh tế
+- Phát triển cây bằng EXP nhận được từ hoạt động học tập. Danh mục có 70 loài cây thuộc 5 bậc hiếm: Thường, Đặc biệt, Hiếm, Sử thi và Huyền thoại; mỗi loài có giá hạt giống và số giai đoạn phát triển riêng.
+- Cây trưởng thành nhận thưởng một lần bằng 2 lần giá gốc của cây, có tính hệ số hiệu ứng nếu cây có đột biến.
+- Chặt cây để lưu vào Vườn cây; cây đã thu hoạch có thể bán một lần. Hệ số thị trường ngẫu nhiên khi bán vẫn là ×1,50–×10,00.
+- Cửa hàng có 3 hạt giống được chọn ngẫu nhiên; quầy hạt giống làm mới sau mỗi 100 câu hỏi khác nhau được hoàn thành.
+- Giá mua vật phẩm tăng theo số dư xu: dưới 1.000 xu ×1; từ 1.000 xu ×2; từ 2.000 xu ×4; từ 3.000 xu trở lên ×5. Mức tăng giá mua tối đa là ×5 và áp dụng cho hạt giống, vật phẩm Challenge và vật phẩm học tập.
+
+### 2. Hiệu ứng đột biến khi gieo hạt
+Mỗi cây mới chỉ nhận một hiệu ứng tại thời điểm gieo. Hiệu ứng được lưu cố định trong suốt vòng đời cây.
+
+| Hiệu ứng | Tỷ lệ | Tác động |
+|---|---:|---|
+| 🌈 Rainbow | 0,1% | Nhân ×100 tiền bán cuối cùng; không nhân thưởng trưởng thành |
+| 🥈 Bạc | 5% | Giá trị cây và thưởng trưởng thành ×1,5 |
+| 🥇 Vàng | 4% | Giá trị cây và thưởng trưởng thành ×2 |
+| 💎 Kim cương | 3% | Giá trị cây và thưởng trưởng thành ×5 |
+| 🔮 Pha lê | 2,5% | Giá trị cây và thưởng trưởng thành ×3 |
+| 💚 Lục bảo | 2% | Giá trị cây và thưởng trưởng thành ×4 |
+| 🤍 Thạch anh | 1,5% | Giá trị cây và thưởng trưởng thành ×2,5 |
+| ❤️ Ruby | 1% | Giá trị cây và thưởng trưởng thành ×4,5 |
+| 🥀 Héo | 1% | Giảm 50% giá trị và EXP phát triển nhận được |
+| ☠️ Chết | 1% | Không thể phát triển, nhận thưởng hoặc bán |
+| 🌱 Bình thường | 78,9% | Không thay đổi giá trị hoặc tốc độ phát triển |
+
+Tổng xác suất là **100%**. Rainbow là hiệu ứng đặc biệt chỉ tác động đến tiền bán; hệ số thị trường ×1,50–×10,00 vẫn được giữ riêng. Các hệ số tăng giá trị của hiệu ứng khoáng vật tối đa là ×5. Tên cây và nhãn hiệu ứng có màu/biểu tượng riêng. Dữ liệu cây từ phiên bản cũ được chuyển thành Bình thường, không quay lại hiệu ứng.
+
+### 3. Challenge Mode và nhiệm vụ hằng ngày
+- Challenge Mode mở khóa khi có ít nhất 300 câu hỏi flashcard hợp lệ.
+- Ba mức thử thách: Thường (100 câu, 30 phút), Khó (150 câu, 30 phút) và Bất khả thi (200 câu, thời gian ngẫu nhiên 10–20 phút).
+- Có giới hạn tim, đồng hồ đếm ngược, lịch sử kết quả và lựa chọn vật phẩm trước khi bắt đầu. Vật phẩm chỉ bị trừ khi sử dụng.
+- Thưởng khi hoàn thành phụ thuộc vào vật phẩm đã dùng; thất bại không nhận thưởng.
+- Mỗi ngày chọn 3 nhiệm vụ ngẫu nhiên từ danh sách nhiệm vụ học tập.
+
+### 4. Bản phát hành
+- Phiên bản: **3.2.2** · Windows 10/11 (x64) · Electron.
+- Installer: [ReMind-3.2.2-Setup.exe](https://github.com/vietanhkz/flashcard/releases/download/v3.2.2/ReMind-3.2.2-Setup.exe).
+- Nên xuất bản sao lưu JSON trong mục Cài đặt trước khi nâng cấp hoặc cài đặt lại ứng dụng.
+
+---
 
 ## Tính năng chính
 
