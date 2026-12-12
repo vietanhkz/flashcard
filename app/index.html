@@ -30,6 +30,17 @@
 </main>
 </div>
 <div id="toast" class="toast hidden"></div>
+<div id="music-bubble" class="music-bubble" title="Mở nhạc nền" role="button" tabindex="0">♫</div>
+<section id="music-dock" class="music-dock hidden" aria-label="Trình phát nhạc ReMind">
+  <header id="music-dock-drag" class="music-dock-head"><b>♫ ReMind Music</b><button id="music-dock-close" class="icon-btn" aria-label="Đóng trình phát">×</button></header>
+  <div id="music-current-track" class="music-current-track">Chưa phát bài nhạc nào</div>
+  <audio id="remind-global-audio"></audio>
+  <div class="music-dock-controls"><button id="music-prev" class="icon-btn" aria-label="Bài trước">◀</button><button id="music-play" class="primary-btn" aria-label="Phát hoặc tạm dừng">▶</button><button id="music-next" class="icon-btn" aria-label="Bài tiếp theo">▶</button></div>
+  <label class="music-dock-volume">Âm lượng <input id="music-global-volume" type="range" min="0" max="100" value="65"></label>
+  <label class="music-dock-mode">Chế độ phát<select id="music-global-mode"><option value="sequential">Tuần tự</option><option value="random">Ngẫu nhiên</option><option value="repeat">Lặp danh sách</option><option value="repeat-one">Lặp một bài</option></select></label>
+  <textarea id="music-global-note" rows="3" placeholder="Ghi chú nhanh trong khi học..."></textarea>
+  <button id="music-save-note" class="secondary-btn">Lưu Note</button>
+</section>
 <script defer src="./renderer.js"></script>
 </body>
 </html>
