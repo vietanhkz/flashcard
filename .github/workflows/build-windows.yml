@@ -53,16 +53,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/feature/remind-v2-advanced-study'
+        if: github.ref == 'refs/heads/feature/remind-integration'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.9.0
-          name: ReMind 2.9.0
+          tag_name: v3.1.0
+          name: ReMind 3.1.0
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 2.9.0 for Windows x64.
+            ReMind 3.1.0 for Windows x64.
 
-            Includes all ReMind 2.8.0 features plus quick-entry formats for true/false, multi-statement true/false, cloze blanks (up to 3 words), shuffled four-choice quizzes, and bulk flashcard deletion.
+            Includes the advanced study experience, FSRS-7 scheduling, multi-deck practice, offline card creation, Knowledge Tree progression, XP rewards and the item shop.
 
             Includes:
             - Selectable line-based flashcard, true/false, multi-statement true/false, cloze, and multiple-choice input.
