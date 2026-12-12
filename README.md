@@ -1,13 +1,21 @@
-# ReMind Desktop 3.2.2
+# ReMind Desktop 3.5.0
 
 **ReMind** là ứng dụng flashcard desktop dành cho Windows, giúp tổ chức kiến thức theo môn học và bộ thẻ, ôn tập chủ động với nhiều dạng câu hỏi, theo dõi tiến độ và tạo flashcard từ tài liệu học tập.
 
-> **Phiên bản tài liệu:** 3.2.2  
+> **Phiên bản tài liệu:** 3.5.0  
 > **Nền tảng:** Windows 10/11 (x64)  
 > **Công nghệ:** Electron
 
 
 > **Tải bản cài đặt Windows x64:** [ReMind-3.2.2-Setup.exe](https://github.com/vietanhkz/flashcard/releases/download/v3.2.2/ReMind-3.2.2-Setup.exe) · [Trang phát hành và ghi chú phiên bản](https://github.com/vietanhkz/flashcard/releases/tag/v3.2.2)
+
+## Điểm mới trong ReMind 3.5.0
+
+- Bổ sung cấu trúc dữ liệu và giao diện ôn tập cho chọn ý đúng, chọn ý sai, đúng/sai từng nhận định và trả lời ngắn.
+- Bổ sung cài đặt thời gian theo dạng câu hỏi.
+- Bổ sung trang hồ sơ người dùng và Fire Spirit (nền tảng mục tiêu học tập, hồ sơ linh vật, kho vật phẩm).
+- Bổ sung thư viện nhạc cá nhân MP3/WAV/M4A/OGG và ghi chú nhanh.
+- Các hoạt ảnh 16 hình thái, giao dịch shop và quy trình hồi sinh đầy đủ tiếp tục là phần cần hoàn thiện trong các bản vá kế tiếp.
 
 ## Điểm mới trong ReMind 3.2.2
 

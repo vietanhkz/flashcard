@@ -81,6 +81,8 @@ async function createOcrWorker() {
   }
 }
 
+ipcMain.handle('remind:select-audio', async () => {const picked=await dialog.showOpenDialog(mainWindow,{title:'Chọn nhạc nền',properties:['openFile'],filters:[{name:'Audio',extensions:['mp3','wav','m4a','ogg']}]});if(picked.canceled||!picked.filePaths[0])return null;const source=picked.filePaths[0],ext=path.extname(source).toLowerCase(),dir=path.join(app.getPath('userData'),'music');await fs.mkdir(dir,{recursive:true});const id=require('node:crypto').randomUUID()+ext;await fs.copyFile(source,path.join(dir,id));return{id,name:path.basename(source),size:(await fs.stat(path.join(dir,id))).size};});
+ipcMain.handle('remind:read-audio',async(_event,payload)=>{const id=String(payload?.id||'');if(!/^[a-f0-9-]+\\.(mp3|wav|m4a|ogg)$/i.test(id))throw new Error('Tệp nhạc không hợp lệ.');const buffer=await fs.readFile(path.join(app.getPath('userData'),'music',id)),ext=path.extname(id).toLowerCase(),mimeType=({'.mp3':'audio/mpeg','.wav':'audio/wav','.m4a':'audio/mp4','.ogg':'audio/ogg'})[ext];return{base64:buffer.toString('base64'),mimeType};});
 ipcMain.handle('remind:select-document', async () => {
   const picked = await dialog.showOpenDialog(mainWindow, {
     title: 'Chọn tài liệu học tập hoặc ảnh chụp',
