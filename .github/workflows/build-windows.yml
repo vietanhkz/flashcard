@@ -2,6 +2,14 @@ name: Build ReMind for Windows
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "electron/**"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/build-windows.yml"
   push:
     branches: [main]
     paths:
