@@ -535,7 +535,6 @@ function openCardModal(cardId){
    }
    special.tfStatement=modeValues.tfStatement.trim();
    special.tfAnswer=modeValues.tfAnswer;
-  }
   }else if(preferredMode==='tf_multi'){
    const statements=modeValues.statements.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
    if(statements.length!==4||modeValues.statementTruth.length!==4||modeValues.statementTruth.some(value=>value===null||value===undefined)){
