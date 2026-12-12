@@ -158,7 +158,10 @@ function onStartup(){
  data.seedShop.lastRefreshCount=Number(data.seedShop.lastRefreshCount)||0;
  data.seedShop.offers=Array.isArray(data.seedShop.offers)?data.seedShop.offers:[];
  data.seedShop.seenQuestionKeys=Array.isArray(data.seedShop.seenQuestionKeys)?data.seedShop.seenQuestionKeys:[];
- data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});\n data.dailyMissions.ids=Array.isArray(data.dailyMissions.ids)?data.dailyMissions.ids:[];\n data.dailyMissions.claimed=Array.isArray(data.dailyMissions.claimed)?data.dailyMissions.claimed:[];\n data.dailyMissions.manualDone=Array.isArray(data.dailyMissions.manualDone)?data.dailyMissions.manualDone:[];
+ data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});
+ data.dailyMissions.ids=Array.isArray(data.dailyMissions.ids)?data.dailyMissions.ids:[];
+ data.dailyMissions.claimed=Array.isArray(data.dailyMissions.claimed)?data.dailyMissions.claimed:[];
+ data.dailyMissions.manualDone=Array.isArray(data.dailyMissions.manualDone)?data.dailyMissions.manualDone:[];
  data.challengeHistory=Array.isArray(data.challengeHistory)?data.challengeHistory:[];
  data.challengePrefs=Object.assign({loadout:{}},data.challengePrefs||{});
  data.treeGarden.forEach(t=>{
