@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.2.0",
-  "description": "ReMind 3.2.0 - Smart Learning, Challenge Mode, Knowledge Garden, FSRS-7 and Rewards",
+  "version": "3.2.1",
+  "description": "ReMind 3.2.1 - Challenge Mode, priced Knowledge Garden, tree rewards and sales",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",

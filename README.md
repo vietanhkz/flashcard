@@ -122,3 +122,10 @@ ReMind 3.1.0 tập trung vào trải nghiệm ôn tập nâng cao và động l�
 - Chapter analysis depends on tags/chapter metadata. Old logs without question type or duration are marked unclassified.
 - The community catalogue has no accounts, user uploads, moderation dashboard, or class/school leaderboard. Shared files should only contain content the sender has rights to distribute.
 - Image Occlusion currently uses rectangular masks, not free-form polygons or OCR-generated label masks.
+
+
+## ReMind 3.2.1 · Tree economy
+
+- Each of the 70 tree species has its own base price. Rarer rarity tiers are always more expensive than every tier below them.
+- Completing a tree's growth grants a one-time reward of 2× its base tree price.
+- Harvested trees can be sold once for a randomly generated 1.50×–10.00× base-price payout. Sold records remain in the Garden history.
