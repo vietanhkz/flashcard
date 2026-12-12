@@ -528,6 +528,9 @@ function openCardModal(cardId){
    if(!/(?:_{3,}|\{\{blank\}\})/i.test(modeValues.cloze)){
     notify('Câu điền khuyết phải có chỗ trống bằng ___ hoặc {{blank}}.');return;
    }
+   if(answer.split(/\s+/).filter(Boolean).length<1||answer.split(/\s+/).filter(Boolean).length>3){
+    notify('Phần bị ẩn chỉ được có từ 1 đến 3 từ.');return;
+   }
    special.clozeText=modeValues.cloze.trim();
   }else if(preferredMode==='tf'){
    if(!modeValues.tfStatement.trim()){
@@ -1142,7 +1145,12 @@ function showDraft(){
     });
     if(next.statementTruth.some(value=>value===null))incomplete.push('Thẻ '+(i+1)+': hãy đánh dấu đủ 4 nhận định.');
    }
-   if(c.preferredMode==='cloze')next.clozeText=$('[data-cloze="'+i+'"]')?.value.trim()||'';
+   if(c.preferredMode==='cloze'){
+    next.clozeText=$('[data-cloze="'+i+'"]')?.value.trim()||'';
+    const hiddenWords=next.answer.split(/\s+/).filter(Boolean);
+    if(hiddenWords.length<1||hiddenWords.length>3)incomplete.push('Thẻ '+(i+1)+': phần điền khuyết phải có từ 1 đến 3 từ.');
+    if(!/(?:_{3,}|\{\{blank\}\})/i.test(next.clozeText))incomplete.push('Thẻ '+(i+1)+': câu điền khuyết đang thiếu dấu chỗ trống.');
+   }
    if(!next.question)incomplete.push('Thẻ '+(i+1)+': thiếu câu hỏi.');
    if(c.preferredMode==='flashcard'&&!next.answer)incomplete.push('Thẻ '+(i+1)+': thiếu đáp án.');
    return next;
