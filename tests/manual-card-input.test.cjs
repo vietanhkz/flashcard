@@ -32,7 +32,7 @@ test('parses a cloze and rejects hidden segments longer than three words', () =>
   const accepted = parseLineCards('Trong pin, electron đi từ -anode- đến cathode.', 'cloze');
   assert.equal(accepted.cards[0].answer, 'anode');
   assert.equal(accepted.cards[0].clozeText, 'Trong pin, electron đi từ ________ đến cathode.');
-  const rejected = parseLineCards('Điện tử đi từ -cực anode âm- sang cathode.', 'cloze');
+  const rejected = parseLineCards('Điện tử đi từ -cực anode âm thứ- sang cathode.', 'cloze');
   assert.equal(rejected.cards.length, 0);
   assert.equal(rejected.ignoredLines.length, 1);
 });
