@@ -39,6 +39,7 @@ jobs:
           node --check electron/excel-import.cjs
           node --check electron/card-metadata.cjs
           node --check app/study-utils.js
+          node --check app/manual-card-input.js
           node --check app/renderer.js
       - name: Test offline flashcard generator
         run: npm test
