@@ -80,3 +80,20 @@ test('startup migrates old tree stages proportionally and remains idempotent',()
  assert.deepEqual(Array.from(data.treeCollection[rare.id].unlockedStages),[1,2,3,4]);
  assert.equal(data.activeTree.stage,4);
 });
+
+test('all 20 Common trees render three dedicated stage illustrations',()=>{
+ const common=sandbox.window.ReMindExpansionData.trees.filter(tree=>tree.rarity==='Thường');
+ assert.equal(common.length,20);
+ let rendered=0;
+ for(const tree of common){
+  assert.equal(tree.stages,3,tree.name+' must retain three stages');
+  for(let stage=1;stage<=3;stage++){
+   data.activeTree={speciesId:tree.id,stage,exp:0,plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};
+   const markup=extension.knowledgeTreeMarkup();
+   const id=Number(tree.id.split('-')[1]);
+   assert.ok(markup.includes('common-tree-'+id+' stage-'+stage),tree.name+' stage '+stage+' should use its dedicated artwork');
+   rendered++;
+  }
+ }
+ assert.equal(rendered,60);
+});

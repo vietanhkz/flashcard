@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.2.8",
-  "description": "ReMind 3.2.8 - Challenge Mode, priced Knowledge Garden, tree rewards and sales",
+  "version": "3.2.9",
+  "description": "ReMind 3.2.9 - Challenge Mode, priced Knowledge Garden, tree rewards and sales",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",

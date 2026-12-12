@@ -1,4 +1,11 @@
-# ReMind 3.2.8 | Smart Learning Desktop
+# ReMind 3.2.9 | Smart Learning Desktop
+
+## Bản cập nhật 3.2.9
+
+- Thay minh họa 3 giai đoạn cho toàn bộ 20 cây cấp Thường theo mẫu cây riêng của từng loài (60 trạng thái minh họa).
+- Mỗi loài có hạt giống, chồi/mầm và dáng cây trưởng thành riêng, phù hợp màu lá, kiểu tán và đặc trưng hoa/quả trong ảnh tham khảo.
+- Giữ nguyên giai đoạn 3 của cấp Thường, dữ liệu cây, EXP, giá hạt giống và tiến trình người chơi.
+
 
 ## Bản cập nhật 3.2.8
 
