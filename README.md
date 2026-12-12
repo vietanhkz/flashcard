@@ -1,4 +1,10 @@
-# ReMind 3.2.7 | Smart Learning Desktop
+# ReMind 3.2.8 | Smart Learning Desktop
+
+## Bản cập nhật 3.2.8
+
+- Đồng bộ số trạng thái hiển thị ở Bộ sưu tập cây theo tổng mới 428.
+- Dựa trên EXP đã đạt để xác định cây lịch sử đã trưởng thành, tránh hiểu nhầm từ chỉ số giai đoạn cũ.
+
 
 ## Bản cập nhật 3.2.7
 

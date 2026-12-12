@@ -32,6 +32,7 @@ test('Gamification startup and first-page markup smoke test',()=>{
  assert.match(extension.gardenPage(),/world-garden/);
  assert.match(extension.collectionPage(),/world-collection/);
  assert.match(extension.inventoryPage(),/world-inventory/);
+ assert.match(extension.collectionPage(),/428 trạng thái phát triển/);
 });
 
 test('all 15 Special trees render five distinct evolutionary stages',()=>{
@@ -64,9 +65,9 @@ test('tree rarity tiers use the new 3/5/7/9/11 stage progression',()=>{
 test('startup migrates old tree stages proportionally and remains idempotent',()=>{
  const rare=sandbox.window.ReMindExpansionData.trees.find(tree=>tree.rarity==='Hiếm');
  delete data.treeStageSchema;
- data.activeTree={speciesId:rare.id,exp:175,stage:6,plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};
+ data.activeTree={speciesId:rare.id,exp:175,stage:8,plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};
  data.treeCollection[rare.id]={discoveredAt:123,unlockedStages:[1,2,3,4,5,6]};
- data.treeGarden=[{speciesId:rare.id,stage:6,exp:175,seedPrice:rare.seedPrice,effectId:'normal',effectMultiplier:1,status:'harvested'}];
+ data.treeGarden=[{speciesId:rare.id,stage:8,exp:175,seedPrice:rare.seedPrice,effectId:'normal',effectMultiplier:1,status:'harvested'}];
  extension.onStartup();
  assert.equal(data.treeStageSchema,2);
  assert.equal(data.activeTree.exp,175);
@@ -74,6 +75,7 @@ test('startup migrates old tree stages proportionally and remains idempotent',()
  assert.equal(data.activeTree.completionRewardClaimed,false);
  assert.deepEqual(Array.from(data.treeCollection[rare.id].unlockedStages),[1,2,3,4]);
  assert.equal(data.treeGarden[0].stage,4);
+ assert.equal(data.treeGarden[0].completionRewardClaimed,false);
  extension.onStartup();
  assert.deepEqual(Array.from(data.treeCollection[rare.id].unlockedStages),[1,2,3,4]);
  assert.equal(data.activeTree.stage,4);

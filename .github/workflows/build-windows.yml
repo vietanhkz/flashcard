@@ -59,15 +59,15 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-integration'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.7
-          name: ReMind 3.2.7
+          tag_name: v3.2.8
+          name: ReMind 3.2.8
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.2.7 for Windows x64.
+            ReMind 3.2.8 for Windows x64.
 
             Includes startup migration guards, first-render error handling, advanced study, FSRS-7, Challenge Mode with item loadouts, daily missions, a 70-species Knowledge Garden with individual tree prices, double-price maturity rewards, random tree sales with permanent tree effects, shop price cap, seed-effect odds table and seed shop, collection, inventory and rewards.
 
-            This patch reduces tree growth stages to 3/5/7/9/11 by rarity, migrates existing garden progress, and keeps total EXP and seed values unchanged.
+            This patch reduces tree growth stages to 3/5/7/9/11 by rarity, migrates existing garden progress proportionally, and keeps total EXP, seed values and maturity rewards unchanged. It also corrects collection totals and historic completion flags.
 
             Includes:
             - Selectable line-based flashcard, true/false, multi-statement true/false, cloze, and multiple-choice input.
