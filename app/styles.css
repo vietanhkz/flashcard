@@ -1269,3 +1269,56 @@ body:not(.page-overview) .content{max-width:1500px;padding:25px 30px 34px}
  .overview-stat-strip .stat strong{font-size:18px}
  .hero-actions{grid-template-columns:1fr}
 }
+
+/* ReMind 3.3.0 — rarity frames and legendary scenic art */
+.tree-card[class*="rarity-frame-"]{position:relative;isolation:isolate;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.tree-card[class*="rarity-frame-"]>*{position:relative;z-index:1}
+.tree-card[class*="rarity-frame-"]::before{content:"";position:absolute;inset:4px;border:1px solid var(--rarity-border);border-radius:12px;pointer-events:none;z-index:0}
+.tree-card[class*="rarity-frame-"]::after{content:"✦";position:absolute;right:11px;top:8px;color:var(--rarity-gem);font-size:11px;text-shadow:0 0 8px var(--rarity-glow);z-index:2;pointer-events:none}
+button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
+.tree-card.rarity-frame-common{--rarity-border:#8bb89a;--rarity-gem:#8fb99b;--rarity-glow:#a8dbb4;border-color:#8db79a;background:linear-gradient(155deg,#f5fbf4,#eaf4ec);box-shadow:0 3px 10px #183e2c12}
+.dark .tree-card.rarity-frame-common{background:linear-gradient(155deg,#1d352d,#172a28);border-color:#547f67}
+.tree-card.rarity-frame-special{--rarity-border:#a8d4ed;--rarity-gem:#b7e5ff;--rarity-glow:#8bd3ff;border:1.5px solid #6d9fbd;background:linear-gradient(155deg,#f0f8ff,#e8f1fa);box-shadow:0 4px 13px #3c83ad24}
+.dark .tree-card.rarity-frame-special{background:linear-gradient(155deg,#20394c,#1c2b41);border-color:#648ba9;box-shadow:0 4px 15px #68bce226}
+.tree-card.rarity-frame-rare{--rarity-border:#caa2ff;--rarity-gem:#e0c0ff;--rarity-glow:#b68cff;border:2px solid #9465bf;background:linear-gradient(150deg,#f5edff,#e7eafa);box-shadow:0 0 0 1px #d7baff55,0 6px 18px #7c49b52b}
+.tree-card.rarity-frame-rare::before{inset:3px;border-width:1.5px;border-style:double}
+.dark .tree-card.rarity-frame-rare{background:linear-gradient(150deg,#32264b,#222841);border-color:#8e66c8;box-shadow:0 0 16px #a77be72b}
+.tree-card.rarity-frame-epic{--rarity-border:#f1d18a;--rarity-gem:#ffe7a6;--rarity-glow:#f3c35b;border:2px solid #c69a4d;background:linear-gradient(150deg,#fff7df,#f3e6d4 55%,#eee5f6);box-shadow:0 0 0 1px #fff0be,0 0 0 3px #9e743b33,0 8px 21px #a8793333}
+.tree-card.rarity-frame-epic::before{inset:4px;border:1px solid #d7b46e;border-radius:11px}
+.tree-card.rarity-frame-epic::after{content:"✧  ✦";right:9px;top:7px;color:#a87b34;font-size:12px;letter-spacing:2px}
+.dark .tree-card.rarity-frame-epic{background:linear-gradient(150deg,#40334a,#292a40 60%,#342d2c);border-color:#c49c59;box-shadow:0 0 0 1px #f0d18b55,0 0 22px #c3954533}
+.tree-card.rarity-frame-legendary{--rarity-border:#f5d98a;--rarity-gem:#fff0b7;--rarity-glow:#f4d37b;border:2px solid #e0bc69;background:linear-gradient(145deg,#171b3a,#292344 50%,#18344a);color:#fff7df;box-shadow:0 0 0 1px #fff0b655,0 0 0 4px #b9914b28,0 0 24px #dcb45d45,0 12px 30px #090d244d}
+.tree-card.rarity-frame-legendary::before{inset:4px;border:1.5px solid #ffe7a8;border-radius:11px;box-shadow:inset 0 0 18px #e4c36b25}
+.tree-card.rarity-frame-legendary::after{content:"✦  ✧  ✦";right:9px;top:7px;color:#ffedb2;font-size:11px;letter-spacing:2px;text-shadow:0 0 8px #ffdc80}
+.tree-card.rarity-frame-legendary h3{color:#fff1c7;text-shadow:0 0 10px #eacb7b55}
+.tree-card.rarity-frame-legendary small{color:#d6d5f4}
+.tree-card.rarity-frame-legendary .rarity-tag{background:linear-gradient(90deg,#614c7a,#9a7442);color:#fff0bf;border:1px solid #f0d28b}
+.tree-card.rarity-frame-legendary .tree-card-art{background:radial-gradient(ellipse,#a38ddc35,transparent 76%);border:1px solid #d9c27c66;box-shadow:inset 0 0 20px #b2a3ff18}
+.tree-card.rarity-frame-epic .tree-card-art{background:radial-gradient(ellipse,#d8b46e30,transparent 78%)}
+.tree-card.rarity-frame-rare .tree-card-art{background:radial-gradient(ellipse,#ae8bdd30,transparent 78%)}
+.tree-card.rarity-frame-special .tree-card-art{background:radial-gradient(ellipse,#8fc6e530,transparent 78%)}
+.tree-detail[class*="rarity-frame-"]{position:relative;overflow:hidden}
+.tree-detail.rarity-frame-legendary{border:2px solid #dbb967;box-shadow:0 0 0 3px #c49c5133,0 0 30px #d5ad5c38;background:linear-gradient(130deg,rgba(13,18,44,.97),rgba(39,31,64,.94),rgba(17,43,61,.96)),url("./assets/hero-mountains.svg") center/cover;color:#fff3d0}
+.tree-detail.rarity-frame-legendary h2,.tree-detail.rarity-frame-legendary p{color:#fff0c4}
+.tree-detail.rarity-frame-epic{border:2px solid #c69a4d;box-shadow:0 0 17px #c3974b33}
+.tree-detail.rarity-frame-rare{border:2px solid #9465bf;box-shadow:0 0 15px #a77be733}
+.tree-detail.rarity-frame-special{border:1.5px solid #6d9fbd}
+.tree-stage[class*="rarity-frame-"]{position:relative;overflow:hidden}
+.tree-stage.rarity-frame-legendary{border:1.5px solid #d8b45f;background:linear-gradient(145deg,#171a39,#292347 60%,#173248);box-shadow:inset 0 0 12px #e8c96a22,0 0 13px #d4b15a2c;color:#fff0c4}
+.tree-stage.rarity-frame-legendary b,.tree-stage.rarity-frame-legendary small{color:#fff0c4}
+.tree-stage.rarity-frame-epic{border:1.5px solid #c49a58;box-shadow:0 0 10px #c49a5830}
+.tree-stage.rarity-frame-rare{border:1.5px solid #9169bb;box-shadow:0 0 9px #9169bb30}
+.active-tree-panel.rarity-frame-legendary{background:linear-gradient(120deg,#111a37,#272344 55%,#183c50);border:2px solid #d8b967;box-shadow:0 0 0 2px #f4dd9655,0 0 24px #d9b86630;color:#fff0c7}
+.active-tree-panel.rarity-frame-legendary .active-tree-copy h3,.active-tree-panel.rarity-frame-legendary .active-tree-copy p,.active-tree-panel.rarity-frame-legendary .active-tree-copy small{color:#fff0c7}
+.legendary-tree{width:100%;height:100%;display:block;overflow:visible}
+.tree-card-art:has(.legendary-tree){max-width:none;height:160px;padding:2px;background:radial-gradient(ellipse,#9c8cdd30,transparent 78%);border:1px solid #d9c27c55;box-shadow:inset 0 0 16px #b7a4ff18}
+.tree-stage:has(.legendary-tree)>div{height:116px}
+.tree-detail-hero:has(.legendary-tree)>svg{width:240px;max-width:42%;height:190px}
+.active-tree-art:has(.legendary-tree){width:220px;flex-basis:220px;padding:5px;border-radius:14px;background:radial-gradient(ellipse,#9a8adb35,transparent 76%);border:1px solid #d9bd7066}
+.legendary-scenery,.legendary-effects{pointer-events:none}
+@media(max-width:760px){
+ .tree-card-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+ .tree-card.rarity-frame-legendary{box-shadow:0 0 0 1px #fff0b655,0 0 12px #dcb45d35,0 8px 20px #090d244d}
+ .active-tree-art:has(.legendary-tree){width:100%;max-width:235px;flex-basis:auto}
+ .tree-detail-hero:has(.legendary-tree)>svg{width:100%;max-width:280px;height:180px}
+}

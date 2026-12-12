@@ -97,3 +97,28 @@ test('all 20 Common trees render three dedicated stage illustrations',()=>{
  }
  assert.equal(rendered,60);
 });
+
+test('all six Legendary trees render eleven species-specific scenic stages',()=>{
+ const legendary=sandbox.window.ReMindExpansionData.trees.filter(tree=>tree.rarity==='Huyền thoại');
+ assert.equal(legendary.length,6);
+ let rendered=0;
+ for(const tree of legendary){
+  assert.equal(tree.stages,11,tree.name+' must retain eleven stages');
+  for(let stage=1;stage<=11;stage++){
+   data.activeTree={speciesId:tree.id,stage,exp:Math.round((stage-1)*tree.expTotal/10),plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};
+   const markup=extension.knowledgeTreeMarkup();
+   const id=Number(tree.id.split('-')[1]);
+   assert.ok(markup.includes('legendary-tree-'+id+' stage-'+stage),tree.name+' stage '+stage+' should use its scenic artwork');
+   assert.ok(markup.includes('viewBox="0 0 320 230"'),tree.name+' stage '+stage+' should use the scenic canvas');
+   rendered++;
+  }
+ }
+ assert.equal(rendered,66);
+});
+
+test('tree collection applies increasingly premium frames by rarity',()=>{
+ const markup=extension.collectionPage();
+ for(const tier of ['common','special','rare','epic','legendary']){
+  assert.ok(markup.includes('rarity-frame-'+tier),'missing '+tier+' rarity frame in collection cards');
+ }
+});

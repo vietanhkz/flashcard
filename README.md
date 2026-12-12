@@ -1,4 +1,12 @@
-# ReMind 3.2.9 | Smart Learning Desktop
+# ReMind 3.3.0 | Smart Learning Desktop
+
+## Bản cập nhật 3.3.0
+
+- Bổ sung khung viền cây theo độ hiếm: Thường đơn giản, Đặc biệt xanh bạc, Hiếm tím, Sử thi vàng tím, Huyền thoại vàng-cosmic có phát sáng.
+- Làm mới toàn bộ 11 hình giai đoạn cho 6 cây Huyền thoại (66 trạng thái), mỗi cây có nền cảnh riêng: thiên hà, rừng sinh mệnh, vườn vạn hoa, thư viện tri thức, cực quang linh quang và thung lũng vĩnh hằng.
+- Đồng bộ khung ở Bộ sưu tập, Vườn cây, chi tiết cây và cây đang trồng.
+- Giữ nguyên số giai đoạn, EXP, giá hạt giống, phần thưởng và dữ liệu tiến trình.
+
 
 ## Bản cập nhật 3.2.9
 
