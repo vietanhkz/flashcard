@@ -896,6 +896,9 @@ function exportSharedDeck(deckId){
   clozeText:String(card.clozeText||'').slice(0,1200),
   tfStatement:String(card.tfStatement||'').slice(0,1200),
   tfAnswer:['Đúng','Sai'].includes(card.tfAnswer)?card.tfAnswer:'',
+  statements:Array.isArray(card.statements)?card.statements.slice(0,4):[],
+  statementTruth:Array.isArray(card.statementTruth)?card.statementTruth.slice(0,4):[],
+  tfTarget:card.tfTarget==='incorrect'?'incorrect':'correct',
   image:card.image||null,answerImage:card.answerImage||null,
   occlusion:card.occlusion?{
    imageData:card.occlusion.imageData||data.occlusionAssets?.[card.occlusion.assetId]||null,
@@ -937,11 +940,14 @@ function importSharedDeckPayload(payload){
   data.cards.push({
    id:uid(),deckId,question,answer,tags:(Array.isArray(item.tags)?item.tags:[]).map(tag=>String(tag).slice(0,60)).slice(0,12),
    chapter:String(item.chapter||'').slice(0,100),difficulty:['easy','medium','hard'].includes(item.difficulty)?item.difficulty:'medium',
-   preferredMode:['flashcard','mcq','cloze','tf'].includes(item.preferredMode)?item.preferredMode:'flashcard',
+   preferredMode:['flashcard','mcq','cloze','tf','tf_multi'].includes(item.preferredMode)?item.preferredMode:'flashcard',
    choices:Array.isArray(item.choices)?item.choices.slice(0,5).map(value=>String(value).slice(0,500)) : [],
    clozeText:String(item.clozeText||'').slice(0,1200),
    tfStatement:String(item.tfStatement||'').slice(0,1200),
    tfAnswer:['Đúng','Sai'].includes(item.tfAnswer)?item.tfAnswer:'',
+   statements:Array.isArray(item.statements)?item.statements.slice(0,4).map(value=>String(value).slice(0,1000)):[],
+   statementTruth:Array.isArray(item.statementTruth)?item.statementTruth.slice(0,4).map(value=>value===true?true:value===false?false:null):[],
+   tfTarget:item.tfTarget==='incorrect'?'incorrect':'correct',
    image:safeDeckImage(item.image)||null,answerImage:safeDeckImage(item.answerImage)||null,
    occlusion,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
   });
@@ -990,6 +996,11 @@ async function openCommunityModal(){
   pack.cards.forEach(card=>data.cards.push({
    id:uid(),deckId,question:card.question,answer:card.answer,tags:card.tags||[],
    chapter:card.chapter||'',difficulty:card.difficulty||'medium',preferredMode:card.preferredMode||'flashcard',
+   choices:Array.isArray(card.choices)?card.choices.slice(0,5):[],clozeText:card.clozeText||'',
+   tfStatement:card.tfStatement||'',tfAnswer:card.tfAnswer||'',
+   statements:Array.isArray(card.statements)?card.statements.slice(0,4):[],
+   statementTruth:Array.isArray(card.statementTruth)?card.statementTruth.slice(0,4):[],
+   tfTarget:card.tfTarget||'correct',
    createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
   }));
   save();close();render();notify('Đã thêm bộ thẻ '+pack.name+'.');
@@ -1092,7 +1103,7 @@ function showDraft(){
  const previewCard=(c,i)=>{
   let extra='';
   if(c.preferredMode==='tf'){
-   extra='<div class="draft-key-box"><b>Đánh dấu đáp án cho nhận định</b><label>Nhận định này là<select class="field" data-tf-key="'+i+'"><option value="">Chưa chọn</option><option value="Đúng" '+(c.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(c.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label></div>';
+   extra='<label>Mệnh đề<input class="field" data-tf-statement="'+i+'" value="'+esc(c.tfStatement||'')+'"></label><div class="draft-key-box"><b>Đánh dấu đáp án cho nhận định</b><label>Nhận định này là<select class="field" data-tf-key="'+i+'"><option value="">Chưa chọn</option><option value="Đúng" '+(c.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(c.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label></div>';
   }else if(c.preferredMode==='tf_multi'){
    extra='<div class="draft-key-box"><b>Đánh dấu từng nhận định</b>'+c.statements.map((statement,j)=>'<div class="draft-statement"><span>'+String.fromCharCode(65+j)+'. '+esc(statement)+'</span><select class="field" data-tf-truth="'+i+'" data-statement-index="'+j+'"><option value="">Chưa đánh dấu</option><option value="true" '+(c.statementTruth?.[j]===true?'selected':'')+'>Đúng</option><option value="false" '+(c.statementTruth?.[j]===false?'selected':'')+'>Sai</option></select></div>').join('')+'<small>Đề sẽ yêu cầu: '+(c.tfTarget==='incorrect'?'chọn tất cả ý sai':'chọn tất cả ý đúng')+'.</small></div>';
   }else if(c.preferredMode==='mcq'){
@@ -1119,7 +1130,9 @@ function showDraft(){
    const answerField=$('[data-a="'+i+'"]');if(answerField)answer=answerField.value.trim();
    const next={...c,question,answer};
    if(c.preferredMode==='tf'){
+    next.tfStatement=$('[data-tf-statement="'+i+'"]')?.value.trim()||'';
     next.tfAnswer=$('[data-tf-key="'+i+'"]')?.value||'';
+    if(!next.tfStatement)incomplete.push('Thẻ '+(i+1)+': thiếu mệnh đề.');
     if(!next.tfAnswer)incomplete.push('Thẻ '+(i+1)+': chưa đánh dấu Đúng/Sai.');
    }
    if(c.preferredMode==='tf_multi'){
@@ -1251,6 +1264,26 @@ function bindPage(){
   on('cloze-answer','keydown',e=>{if(e.key==='Enter')chooseQuizAnswer(e.target.value)});
  }
  if(page==='ai'){
+  on('quick-line-mode','change',e=>{
+   const guides={
+    legacy:'Mỗi dòng: -Câu hỏi -Câu trả lời -Tên chương',
+    tf_single:'Mỗi dòng: -Một nhận định cần chọn Đúng hoặc Sai',
+    tf_multi_correct:'Mỗi dòng: -Ý 1 -Ý 2 -Ý 3 -Ý 4. Đánh dấu Đúng/Sai từng ý khi xem trước.',
+    tf_multi_incorrect:'Mỗi dòng: -Ý 1 -Ý 2 -Ý 3 -Ý 4. Chọn các ý sai.',
+    cloze:'Mỗi dòng là câu hoàn chỉnh có một đoạn -được ẩn-. Đoạn ẩn tối đa 3 từ.',
+    mcq:'Mỗi dòng: -Câu hỏi -Đáp án đúng -Đáp án sai 2 -Đáp án sai 3 -Đáp án sai 4.'
+   };
+   $('#quick-mode-guide').textContent=guides[e.target.value]||guides.legacy;
+   const placeholders={
+    legacy:'-Câu hỏi -Câu trả lời -Chương',
+    tf_single:'-Nhận định cần đánh giá đúng hay sai',
+    tf_multi_correct:'-Nhận định 1 -Nhận định 2 -Nhận định 3 -Nhận định 4',
+    tf_multi_incorrect:'-Nhận định 1 -Nhận định 2 -Nhận định 3 -Nhận định 4',
+    cloze:'Trong pin điện hóa, electron đi từ -anode- đến cathode.',
+    mcq:'-Khí nào thoát ra khi Na phản ứng với nước? -H2 -O2 -Cl2 -N2'
+   };
+   $('#quick-line-text').placeholder=placeholders[e.target.value]||placeholders.legacy;
+  });
   on('parse-quick-lines','click',parseQuickLines);
   on('manual-add-card','click',()=>openCardModal(null));
   on('choose-file','click',async()=>{
