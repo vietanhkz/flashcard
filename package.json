@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.3.2",
-  "description": "ReMind 3.3.2 - refined store and inventory, core navigation icons, polygon learning profile",
+  "version": "3.5.0",
+  "description": "ReMind 3.5.0 - restored learning, Fire Spirit and background music",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",

@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration]
+    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore]
     paths:
       - "app/**"
       - "electron/**"
@@ -59,8 +59,8 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-integration'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.3.2
-          name: ReMind 3.3.2
+          tag_name: v3.5.0
+          name: ReMind 3.5.0
           target_commitish: ${{ github.sha }}
           body: |
             ReMind 3.3.2 for Windows x64.
