@@ -238,8 +238,9 @@ async function ollamaFetch(endpoint, options = {}) {
 }
 
 async function createOcrWorker() {
-  const { createWorker } = await import('tesseract.js');
-  return createWorker('vie+eng', 1, {
+  try {
+    const { createWorker } = await import('tesseract.js');
+    return await createWorker('vie+eng', 1, {
     cachePath: path.join(app.getPath('userData'), 'ocr-language-cache'),
     logger: message => {
       if (mainWindow && !mainWindow.isDestroyed()) {
@@ -249,7 +250,10 @@ async function createOcrWorker() {
         });
       }
     }
-  });
+    });
+  } catch (error) {
+    throw new Error('Không khởi tạo được OCR tiếng Việt. Hãy kết nối Internet để tải dữ liệu OCR lần đầu, sau đó ReMind sẽ lưu bộ nhận diện trên máy. Chi tiết: ' + String(error.message || error).slice(0, 220));
+  }
 }
 
 

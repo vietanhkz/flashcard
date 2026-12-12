@@ -123,6 +123,11 @@ Yêu cầu Node.js 24:
 npm install
 npm test
 npm start
+```
+
+### Đóng gói ứng dụng Windows
+
+```bash
 npm run dist:win
 ```
 
