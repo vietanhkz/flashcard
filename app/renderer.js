@@ -590,7 +590,7 @@ function startSession(preferredDeckId){
  studyIndex=0;showAnswer=false;activeQuiz=null;quizState=null;save();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
-function actualMode(){if(session.mode!=='mixed')return session.mode;const preferred=getCurrentCard()?.preferredMode;if(['flashcard','mcq','cloze','tf'].includes(preferred))return preferred;return ['flashcard','mcq','cloze','tf'][session.index%4]}
+function actualMode(){if(session.mode!=='mixed')return session.mode;const preferred=getCurrentCard()?.preferredMode;if(['flashcard','mcq','cloze','tf','tf_multi'].includes(preferred))return preferred;return ['flashcard','mcq','cloze','tf'][session.index%4]}
 function makeFalseStatement(answer){
  const text=String(answer||'');
  const swaps=[
@@ -650,6 +650,14 @@ function makeQuiz(card,mode){
   if(choices.length<2)return makeQuiz(card,'cloze');
   return {mode,question:card.question,choices,correct:card.answer};
  }
+ if(mode==='tf_multi'){
+  const statements=Array.isArray(card.statements)?card.statements:[];
+  const truth=Array.isArray(card.statementTruth)?card.statementTruth:[];
+  const target=card.tfTarget==='incorrect'?false:true;
+  const items=shuffle(statements.map((text,index)=>({id:index,text,isTarget:truth[index]===target})));
+  const correctIds=items.filter(item=>item.isTarget).map(item=>item.id).sort((a,b)=>a-b);
+  return {mode,question:card.question||'Chọn các ý '+(target?'đúng':'sai')+'.',items,correctIds,target};
+ }
  if(mode==='tf'){
   if(card.tfStatement&&['Đúng','Sai'].includes(card.tfAnswer)){
    return {mode,question:card.question,statement:card.tfStatement,correct:card.tfAnswer,isTrue:card.tfAnswer==='Đúng',correctAnswer:card.answer};
@@ -687,6 +695,12 @@ function renderStudy(){
   (showAnswer?'<div class="rating-instruction">Tự đánh giá mức độ ghi nhớ. FSRS sẽ tự tính khoảng cách ôn tiếp theo dựa trên lịch sử của từng thẻ.</div><div class="rating-grid"><button class="rate again" data-review="again" '+(session.pendingReview?'disabled':'')+'>Chưa nhớ<small>0 điểm · Ôn lại sớm</small></button><button class="rate hard" data-review="hard" '+(session.pendingReview?'disabled':'')+'>Còn khó<small>1 điểm · Tăng nhẹ khoảng ôn</small></button><button class="rate good" data-review="good" '+(session.pendingReview?'disabled':'')+'>Đã nhớ<small>2 điểm · Khoảng ôn tiêu chuẩn</small></button><button class="rate easy" data-review="easy" '+(session.pendingReview?'disabled':'')+'>Rất dễ<small>3 điểm · Dãn khoảng ôn</small></button></div>':'');
  }else if(questionMode==='mcq'){
   body='<div class="quiz-card">'+photo+'<span class="card-label">TRẮC NGHIỆM · CHỌN 1 ĐÁP ÁN</span><h2>'+esc(q.question)+'</h2><div class="choice-list">'+q.choices.map((x,i)=>'<button class="choice '+(quizState?(x===q.correct?'correct':x===quizState.selected?'incorrect':''):'')+'" data-choice="'+i+'" '+(quizState?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(x)+'</button>').join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+' <small>Đáp án: '+esc(q.correct)+'</small></div>':'')+'</div>';
+ }else if(questionMode==='tf_multi'){
+  const selected=Array.isArray(quizState?.selected)?quizState.selected:[];
+  body='<div class="quiz-card multi-select-quiz">'+photo+'<span class="card-label">ĐÚNG / SAI · CHỌN NHIỀU Ý</span><h2>'+esc(q.question)+'</h2><p class="quiz-instruction">Chọn tất cả các nhận định phù hợp. Có thể chọn nhiều đáp án.</p><div class="tf-multi-list">'+q.items.map((item,i)=>{
+   const isSelected=selected.includes(item.id),isCorrect=quizState&&q.correctIds.includes(item.id);
+   return '<label class="tf-multi-option '+(quizState?(isCorrect?'correct':(isSelected?'incorrect':'')):'')+'"><input type="checkbox" data-tf-multi="'+item.id+'" '+(isSelected?'checked':'')+' '+(quizState?'disabled':'')+'><span class="tf-multi-letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(item.text)+'</span>'+(quizState?'<span class="tf-multi-mark">'+(isCorrect?'✓':isSelected?'✕':'')+'</span>':'')+'</label>';
+  }).join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+'<small>Các ý cần chọn: '+(q.items.filter(item=>q.correctIds.includes(item.id)).map(item=>String.fromCharCode(65+q.items.indexOf(item))).join(', ')||'Không có ý nào')+'</small></div>':'<button class="primary-btn check-multi-answer" id="check-tf-multi">Kiểm tra lựa chọn</button>')+'</div>';
  }else if(questionMode==='cloze'){
   body='<div class="quiz-card">'+photo+'<span class="card-label">ĐIỀN KHUYẾT · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="cloze-text">'+esc(q.blank).replace('________','<span class="blank-slot">________</span>')+'</div><input class="field cloze-input" id="cloze-answer" placeholder="Nhập từ hoặc cụm từ còn thiếu..." '+(quizState?'disabled':'')+'>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+'<small>Đáp án: '+esc(q.correct)+' · Đầy đủ: '+esc(q.full)+'</small></div>':'<button class="primary-btn" id="check-cloze">Kiểm tra đáp án</button>')+'</div>';
  }else{
@@ -697,7 +711,7 @@ function renderStudy(){
  '<div class="study-focus"><div class="study-focus-main">'+body+
  (questionMode!=='flashcard'&&quizState?.assessed?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
  (questionMode!=='flashcard'&&quizState?quizReviewControls():'')+
- '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai'}[questionMode])+'</small></div></div>'+
+ '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai',tf_multi:'Đúng / Sai nhiều ý'}[questionMode])+'</small></div></div>'+
  '<aside class="panel study-side"><h3>Tiến độ phiên học</h3><div class="study-score"><b>'+session.correct+'</b><small>Đúng</small><b>'+session.wrong+'</b><small>Sai</small></div><div class="guide-row"><b>'+esc(deckName(card.deckId))+'</b><small>'+esc(card.tags.join(' · '))+'</small></div><button class="text-btn" id="shuffle-remaining">⤨ Trộn phần còn lại</button></aside></div>';
 }
 function renderSessionSummary(){
@@ -767,13 +781,23 @@ function quizReviewControls(){
  return '<div class="quiz-self-review"><b>3. Tự đánh giá mức độ nắm chắc</b><small>Đáp án đã được kiểm tra ở trên. Chọn mức phù hợp với mức độ bạn thực sự hiểu và có thể tự nhắc lại.</small><div class="quiz-rating-actions"><button class="rate again" data-quiz-review="again" '+(quizState.pendingAssessment?'disabled':'')+'>Chưa nhớ<small>0 điểm</small></button><button class="rate hard" data-quiz-review="hard" '+(quizState.pendingAssessment?'disabled':'')+'>Còn khó<small>1 điểm</small></button><button class="rate good" data-quiz-review="good" '+(quizState.pendingAssessment?'disabled':'')+'>Đã nhớ<small>2 điểm</small></button><button class="rate easy" data-quiz-review="easy" '+(quizState.pendingAssessment?'disabled':'')+'>Rất dễ<small>3 điểm</small></button></div></div>';
 }
 function nextQuestion(){if(session?.pendingReview||quizState?.pendingAssessment)return;session.index++;session.questionStartedAt=now();showAnswer=false;activeQuiz=null;quizState=null;render()}
+function submitMultiTfAnswer(){
+ if(quizState)return;
+ const selected=[...document.querySelectorAll('[data-tf-multi]:checked')].map(input=>Number(input.dataset.tfMulti));
+ chooseQuizAnswer(selected);
+}
 function chooseQuizAnswer(answer){
  if(quizState)return;
  const card=getCurrentCard(),q=activeQuiz||makeQuiz(card,actualMode());activeQuiz=q;
  let isCorrect=false;
  if(q.mode==='mcq')isCorrect=answer===q.correct;
  else if(q.mode==='tf')isCorrect=answer===q.correct;
- else if(q.mode==='cloze')isCorrect=normalizeAnswer(answer)===normalizeAnswer(q.correct);
+ else if(q.mode==='tf_multi'){
+  const selected=[...new Set((Array.isArray(answer)?answer:[]).map(Number))].sort((a,b)=>a-b);
+  const expected=(q.correctIds||[]).slice().sort((a,b)=>a-b);
+  isCorrect=selected.length===expected.length&&selected.every((value,index)=>value===expected[index]);
+  answer=selected;
+ }else if(q.mode==='cloze')isCorrect=normalizeAnswer(answer)===normalizeAnswer(q.correct);
  quizState={...q,selected:answer,isCorrect,checked:true};
  render();
 }
@@ -1150,6 +1174,7 @@ function bindPage(){
   document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>recordFlashcardReview(b.dataset.review));
   document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>chooseQuizAnswer(qChoiceValue(b.dataset.choice)));
   document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>chooseQuizAnswer(b.dataset.tf));
+  on('check-tf-multi','click',submitMultiTfAnswer);
   on('check-cloze','click',()=>chooseQuizAnswer($('#cloze-answer').value));
   on('cloze-answer','keydown',e=>{if(e.key==='Enter')chooseQuizAnswer(e.target.value)});
  }
