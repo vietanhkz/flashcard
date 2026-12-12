@@ -1017,16 +1017,61 @@ async function makeAI(){
 }
 function showDraft(){
  const root=$('#ai-results');
- root.innerHTML=draft.length?'<div class="panel form-panel"><div class="panel-title"><h3>Duyệt flashcards ('+draft.length+')</h3><button class="primary-btn" id="save-ai">✓ Lưu tất cả</button></div>'+draft.map((c,i)=>'<div class="ai-result"><div class="number">'+(i+1)+'</div><div class="fields"><label>Câu hỏi<input class="field" data-q="'+i+'" value="'+esc(c.question)+'"></label><label>Đáp án<textarea class="field" rows="2" data-a="'+i+'">'+esc(c.answer)+'</textarea></label><div class="tag-row"><span>Chương: '+esc(c.chapter||'Chưa phân chương')+'</span><span>Độ khó: '+esc(({easy:'Dễ',medium:'Trung bình',hard:'Khó'})[c.difficulty]||'Trung bình')+'</span><span>Dạng: '+esc(({flashcard:'Flashcard',mcq:'Trắc nghiệm',cloze:'Điền khuyết',tf:'Đúng / Sai'})[c.preferredMode]||'Flashcard')+'</span></div>'+(c.source?'<p class="notice"><b>Nguồn:</b> '+esc(c.source)+'</p>':'')+'</div></div>').join('')+'</div>':'';
+ const modeNames={flashcard:'Flashcard',mcq:'Trắc nghiệm',cloze:'Điền khuyết',tf:'Đúng / Sai',tf_multi:'Đúng / Sai nhiều ý'};
+ const previewCard=(c,i)=>{
+  let extra='';
+  if(c.preferredMode==='tf'){
+   extra='<div class="draft-key-box"><b>Đánh dấu đáp án cho nhận định</b><label>Nhận định này là<select class="field" data-tf-key="'+i+'"><option value="">Chưa chọn</option><option value="Đúng" '+(c.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(c.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label></div>';
+  }else if(c.preferredMode==='tf_multi'){
+   extra='<div class="draft-key-box"><b>Đánh dấu từng nhận định</b>'+c.statements.map((statement,j)=>'<div class="draft-statement"><span>'+String.fromCharCode(65+j)+'. '+esc(statement)+'</span><select class="field" data-tf-truth="'+i+'" data-statement-index="'+j+'"><option value="">Chưa đánh dấu</option><option value="true" '+(c.statementTruth?.[j]===true?'selected':'')+'>Đúng</option><option value="false" '+(c.statementTruth?.[j]===false?'selected':'')+'>Sai</option></select></div>').join('')+'<small>Đề sẽ yêu cầu: '+(c.tfTarget==='incorrect'?'chọn tất cả ý sai':'chọn tất cả ý đúng')+'.</small></div>';
+  }else if(c.preferredMode==='mcq'){
+   extra='<div class="draft-options-box"><b>4 lựa chọn (đã nhận)</b>'+c.choices.map((choice,j)=>'<div class="draft-option"><span>'+String.fromCharCode(65+j)+'</span>'+esc(choice)+'</div>').join('')+'<small>Thứ tự lựa chọn sẽ được xáo trộn ngẫu nhiên mỗi lần làm.</small></div>';
+  }else if(c.preferredMode==='cloze'){
+   extra='<label>Câu sau khi ẩn đáp án<input class="field" data-cloze="'+i+'" value="'+esc(c.clozeText||'')+'"></label><label>Phần được ẩn<textarea class="field" rows="2" data-a="'+i+'">'+esc(c.answer||'')+'</textarea></label>';
+  }else{
+   extra='<label>Đáp án<textarea class="field" rows="2" data-a="'+i+'">'+esc(c.answer||'')+'</textarea></label>';
+  }
+  return '<article class="draft-card"><div class="draft-card-top"><span class="draft-index">'+String(i+1).padStart(2,'0')+'</span><span class="draft-type">'+esc(modeNames[c.preferredMode]||'Flashcard')+'</span></div>'+
+   '<label>Câu hỏi / yêu cầu<input class="field" data-q="'+i+'" value="'+esc(c.question||'')+'"></label>'+extra+
+   '<div class="draft-meta"><span>Chương: '+esc(c.chapter||'Chưa phân chương')+'</span><span>Độ khó: '+esc(({easy:'Dễ',medium:'Trung bình',hard:'Khó'})[c.difficulty]||'Trung bình')+'</span></div>'+
+   (c.source?'<p class="notice"><b>Nguồn:</b> '+esc(c.source)+'</p>':'')+'</article>';
+ };
+ root.innerHTML=draft.length?'<div class="panel form-panel draft-review-panel"><div class="panel-title"><div><h3>Duyệt thẻ trước khi lưu</h3><p class="sub">'+draft.length+' thẻ · Hãy đánh dấu đầy đủ đáp án Đúng/Sai còn trống.</p></div><button class="primary-btn" id="save-ai">✓ Lưu tất cả</button></div><div class="draft-card-grid">'+draft.map(previewCard).join('')+'</div></div>':'';
  const b=$('#save-ai');
  if(b)b.onclick=()=>{
-  const deckId=$('#ai-target-deck').value||data.decks.find(d=>d.subject=== $('#ai-subject').value)?.id||data.decks[0]?.id;
-  draft=draft.map((c,i)=>({...c,question:$('[data-q="'+i+'"]').value,answer:$('[data-a="'+i+'"]').value}));
-  draft.forEach(c=>{addCard(c.question,c.answer,deckId,c.tags||[]);const saved=data.cards[0];if(saved){saved.chapter=c.chapter||'';saved.difficulty=c.difficulty||'medium';saved.preferredMode=c.preferredMode||'flashcard'}});
-  notify('Đã lưu '+draft.length+' flashcard.');draft=[];go('cards');
+  const deckId=$('#ai-target-deck')?.value||data.decks[0]?.id;
+  if(!deckId){notify('Hãy chọn bộ thẻ trước khi lưu.');return}
+  const incomplete=[];
+  draft=draft.map((c,i)=>{
+   const question=$('[data-q="'+i+'"]')?.value.trim()||'';
+   let answer=c.answer||'';
+   const answerField=$('[data-a="'+i+'"]');if(answerField)answer=answerField.value.trim();
+   const next={...c,question,answer};
+   if(c.preferredMode==='tf'){
+    next.tfAnswer=$('[data-tf-key="'+i+'"]')?.value||'';
+    if(!next.tfAnswer)incomplete.push('Thẻ '+(i+1)+': chưa đánh dấu Đúng/Sai.');
+   }
+   if(c.preferredMode==='tf_multi'){
+    next.statementTruth=c.statements.map((_,j)=>{
+     const value=$('[data-tf-truth="'+i+'"][data-statement-index="'+j+'"]')?.value;
+     return value===''||value==null?null:value==='true';
+    });
+    if(next.statementTruth.some(value=>value===null))incomplete.push('Thẻ '+(i+1)+': hãy đánh dấu đủ 4 nhận định.');
+   }
+   if(c.preferredMode==='cloze')next.clozeText=$('[data-cloze="'+i+'"]')?.value.trim()||'';
+   if(!next.question)incomplete.push('Thẻ '+(i+1)+': thiếu câu hỏi.');
+   if(c.preferredMode==='flashcard'&&!next.answer)incomplete.push('Thẻ '+(i+1)+': thiếu đáp án.');
+   return next;
+  });
+  if(incomplete.length){notify(incomplete[0]);return}
+  draft.forEach(c=>{
+   const saved={...c,id:uid(),deckId,question:c.question,answer:c.answer||'',tags:Array.isArray(c.tags)?c.tags:[],chapter:c.chapter||'',difficulty:c.difficulty||'medium',preferredMode:c.preferredMode||'flashcard',createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0};
+   delete saved.source;
+   data.cards.unshift(saved);
+  });
+  save();notify('Đã lưu '+draft.length+' thẻ.');draft=[];go('cards');
  };
 }
-
 /* Ollama setup helpers */
 async function checkOllamaUI(){
  const status=$('#ollama-status'),err=$('#ai-error');status.textContent='Đang kiểm tra...';status.className='status-pill';
