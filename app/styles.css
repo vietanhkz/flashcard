@@ -982,3 +982,28 @@ body:not(.page-overview) .content{max-width:1500px;padding:25px 30px 34px}
  .flashcard-v2 .flash-foot .primary-btn{width:100%}
  .summary-stats{grid-template-columns:1fr}
 }
+
+
+/* ReMind 2.8 — line-based import and manual typed-card editor */
+.quick-entry-panel{margin:0 0 16px;padding:18px;border:1px solid var(--line);border-radius:15px}
+.quick-entry-panel .panel-title{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.quick-entry-panel .panel-title>span{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:var(--accent-soft);color:var(--accent)}
+.quick-entry-panel .panel-title h3{margin:0;font-size:15px}
+.quick-entry-panel>label{display:grid;gap:6px;margin:12px 0;font-size:11px;font-weight:700;color:var(--muted)}
+.quick-line-input{width:100%;min-height:150px;resize:vertical;font:13px/1.65 ui-monospace,Consolas,monospace;white-space:pre}
+.quick-entry-actions{display:flex;gap:9px;flex-wrap:wrap;margin:11px 0}
+.quick-line-status{margin-top:8px}
+.quick-line-result{padding:10px 12px;border-radius:9px;background:var(--green-soft);color:var(--green);font-size:12px}
+.quick-line-errors{margin:7px 0 0;padding-left:22px;color:var(--muted);font-size:10px;line-height:1.7}
+.manual-type-box{display:grid;gap:8px;padding:13px;margin:11px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.manual-type-box>b{font-size:12px;color:var(--text)}
+.manual-type-box .sub{font-size:10px;line-height:1.55}
+.manual-type-box textarea{width:100%;resize:vertical;min-height:90px;font:12px/1.55 ui-monospace,Consolas,monospace}
+.manual-type-box label{display:grid;gap:6px;font-size:11px;font-weight:700;color:var(--muted)}
+.manual-type-box select{width:100%}
+.manual-type-hint{padding:9px 11px;border-radius:8px;background:var(--panel2);font-size:10px;line-height:1.5}
+#manual-mode-fields{margin:0}
+@media(max-width:600px){
+ .quick-entry-panel{padding:13px}
+ .quick-entry-actions>*{flex:1}
+}
