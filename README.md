@@ -1,4 +1,4 @@
-# ReMind Desktop 2.1.0
+# ReMind 3.1.0 | Smart Learning Desktop
 
 Ứng dụng desktop flashcard, lặp lại ngắt quãng và tạo thẻ học tập trên máy tính. Dữ liệu bộ thẻ, tiến độ và ảnh được lưu cục bộ trên PC.
 
@@ -63,6 +63,24 @@ GitHub Actions kiểm tra cú pháp JavaScript, chạy unit test và tạo Windo
 
 OCR tiếng Việt có thể cần tải dữ liệu ngôn ngữ lần đầu. Văn bản viết tay, ảnh mờ, bố cục nhiều cột hoặc bảng phức tạp có thể được nhận dạng sai. Các câu hỏi tự động luôn cần được rà soát với tài liệu gốc.
 
+
+## ReMind 3.1.0
+
+ReMind 3.1.0 tập trung vào trải nghiệm ôn tập nâng cao và động lực học tập thông qua XP, Cây Tri Thức và cửa hàng vật phẩm.
+
+### Điểm mới trong 3.1.0
+- Cây Tri Thức hiển thị tiến trình phát triển theo XP, tối đa 20 giai đoạn.
+- Mỗi câu trả lời đúng cộng XP; hệ số XP được áp dụng khi kích hoạt vật phẩm tăng XP.
+- Cửa hàng riêng với số dư xu, giá vật phẩm và kho vật phẩm đã mua.
+- Hoàn thành một phiên ôn tập nhận 10 xu cơ bản; vật phẩm Nhân đôi vàng tăng phần thưởng phiên tiếp theo.
+- Giá vật phẩm được làm mới sau mỗi phiên hoàn thành, trong khoảng từ giá gốc đến giá gốc +30 xu.
+- Vật phẩm hỗ trợ: Nhân đôi vàng, tăng 1,5× XP, tăng 3× XP và Khiên bảo vệ streak.
+- Tiếp tục duy trì các tính năng học tập nâng cao: FSRS-7, tự đánh giá, trộn nhiều bộ thẻ, dạng câu hỏi phong phú, nhập thẻ và tạo flashcard offline/local Ollama.
+
+### Phiên bản
+- Phiên bản ứng dụng: **3.1.0**
+- Nền tảng đóng gói mục tiêu: Windows x64 (NSIS installer).
+- Dữ liệu flashcard và tiến độ học được lưu cục bộ. Hãy xuất bản sao lưu JSON trước khi nâng cấp phiên bản.
 
 ## ReMind 2.2.0 follow-up
 
