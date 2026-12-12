@@ -927,7 +927,8 @@ function importSharedDeckPayload(payload){
  let imported=0;
  for(const item of payload.cards){
   const question=String(item?.question||'').trim().slice(0,1200),answer=String(item?.answer||'').trim().slice(0,4000);
-  if(question.length<2||!answer)continue;
+  const preferredMode=['flashcard','mcq','cloze','tf','tf_multi'].includes(item.preferredMode)?item.preferredMode:'flashcard';
+  if(question.length<2||(!['tf','tf_multi'].includes(preferredMode)&&!answer))continue;
   let occlusion=null;
   if(safeDeckImage(item.occlusion?.imageData)&&Array.isArray(item.occlusion.masks)){
    const assetId='occlusion-'+uid();data.occlusionAssets[assetId]=String(item.occlusion.imageData);
@@ -939,7 +940,7 @@ function importSharedDeckPayload(payload){
   data.cards.push({
    id:uid(),deckId,question,answer,tags:(Array.isArray(item.tags)?item.tags:[]).map(tag=>String(tag).slice(0,60)).slice(0,12),
    chapter:String(item.chapter||'').slice(0,100),difficulty:['easy','medium','hard'].includes(item.difficulty)?item.difficulty:'medium',
-   preferredMode:['flashcard','mcq','cloze','tf','tf_multi'].includes(item.preferredMode)?item.preferredMode:'flashcard',
+   preferredMode,
    choices:Array.isArray(item.choices)?item.choices.slice(0,5).map(value=>String(value).slice(0,500)) : [],
    clozeText:String(item.clozeText||'').slice(0,1200),
    tfStatement:String(item.tfStatement||'').slice(0,1200),
@@ -2078,8 +2079,13 @@ async function openCommunityModal(){
   const deckId=uid(),subject=SUBJECTS.some(item=>item.name===pack.subject)?pack.subject:'Khác';
   data.decks.push({id:deckId,name:pack.name,subject,icon:pack.icon||subjectInfo(subject).icon,color:subjectInfo(subject).ink,description:pack.description||'',createdAt:now(),settings:{dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false}});
   pack.cards.forEach(card=>data.cards.push({
-   id:uid(),deckId,question:card.question,answer:card.answer,tags:card.tags||[],
-   chapter:card.chapter||'',difficulty:card.difficulty||'medium',preferredMode:card.preferredMode||'flashcard',
+   id:uid(),deckId,question:card.question,answer:card.answer||'',tags:card.tags||[],
+   chapter:card.chapter||'',difficulty:card.difficulty||'medium',preferredMode:['flashcard','mcq','cloze','tf','tf_multi'].includes(card.preferredMode)?card.preferredMode:'flashcard',
+   choices:Array.isArray(card.choices)?card.choices.slice(0,5):[],clozeText:card.clozeText||'',
+   tfStatement:card.tfStatement||'',tfAnswer:card.tfAnswer||'',
+   statements:Array.isArray(card.statements)?card.statements.slice(0,4):[],
+   statementTruth:Array.isArray(card.statementTruth)?card.statementTruth.slice(0,4):[],
+   tfTarget:card.tfTarget||'correct',
    createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
   }));
   save();close();render();notify('Đã thêm bộ thẻ '+pack.name+'.');
