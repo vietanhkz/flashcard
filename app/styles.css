@@ -543,3 +543,122 @@ body.page-overview .content{height:100vh;overflow:auto;padding:13px 13px 16px}
  .flash-row{display:flex}
  .ai-layout{grid-template-columns:1fr}
 }
+
+
+/* ReMind 2.6: restore and standardize shared application components */
+:root{--radius:14px;--control-bg:var(--panel);--focus-ring:0 0 0 3px rgba(36,139,111,.16)}
+button,input,textarea,select{font-family:inherit}
+button{line-height:1.25}
+input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea{
+ max-width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;
+ background:var(--control-bg);color:var(--text);padding:9px 11px;font-size:12px;
+}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--green);box-shadow:var(--focus-ring)}
+input[type=checkbox],input[type=radio]{accent-color:var(--green)}
+input[type=color]{width:54px;height:38px;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--panel);cursor:pointer}
+input[type=file]{font-size:11px;color:var(--muted)}
+label{min-width:0;line-height:1.45}
+.field{width:100%;min-height:38px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid>label,.form-panel>label,.ai-panel>label{display:grid;gap:6px;min-width:0;font-size:11px;font-weight:650;color:var(--muted);margin:10px 0}
+.form-grid input,.form-grid select,.form-panel label input,.form-panel label select{width:100%}
+.form-panel{padding:18px}
+.form-panel h3{margin:0 0 12px;font-size:14px}
+.notice{font-size:10px;color:var(--muted);line-height:1.5}
+.data-actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.setting .copy{display:grid;gap:4px}
+.setting .copy b{font-size:12px}
+.setting .copy small{font-size:10px;color:var(--muted)}
+.setting select{min-width:100px}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:4px 0 20px}
+.page-head h2{font-size:24px;line-height:1.2;margin:0 0 5px}
+.page-head p{font-size:11px;color:var(--muted);margin:0}
+.page-head>div:last-child{display:flex;gap:7px;flex-wrap:wrap}
+.toolbar{display:flex;gap:9px;align-items:center;margin:14px 0}
+.toolbar .search{flex:1}
+.pill{display:inline-flex;align-items:center;border-radius:30px;background:var(--green-soft);color:var(--green);padding:6px 10px;font-size:10px;font-weight:700}
+.empty{padding:24px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:13px;font-size:12px}
+.hidden{display:none!important}
+
+/* Modal layer: dialogs must never become ordinary page content */
+.modal-backdrop{
+ position:fixed!important;inset:0!important;z-index:1000!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:22px!important;background:rgba(8,19,34,.62)!important;
+ backdrop-filter:blur(5px);overflow-y:auto!important;
+}
+.modal-card{
+ position:relative;width:min(620px,calc(100vw - 36px));max-height:calc(100vh - 44px);
+ overflow-y:auto;overscroll-behavior:contain;background:var(--panel);color:var(--text);
+ border:1px solid var(--line);border-radius:18px;padding:22px;
+ box-shadow:0 24px 80px rgba(0,0,0,.28);margin:auto;
+}
+.modal-card.large{width:min(880px,calc(100vw - 36px))}
+.modal-head{position:sticky;top:-22px;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:-22px -22px 17px;padding:18px 22px 13px;background:var(--panel);border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:18px;line-height:1.3;margin:0}
+.modal-head p{margin:5px 0 0}
+.modal-head .icon-btn{flex:none}
+.modal-card form>label,.modal-card>label{display:grid;gap:6px;margin:12px 0;font-size:11px;font-weight:700;color:var(--muted)}
+.modal-card .form-grid{gap:12px}
+.modal-actions{position:sticky;bottom:-22px;display:flex;justify-content:flex-end;gap:8px;margin:18px -22px -22px;padding:13px 22px;background:var(--panel);border-top:1px solid var(--line)}
+.icon-picker{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:8px 0 14px}
+.icon-choice{height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:19px}
+.icon-choice:hover,.icon-choice.active{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 2px rgba(32,141,108,.1)}
+.color-field{width:58px!important;min-height:38px;padding:3px!important}
+.deck-logo-uploader{display:flex;align-items:center;gap:14px;border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--panel2)}
+.deck-logo-preview{width:68px;height:68px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:13px;background:var(--panel);font-size:28px}
+.deck-logo-preview img{width:100%;height:100%;object-fit:cover}
+.deck-logo-controls{display:grid;gap:6px;min-width:0;flex:1}
+.deck-logo-controls b{font-size:11px;color:var(--text)}
+.deck-logo-controls input{font-size:10px;max-width:100%}
+.deck-logo-controls small{font-size:9px;color:var(--muted);line-height:1.4}
+.icon-choice:focus-visible,.primary-btn:focus-visible,.secondary-btn:focus-visible{outline:3px solid rgba(36,139,111,.3);outline-offset:2px}
+
+/* Consistent surfaces and page layouts */
+.panel{padding:17px;border-radius:13px}
+.card-list-v2{display:grid;gap:10px}
+.flash-row{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:12px;align-items:flex-start}
+.flash-row-body{flex:1;min-width:0}
+.flash-row-body h3{font-size:13px;line-height:1.45;margin:5px 0}
+.flash-row-body p{font-size:11px;line-height:1.55;color:var(--muted);margin:0}
+.flash-row-image{width:48px;height:48px;flex:none;border-radius:10px;background:var(--panel2);overflow:hidden;display:grid;place-items:center}
+.flash-row-image img{width:100%;height:100%;object-fit:cover}
+.flash-row-actions{display:flex;gap:4px}
+.deck-manage-list>div{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line)}
+.deck-manage-list b{font-size:11px}
+.deck-manage-list small{font-size:10px;color:var(--muted);margin-left:auto}
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.analytics-table{width:100%;border-collapse:collapse}
+.analytics-table th,.analytics-table td{padding:9px;border-bottom:1px solid var(--line);text-align:left;font-size:10px}
+.ai-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.7fr);gap:15px;align-items:start}
+.ai-panel-v2{padding:19px}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1100px}
+.settings .form-panel{min-width:0}
+.settings .form-panel:nth-child(2){grid-column:auto}
+.occlusion-modal{width:min(900px,calc(100vw - 36px))}
+.occlusion-stage-wrap{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px}
+.occlusion-stage{position:relative;max-width:100%;margin:auto}
+.occlusion-stage img{display:block;max-width:100%;max-height:50vh;margin:auto;object-fit:contain}
+.occlusion-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.occlusion-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.occlusion-actions span{font-size:10px;color:var(--muted);margin-right:auto}
+.occlusion-empty{padding:35px;text-align:center;color:var(--muted);font-size:11px}
+.rating-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:760px){
+ .form-grid,.settings,.analytics-grid,.ai-layout{grid-template-columns:1fr}
+ .page-head{align-items:flex-start;flex-direction:column}
+ .modal-backdrop{padding:10px!important}
+ .modal-card,.modal-card.large{width:calc(100vw - 20px);max-height:calc(100vh - 20px);padding:16px}
+ .modal-head{top:-16px;margin:-16px -16px 13px;padding:14px 16px 11px}
+ .modal-actions{bottom:-16px;margin:14px -16px -16px;padding:10px 16px}
+ .icon-picker{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .deck-logo-uploader{align-items:flex-start}
+}
+@media(max-width:480px){
+ .deck-logo-uploader{flex-direction:column}
+ .icon-picker{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .data-actions>*{flex:1}
+ .flash-row{flex-wrap:wrap}
+ .flash-row-actions{margin-left:auto}
+}
