@@ -1,4 +1,4 @@
-name: Build ReMind 3.5.0 for Windows
+name: Build ReMind 3.5.0 Final Validation
 
 on:
   workflow_dispatch:
