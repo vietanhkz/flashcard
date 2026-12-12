@@ -131,10 +131,50 @@ ReMind 3.1.0 tập trung vào trải nghiệm ôn tập nâng cao và động l�
 - Harvested trees can be sold once for a randomly generated 1.50×–10.00× base-price payout. Sold records remain in the Garden history.
 
 
-## ReMind 3.2.2 · Tree effects and shop price cap
+## ReMind 3.2.2 · Cây đột biến và cân bằng kinh tế
 
-- Every newly planted tree receives exactly one permanent effect: Rainbow 0.1%, Silver 5%, Gold 4%, Diamond 3%, Crystal 2.5%, Emerald 2%, Quartz 1.5%, Ruby 1%, Withered 1%, Dead 1%, or Normal 78.9%.
-- Rainbow multiplies the final tree sale payout by 100. Mineral effects multiply tree value and maturity reward; Withered halves value and earned growth EXP; Dead trees cannot grow or be sold.
-- The existing random market sale multiplier remains 1.50×–10.00×. Rainbow's ×100 sale effect is separate from that market multiplier.
-- Store purchase price scaling is capped at ×5 for every shop item, including seeds, challenge items and study boosters.
-- The seed shop displays the complete effect odds table. Legacy trees are migrated as Normal; already planted trees are not rerolled.
+### Hiệu ứng khi gieo cây
+
+Mỗi lần gieo một hạt giống mới, ReMind quay xác suất đúng một lần và gắn cố định một hiệu ứng cho cây đó. Hiệu ứng được giữ nguyên khi thoát ứng dụng, phát triển, chặt cây và lưu vào Vườn cây.
+
+| Hiệu ứng | Tỷ lệ | Tác động |
+|---|---:|---|
+| 🌈 Rainbow | 0,1% | Nhân **×100 tiền bán cuối cùng** |
+| 🥈 Bạc | 5% | Giá trị cây và thưởng trưởng thành ×1,5 |
+| 🥇 Vàng | 4% | Giá trị cây và thưởng trưởng thành ×2 |
+| 💎 Kim cương | 3% | Giá trị cây và thưởng trưởng thành ×5 |
+| 🔮 Pha lê | 2,5% | Giá trị cây và thưởng trưởng thành ×3 |
+| 💚 Lục bảo | 2% | Giá trị cây và thưởng trưởng thành ×4 |
+| 🤍 Thạch anh | 1,5% | Giá trị cây và thưởng trưởng thành ×2,5 |
+| ❤️ Ruby | 1% | Giá trị cây và thưởng trưởng thành ×4,5 |
+| 🥀 Héo | 1% | Giảm 50% giá trị và EXP phát triển nhận được |
+| ☠️ Chết | 1% | Không thể phát triển, không nhận thưởng và không thể bán |
+| 🌱 Bình thường | 78,9% | Không thay đổi giá trị hoặc tốc độ phát triển |
+
+Tổng tỷ lệ là **100%**. Các hệ số khoáng vật tối đa là ×5. Rainbow là ngoại lệ chỉ tác động vào tiền bán, không tăng giá hạt giống hoặc thưởng trưởng thành. Mỗi cây chỉ có một hiệu ứng, không cộng dồn.
+
+### Giá cửa hàng
+
+Hệ số tăng giá mua vật phẩm phụ thuộc số dư xu và có giới hạn tối đa **×5**:
+
+| Số dư xu | Hệ số giá mua |
+|---:|---:|
+| 0–999 | ×1 |
+| 1.000–1.999 | ×2 |
+| 2.000–2.999 | ×4 |
+| Từ 3.000 trở lên | **×5 (tối đa)** |
+
+Giới hạn này áp dụng cho tất cả mặt hàng trong Cửa hàng: hạt giống, vật phẩm Challenge và vật phẩm học tập. Hệ số được tính lại theo số dư hiện tại, nên có thể giảm khi số xu giảm.
+
+### Bán cây và thưởng trưởng thành
+
+- Hệ số thị trường ngẫu nhiên khi bán cây vẫn giữ nguyên **×1,50–×10,00**. Đây là hệ số riêng, không bị giới hạn bởi mức tăng giá mua vật phẩm trong Cửa hàng.
+- Tiền bán được tính theo giá gốc của cây × hệ số thị trường × hệ số hiệu ứng. Với Rainbow, tiền bán cuối cùng được nhân thêm ×100.
+- Khi trưởng thành, cây nhận thưởng một lần bằng **2 × giá gốc × hệ số giá trị của hiệu ứng**. Rainbow không nhân thưởng trưởng thành.
+- Cây Héo nhận một nửa EXP phát triển và có một nửa giá trị kinh tế. Cây Chết có thể được chặt để dọn chỗ nhưng không thể bán.
+- Cây đã bán vẫn được lưu trong lịch sử Vườn cây. Cây từ dữ liệu phiên bản cũ được chuyển thành Bình thường, không quay lại hiệu ứng và không làm mất lịch sử.
+
+### Hiển thị trong ứng dụng
+
+- Bảng tỷ lệ hiệu ứng được đặt ngay dưới danh sách hạt giống tại **Cửa hàng → Quầy hạt giống**.
+- Tên cây và nhãn hiệu ứng có màu/biểu tượng riêng để phân biệt cây thường, cây đột biến và cây bất lợi.
