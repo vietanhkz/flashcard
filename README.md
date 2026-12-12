@@ -1,4 +1,4 @@
-# ReMind 3.1.1 | Smart Learning Desktop
+# ReMind 3.2.2 | Smart Learning Desktop
 
 Ứng dụng desktop flashcard, lặp lại ngắt quãng và tạo thẻ học tập trên máy tính. Dữ liệu bộ thẻ, tiến độ và ảnh được lưu cục bộ trên PC.
 
@@ -129,3 +129,12 @@ ReMind 3.1.0 tập trung vào trải nghiệm ôn tập nâng cao và động l�
 - Each of the 70 tree species has its own base price. Rarer rarity tiers are always more expensive than every tier below them.
 - Completing a tree's growth grants a one-time reward of 2× its base tree price.
 - Harvested trees can be sold once for a randomly generated 1.50×–10.00× base-price payout. Sold records remain in the Garden history.
+
+
+## ReMind 3.2.2 · Tree effects and shop price cap
+
+- Every newly planted tree receives exactly one permanent effect: Rainbow 0.1%, Silver 5%, Gold 4%, Diamond 3%, Crystal 2.5%, Emerald 2%, Quartz 1.5%, Ruby 1%, Withered 1%, Dead 1%, or Normal 78.9%.
+- Rainbow multiplies the final tree sale payout by 100. Mineral effects multiply tree value and maturity reward; Withered halves value and earned growth EXP; Dead trees cannot grow or be sold.
+- The existing random market sale multiplier remains 1.50×–10.00×. Rainbow's ×100 sale effect is separate from that market multiplier.
+- Store purchase price scaling is capped at ×5 for every shop item, including seeds, challenge items and study boosters.
+- The seed shop displays the complete effect odds table. Legacy trees are migrated as Normal; already planted trees are not rerolled.
