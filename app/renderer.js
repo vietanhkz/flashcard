@@ -445,7 +445,7 @@ function openCardModal(cardId){
  const modeFields=modal.querySelector('#manual-mode-fields');
  modeSelect.value=['flashcard','mcq','cloze','tf'].includes(c.preferredMode)?c.preferredMode:'flashcard';
  const modeValues={
-  mcq:(Array.isArray(c.choices)?c.choices:[]).join('\\n'),
+  mcq:(Array.isArray(c.choices)?c.choices:[]).join('\n'),
   cloze:c.clozeText||'',
   tfStatement:c.tfStatement||'',
   tfAnswer:c.tfAnswer||'Đúng'
@@ -463,7 +463,7 @@ function openCardModal(cardId){
  function renderModeFields(){
   const mode=modeSelect.value;
   if(mode==='mcq'){
-   modeFields.innerHTML='<div class="manual-type-box"><b>Các lựa chọn trắc nghiệm</b><p class="sub">Mỗi dòng là một lựa chọn. Phải có từ 2 đến 5 lựa chọn và một lựa chọn phải trùng chính xác với đáp án ở Mặt sau.</p><textarea class="field" id="edit-card-choices" rows="5" placeholder="A. ...\\nB. ...\\nC. ...\\nD. ...">'+esc(modeValues.mcq)+'</textarea></div>';
+   modeFields.innerHTML='<div class="manual-type-box"><b>Các lựa chọn trắc nghiệm</b><p class="sub">Mỗi dòng là một lựa chọn. Phải có từ 2 đến 5 lựa chọn và một lựa chọn phải trùng chính xác với đáp án ở Mặt sau.</p><textarea class="field" id="edit-card-choices" rows="5" placeholder="A. ...&#10;B. ...&#10;C. ...&#10;D. ...">'+esc(modeValues.mcq)+'</textarea></div>';
   }else if(mode==='cloze'){
    modeFields.innerHTML='<div class="manual-type-box"><b>Câu có chỗ trống</b><p class="sub">Nhập câu đầy đủ và đặt vị trí cần điền bằng ít nhất 3 dấu gạch dưới hoặc {{blank}}. Đáp án ở Mặt sau là phần còn thiếu.</p><textarea class="field" id="edit-card-cloze" rows="3" placeholder="Ví dụ: Định luật Boyle: pV = ______">'+esc(modeValues.cloze)+'</textarea></div>';
   }else if(mode==='tf'){
@@ -491,14 +491,14 @@ function openCardModal(cardId){
   const preferredMode=modeSelect.value;
   const special={choices:null,clozeText:'',tfStatement:'',tfAnswer:''};
   if(preferredMode==='mcq'){
-   const choices=modeValues.mcq.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+   const choices=modeValues.mcq.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
    const unique=[...new Map(choices.map(value=>[normalizeAnswer(value),value])).values()];
    if(unique.length<2||unique.length>5||!unique.some(value=>normalizeAnswer(value)===normalizeAnswer(answer))){
     notify('Trắc nghiệm cần 2–5 lựa chọn; một lựa chọn phải trùng với đáp án ở Mặt sau.');return;
    }
    special.choices=unique;
   }else if(preferredMode==='cloze'){
-   if(!/(?:_{3,}|\\{\\{blank\\}\\})/i.test(modeValues.cloze)){
+   if(!/(?:_{3,}|\{\{blank\}\})/i.test(modeValues.cloze)){
     notify('Câu điền khuyết phải có chỗ trống bằng ___ hoặc {{blank}}.');return;
    }
    special.clozeText=modeValues.cloze.trim();
@@ -671,9 +671,9 @@ function makeQuiz(card,mode){
   return {mode,question:card.question,statement:isTrue?card.answer:falseAnswer,correct:isTrue?'Đúng':'Sai',isTrue,correctAnswer:card.answer};
  }
  if(mode==='cloze'){
-  if(card.clozeText&&/(?:_{3,}|\\{\\{blank\\}\\})/i.test(card.clozeText)){
-   const blank=card.clozeText.replace(/(?:_{3,}|\\{\\{blank\\}\\})/i,'________');
-   const full=card.clozeText.replace(/(?:_{3,}|\\{\\{blank\\}\\})/i,card.answer);
+  if(card.clozeText&&/(?:_{3,}|\{\{blank\}\})/i.test(card.clozeText)){
+   const blank=card.clozeText.replace(/(?:_{3,}|\{\{blank\}\})/i,'________');
+   const full=card.clozeText.replace(/(?:_{3,}|\{\{blank\}\})/i,card.answer);
    return {mode,question:card.question,blank,correct:card.answer,full};
   }
   const words=card.answer.match(/[\p{L}\d][\p{L}\d-]{2,}/gu)||[];
