@@ -1,4 +1,12 @@
-# ReMind 3.3.0 | Smart Learning Desktop
+# ReMind 3.3.1 | Smart Learning Desktop
+
+## Bản cập nhật 3.3.1
+
+- Thiết kế lại toàn bộ 119 trạng thái của 17 cây cấp Hiếm (7 giai đoạn/cây), với nền xanh rêu-tím, ánh trăng, họa tiết tinh thể và bảng màu hoa/lá riêng từng loài.
+- Thiết kế lại toàn bộ 108 trạng thái của 12 cây cấp Sử thi (9 giai đoạn/cây), với nền vàng tím, vòng rune, hào quang và hiệu ứng trưởng thành cao cấp.
+- Giai đoạn phát triển từ hạt giống đến cây hoàn thiện có hình dáng và độ phủ tán tăng dần; các loài liễu, tùng, ngân hạnh, ô liu, hoa giấy, hoa anh đào và phong có dáng riêng.
+- Đồng bộ hình trong Cây Tri Thức đang trồng, Vườn cây và Bộ sưu tập; giữ nguyên dữ liệu, EXP, số giai đoạn, giá hạt giống và phần thưởng.
+
 
 ## Bản cập nhật 3.3.0
 

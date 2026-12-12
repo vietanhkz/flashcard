@@ -59,15 +59,15 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-integration'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.3.0
-          name: ReMind 3.3.0
+          tag_name: v3.3.1
+          name: ReMind 3.3.1
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.3.0 for Windows x64.
+            ReMind 3.3.1 for Windows x64.
 
             Includes startup migration guards, first-render error handling, advanced study, FSRS-7, Challenge Mode with item loadouts, daily missions, a 70-species Knowledge Garden with individual tree prices, double-price maturity rewards, random tree sales with permanent tree effects, shop price cap, seed-effect odds table and seed shop, collection, inventory and rewards.
 
-            This patch adds rarity-tier frames to tree cards and replaces all 11 growth-stage illustrations for each of the six Legendary trees with species-specific scenic artwork and themed backgrounds. Existing tree progression, seed prices, EXP and player data remain intact.
+            This patch redesigns all 7 growth-stage illustrations for 17 Rare trees and all 9 growth-stage illustrations for 12 Epic trees, with tier-specific botanical palettes and magical/golden scenery. Existing tree progression, seed prices, EXP and player data remain intact.
 
             Includes:
             - Selectable line-based flashcard, true/false, multi-statement true/false, cloze, and multiple-choice input.

@@ -1322,3 +1322,26 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
  .active-tree-art:has(.legendary-tree){width:100%;max-width:235px;flex-basis:auto}
  .tree-detail-hero:has(.legendary-tree)>svg{width:100%;max-width:280px;height:180px}
 }
+
+/* ReMind 3.3.1 — dedicated Rare and Epic growth-stage artwork */
+.tier-tree-rare,.tier-tree-epic{display:block;width:100%;height:100%;overflow:visible}
+.tree-card-art:has(.tier-tree-rare){height:158px;max-width:none;padding:3px;background:radial-gradient(ellipse,#a58bd535,transparent 76%),linear-gradient(145deg,#1e213d10,#63507b12);border:1px solid #a78acb66;box-shadow:inset 0 0 17px #b99be326}
+.tree-card-art:has(.tier-tree-epic){height:166px;max-width:none;padding:3px;background:radial-gradient(ellipse,#eacb8230,transparent 75%),linear-gradient(145deg,#4b375020,#a77e4420);border:1px solid #d5b46f88;box-shadow:inset 0 0 20px #f3d58c25,0 0 9px #d4b16a22}
+.tree-detail-hero:has(.tier-tree-rare)>svg{width:225px;max-width:42%;height:180px;padding:5px;border:1px solid #ac92d077;border-radius:14px;background:#221d3b}
+.tree-detail-hero:has(.tier-tree-epic)>svg{width:245px;max-width:44%;height:190px;padding:5px;border:1.5px solid #e0c27d;border-radius:14px;background:#271f35;box-shadow:0 0 16px #d8bb6a38}
+.tree-stage:has(.tier-tree-rare)>div{height:110px;padding:2px}
+.tree-stage:has(.tier-tree-epic)>div{height:120px;padding:2px}
+.active-tree-art:has(.tier-tree-rare){width:205px;flex-basis:205px;padding:5px;border:1px solid #a98acb77;border-radius:14px;background:radial-gradient(ellipse,#b18ddd30,transparent 76%)}
+.active-tree-art:has(.tier-tree-epic){width:220px;flex-basis:220px;padding:5px;border:1.5px solid #d9b768;border-radius:14px;background:radial-gradient(ellipse,#f1d18733,transparent 76%);box-shadow:0 0 18px #d3a94b30}
+.tree-card.rarity-frame-rare .tree-card-art{border-radius:12px}
+.tree-card.rarity-frame-epic .tree-card-art{border-radius:12px}
+.tree-detail.rarity-frame-rare .tree-stage{background:linear-gradient(145deg,#211e39,#2c2942);border-color:#9575bd}
+.tree-detail.rarity-frame-epic .tree-stage{background:linear-gradient(145deg,#30263b,#40354a);border-color:#c7a35f}
+.active-tree-panel.rarity-frame-rare{background:linear-gradient(120deg,#201d39,#2c2945);border:2px solid #a17ac9;box-shadow:0 0 0 2px #c8a9e855,0 0 19px #a77be733;color:#f8eeff}
+.active-tree-panel.rarity-frame-rare .active-tree-copy h3,.active-tree-panel.rarity-frame-rare .active-tree-copy p,.active-tree-panel.rarity-frame-rare .active-tree-copy small{color:#f1e4ff}
+.active-tree-panel.rarity-frame-epic{background:linear-gradient(120deg,#292338,#44334a 56%,#302a3f);border:2px solid #d1ad66;box-shadow:0 0 0 2px #f4dc9455,0 0 22px #c49b5538;color:#fff0c7}
+.active-tree-panel.rarity-frame-epic .active-tree-copy h3,.active-tree-panel.rarity-frame-epic .active-tree-copy p,.active-tree-panel.rarity-frame-epic .active-tree-copy small{color:#fff0c7}
+@media(max-width:760px){
+ .active-tree-art:has(.tier-tree-rare),.active-tree-art:has(.tier-tree-epic){width:100%;max-width:235px;flex-basis:auto}
+ .tree-detail-hero:has(.tier-tree-rare)>svg,.tree-detail-hero:has(.tier-tree-epic)>svg{width:100%;max-width:280px;height:180px}
+}

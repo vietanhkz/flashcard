@@ -122,3 +122,43 @@ test('tree collection applies increasingly premium frames by rarity',()=>{
   assert.ok(markup.includes('rarity-frame-'+tier),'missing '+tier+' rarity frame in collection cards');
  }
 });
+
+test('all Rare trees render seven species-themed growth stages',()=>{
+ const rare=sandbox.window.ReMindExpansionData.trees.filter(tree=>tree.rarity==='Hiếm');
+ assert.equal(rare.length,17);
+ let rendered=0;
+ for(const tree of rare){
+  assert.equal(tree.stages,7,tree.name+' must retain seven stages');
+  for(let stage=1;stage<=7;stage++){
+   data.activeTree={speciesId:tree.id,stage,exp:Math.round((stage-1)*tree.expTotal/6),plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};
+   const markup=extension.knowledgeTreeMarkup();
+   const id=Number(tree.id.split('-')[1]);
+   assert.ok(markup.includes('tier-tree-rare tier-tree-'+id+' stage-'+stage),tree.name+' stage '+stage+' should use its dedicated rare artwork');
+   rendered++;
+  }
+ }
+ assert.equal(rendered,119);
+});
+
+test('all Epic trees render nine ornate growth stages',()=>{
+ const epic=sandbox.window.ReMindExpansionData.trees.filter(tree=>tree.rarity==='Sử thi');
+ assert.equal(epic.length,12);
+ let rendered=0;
+ for(const tree of epic){
+  assert.equal(tree.stages,9,tree.name+' must retain nine stages');
+  for(let stage=1;stage<=9;stage++){
+   data.activeTree={speciesId:tree.id,stage,exp:Math.round((stage-1)*tree.expTotal/8),plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};
+   const markup=extension.knowledgeTreeMarkup();
+   const id=Number(tree.id.split('-')[1]);
+   assert.ok(markup.includes('tier-tree-epic tier-tree-'+id+' stage-'+stage),tree.name+' stage '+stage+' should use its dedicated epic artwork');
+   rendered++;
+  }
+ }
+ assert.equal(rendered,108);
+});
+
+test('Rare and Epic collection cards keep their rarity-specific frames',()=>{
+ const markup=extension.collectionPage();
+ assert.ok(markup.includes('rarity-frame-rare'));
+ assert.ok(markup.includes('rarity-frame-epic'));
+});
