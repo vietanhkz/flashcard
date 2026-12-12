@@ -62,7 +62,9 @@ jobs:
           body: |
             ReMind 3.1.1 for Windows x64.
 
-            Includes the advanced study experience, FSRS-7 scheduling, multi-deck practice, offline card creation, Knowledge Tree progression, XP rewards and the item shop.\n\n            This patch improves text contrast and selected-subject readability in the dashboard's dark theme.
+            Includes the advanced study experience, FSRS-7 scheduling, multi-deck practice, offline card creation, Knowledge Tree progression, XP rewards and the item shop.
+
+            This patch improves text contrast and selected-subject readability in the dashboard's dark theme.
 
             Includes:
             - Selectable line-based flashcard, true/false, multi-statement true/false, cloze, and multiple-choice input.
