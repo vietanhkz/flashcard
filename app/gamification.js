@@ -118,7 +118,14 @@ function gardenPage(){
 function bank(){const seen=new Set(),out=[];for(const c of data.cards){const q=String(c.question||'').trim(),a=String(c.answer||'').trim(),key=q.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();if(q&&a&&key&&!seen.has(key)){seen.add(key);out.push(c)}}return out}
 function offers(force){if(!Array.isArray(data.seedShop.offers))data.seedShop.offers=[];if(!force&&data.seedShop.offers.length===3)return;const result=[],weights={'Thường':50,'Đặc biệt':25,'Hiếm':15,'Sử thi':8,'Huyền thoại':2};while(result.length<3){const pool=trees().filter(t=>!result.includes(t.id));if(!pool.length)break;const rarityList=Object.keys(weights).filter(r=>pool.some(t=>t.rarity===r)),total=rarityList.reduce((n,r)=>n+weights[r],0);let roll=Math.random()*total,rarity=rarityList[0];for(const r of rarityList){roll-=weights[r];if(roll<=0){rarity=r;break}}const group=pool.filter(t=>t.rarity===rarity),s=group[Math.floor(Math.random()*group.length)];result.push(s.id);discover(s.id)}data.seedShop.offers=result;if(force)data.seedShop.lastRefreshCount=Math.floor(data.seedShop.totalUniqueQuestions/100);save()}
 function onQuestionAnswered(c){if(!c||!String(c.question||'').trim())return;const key=String(c.question).normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();if(!key||data.seedShop.seenQuestionKeys.includes(key))return;data.seedShop.seenQuestionKeys.push(key);data.seedShop.totalUniqueQuestions++;if(Math.floor(data.seedShop.totalUniqueQuestions/100)>(data.seedShop.lastRefreshCount||0)){offers(true);notify('🌱 Đủ 100 câu hỏi khác nhau. Quầy hạt giống được làm mới!')}else save()}
-function ensureDaily(){if(data.dailyMissions.date===todayKey()&&data.dailyMissions.ids?.length===3)return;data.dailyMissions={date:todayKey(),ids:shuffle(missions().slice()).slice(0,3).map(x=>x.id),claimed:[],manualDone:[]};save()}
+function ensureDaily(){
+ if(!data.dailyMissions||typeof data.dailyMissions!=='object')data.dailyMissions={};
+ if(!Array.isArray(data.dailyMissions.ids))data.dailyMissions.ids=[];
+ if(!Array.isArray(data.dailyMissions.claimed))data.dailyMissions.claimed=[];
+ if(!Array.isArray(data.dailyMissions.manualDone))data.dailyMissions.manualDone=[];
+ if(data.dailyMissions.date===todayKey()&&data.dailyMissions.ids.length===3)return;
+ data.dailyMissions={date:todayKey(),ids:shuffle(missions().slice()).slice(0,3).map(x=>x.id),claimed:[],manualDone:[]};save()
+}
 function missionProgress(m){if(data.dailyMissions.manualDone.includes(m.id))return m.target;const start=dayStart(),logs=data.logs.filter(x=>(Number(x.reviewedAt)||0)>=start),created=data.cards.filter(x=>(Number(x.createdAt)||0)>=start);return m.kind==='questions'?Math.min(m.target,logs.length):m.kind==='cards'?Math.min(m.target,created.length):0}
 function dailyMissionsMarkup(){ensureDaily();return '<section class="daily-missions panel"><div class="section-head"><div><div class="eyebrow">DAILY QUESTS</div><h3>🎯 Nhiệm vụ hôm nay</h3><p>3 nhiệm vụ ngẫu nhiên từ danh sách 100 nhiệm vụ.</p></div><span class="pill">'+data.dailyMissions.claimed.length+'/3 đã nhận</span></div><div class="mission-grid">'+data.dailyMissions.ids.map(mission).filter(Boolean).map(m=>{const p=missionProgress(m),done=data.dailyMissions.claimed.includes(m.id),manual=data.dailyMissions.manualDone.includes(m.id),ready=m.kind==='manual'?manual:p>=m.target;return '<article class="mission-card '+(done?'mission-claimed':'')+'"><div class="mission-meta"><span class="difficulty-tag">'+esc(m.difficulty)+'</span><small>'+esc(m.deadline)+'</small></div><h4>'+esc(m.name)+'</h4><p>'+esc(m.description)+'</p><div class="mission-progress"><div><i style="width:'+Math.min(100,p/Math.max(1,m.target)*100)+'%"></i></div><small>'+p+'/'+m.target+'</small></div><div class="mission-reward">+'+m.xp+' EXP · +'+m.coins+' xu</div>'+(done?'<span class="mission-done">✓ Đã nhận thưởng</span>':m.kind==='manual'&&!manual?'<button class="secondary-btn" data-mission-manual="'+m.id+'">Đánh dấu hoàn thành</button>':'<button class="primary-btn" data-claim-mission="'+m.id+'" '+(!ready?'disabled':'')+'>Nhận thưởng</button>')+'</article>'}).join('')+'</div></section>'}
 function markMission(id){ensureDaily();if(mission(id)&&!data.dailyMissions.manualDone.includes(id))data.dailyMissions.manualDone.push(id);save();render()}
@@ -145,13 +152,13 @@ function onNavigate(page){if(page==='challenge'){if(data.challengeState?.status=
 function onStartup(){
  data.seedInventory=data.seedInventory&&typeof data.seedInventory==='object'?data.seedInventory:{};
  data.treeCollection=data.treeCollection&&typeof data.treeCollection==='object'?data.treeCollection:{};
- data.treeGarden=Array.isArray(data.treeGarden)?data.treeGarden:[];
+ data.treeGarden=Array.isArray(data.treeGarden)?data.treeGarden.filter(t=>t&&typeof t==='object'&&!Array.isArray(t)):[];
  data.seedShop=Object.assign({totalUniqueQuestions:0,lastRefreshCount:0,offers:[],seenQuestionKeys:[]},data.seedShop||{});
  data.seedShop.totalUniqueQuestions=Number(data.seedShop.totalUniqueQuestions)||0;
  data.seedShop.lastRefreshCount=Number(data.seedShop.lastRefreshCount)||0;
  data.seedShop.offers=Array.isArray(data.seedShop.offers)?data.seedShop.offers:[];
  data.seedShop.seenQuestionKeys=Array.isArray(data.seedShop.seenQuestionKeys)?data.seedShop.seenQuestionKeys:[];
- data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});
+ data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});\n data.dailyMissions.ids=Array.isArray(data.dailyMissions.ids)?data.dailyMissions.ids:[];\n data.dailyMissions.claimed=Array.isArray(data.dailyMissions.claimed)?data.dailyMissions.claimed:[];\n data.dailyMissions.manualDone=Array.isArray(data.dailyMissions.manualDone)?data.dailyMissions.manualDone:[];
  data.challengeHistory=Array.isArray(data.challengeHistory)?data.challengeHistory:[];
  data.challengePrefs=Object.assign({loadout:{}},data.challengePrefs||{});
  data.treeGarden.forEach(t=>{

@@ -60,6 +60,16 @@ data.challengeHistory=Array.isArray(data.challengeHistory)?data.challengeHistory
 data.challengePrefs=Object.assign({loadout:{}},data.challengePrefs||{});
 data.activeBoost=Object.assign({gold:1,xp:1},data.activeBoost||{});
 data.streakProtectedDays=Array.isArray(data.streakProtectedDays)?data.streakProtectedDays:[];
+// Sanitize legacy or partially written local data before the first render.
+data.decks=data.decks.filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
+data.cards=data.cards.filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
+data.logs=data.logs.filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
+data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});
+data.dailyMissions.ids=Array.isArray(data.dailyMissions.ids)?data.dailyMissions.ids:[];
+data.dailyMissions.claimed=Array.isArray(data.dailyMissions.claimed)?data.dailyMissions.claimed:[];
+data.dailyMissions.manualDone=Array.isArray(data.dailyMissions.manualDone)?data.dailyMissions.manualDone:[];
+data.treeGarden=Array.isArray(data.treeGarden)?data.treeGarden.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+if(data.activeTree&& (typeof data.activeTree!=='object'||Array.isArray(data.activeTree)))data.activeTree=null;
 data.decks.forEach((d,i)=>{
  if(!d.subject)d.subject=inferSubject(d.name);
  const s=subjectInfo(d.subject);
@@ -73,7 +83,16 @@ data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='
 let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,pendingDeckIconImage=null,session=null,activeQuiz=null,quizState=null,sessionTimerHandle=null;
 let selectedCardIds=new Set();
 const expansion=window.ReMindGamification.create({data,save,notify,esc,shuffle,now,normalizeAnswer,dayStart,navigate:go,render});
-expansion.onStartup();
+try{expansion.onStartup()}catch(error){
+ console.error('ReMind startup migration failed:',error);
+ // Keep the user's flashcards and show the dashboard even if optional garden data is damaged.
+ data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});
+ data.dailyMissions.ids=Array.isArray(data.dailyMissions.ids)?data.dailyMissions.ids:[];
+ data.dailyMissions.claimed=Array.isArray(data.dailyMissions.claimed)?data.dailyMissions.claimed:[];
+ data.dailyMissions.manualDone=Array.isArray(data.dailyMissions.manualDone)?data.dailyMissions.manualDone:[];
+ data.treeGarden=Array.isArray(data.treeGarden)?data.treeGarden.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+ save();
+}
 
 function inferSubject(name){
  const n=String(name||'').toLowerCase();
@@ -1245,11 +1264,18 @@ function updateOcrProgress(p){
 
 /* ---------- Event wiring ---------- */
 function render(){
- updateHeader();
- const map={overview,cards:cardsPage,study:renderStudy,ai:aiPage,stats:statsPage,shop:shopPage,settings:settingsPage,challenge:expansion.challengePage,garden:expansion.gardenPage,collection:expansion.collectionPage,inventory:expansion.inventoryPage};
- $('#content').innerHTML=(map[page]||overview)();
- bindPage();
- expansion.bindPage(page);
+ try{
+  updateHeader();
+  const map={overview,cards:cardsPage,study:renderStudy,ai:aiPage,stats:statsPage,shop:shopPage,settings:settingsPage,challenge:expansion.challengePage,garden:expansion.gardenPage,collection:expansion.collectionPage,inventory:expansion.inventoryPage};
+  $('#content').innerHTML=(map[page]||overview)();
+  bindPage();
+  expansion.bindPage(page);
+ }catch(error){
+  console.error('ReMind render failed:',error);
+  const content=$('#content');
+  if(content)content.innerHTML='<section class="panel render-error-panel"><h2>ReMind chưa tải được nội dung trang</h2><p>Ứng dụng đã giữ nguyên dữ liệu flashcard. Lỗi đã được ghi vào console để kiểm tra.</p><pre>'+esc(error&& (error.stack||error.message)||String(error))+'</pre><button class="primary-btn" id="retry-render">Thử tải lại trang</button></section>';
+  const retry=$('#retry-render');if(retry)retry.onclick=()=>render();
+ }
 }
 function bindPage(){
  const on=(id,event,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener(event,fn)};

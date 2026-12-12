@@ -178,3 +178,10 @@ Giới hạn này áp dụng cho tất cả mặt hàng trong Cửa hàng: hạt
 
 - Bảng tỷ lệ hiệu ứng được đặt ngay dưới danh sách hạt giống tại **Cửa hàng → Quầy hạt giống**.
 - Tên cây và nhãn hiệu ứng có màu/biểu tượng riêng để phân biệt cây thường, cây đột biến và cây bất lợi.
+
+
+## ReMind 3.2.3 · Ổn định khởi động
+
+- Chuẩn hóa các mảng dữ liệu nhiệm vụ và hồ sơ cây cũ trước khi dựng giao diện, tránh lỗi khi dữ liệu localStorage từ phiên bản trước thiếu trường hoặc có bản ghi không hợp lệ.
+- Bổ sung vùng hiển thị lỗi khi render trang thất bại, thay vì để nội dung chính trắng hoàn toàn.
+- Không xóa flashcard, bộ thẻ hoặc lịch sử học tập khi chuẩn hóa dữ liệu tùy chọn.

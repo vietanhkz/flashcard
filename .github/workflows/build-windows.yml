@@ -58,13 +58,13 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-integration'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.2
-          name: ReMind 3.2.2
+          tag_name: v3.2.3
+          name: ReMind 3.2.3
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.2.2 for Windows x64.
+            ReMind 3.2.3 for Windows x64.
 
-            Includes advanced study, FSRS-7, Challenge Mode with item loadouts, daily missions, a 70-species Knowledge Garden with individual tree prices, double-price maturity rewards, random tree sales with permanent tree effects, shop price cap, seed-effect odds table and seed shop, collection, inventory and rewards.
+            Includes startup migration guards, first-render error handling, advanced study, FSRS-7, Challenge Mode with item loadouts, daily missions, a 70-species Knowledge Garden with individual tree prices, double-price maturity rewards, random tree sales with permanent tree effects, shop price cap, seed-effect odds table and seed shop, collection, inventory and rewards.
 
             This patch improves text contrast and selected-subject readability in the dashboard's dark theme.
 
