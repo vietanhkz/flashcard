@@ -161,6 +161,13 @@ function overview(){
 }
 function pageHead(title,desc,action){return '<div class="page-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+(action||'')+'</div>'}
 function cardThumbnailSource(card){return card.image||card.occlusion?.imageData||data.occlusionAssets?.[card.occlusion?.assetId]||''}
+function cardAnswerSummary(card){
+ if(String(card.answer||'').trim())return card.answer;
+ if(card.preferredMode==='tf')return 'Nhận định Đúng / Sai';
+ if(card.preferredMode==='tf_multi')return (card.statements?.length||0)+' nhận định · '+(card.tfTarget==='incorrect'?'Chọn các ý sai':'Chọn các ý đúng');
+ if(card.preferredMode==='mcq')return 'Trắc nghiệm · '+(card.choices?.length||0)+' lựa chọn';
+ return 'Chưa có đáp án';
+}
 function cardListMarkup(list){
  if(!list.length)return '<div class="empty">Không có flashcard phù hợp.</div>';
  return list.map(c=>'<article class="flash-row '+(selectedCardIds.has(c.id)?'selected':'')+'"><label class="card-select-wrap" title="Chọn thẻ"><input type="checkbox" data-card-select="'+c.id+'" '+(selectedCardIds.has(c.id)?'checked':'')+'><span></span></label><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+(c.tags||[]).map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('');
@@ -467,7 +474,7 @@ function openCardModal(cardId){
  modal.innerHTML='<div class="modal-card large"><div class="modal-head"><div><div class="eyebrow">FLASHCARD EDITOR</div><h2>'+(existing?'Chỉnh sửa flashcard':'Thêm flashcard mới')+'</h2></div><button class="icon-btn" id="close-modal">×</button></div>'+
  '<form id="card-form"><label>Bộ thẻ<select class="field" id="edit-card-deck">'+data.decks.map(d=>'<option value="'+d.id+'" '+(c.deckId===d.id?'selected':'')+'>'+esc(d.icon)+' '+esc(d.name)+'</option>').join('')+'</select></label>'+
  '<label>Mặt trước – Câu hỏi<textarea class="field" id="edit-card-question" rows="3" required>'+esc(c.question)+'</textarea></label>'+
- '<label>Mặt sau – Đáp án<textarea class="field" id="edit-card-answer" rows="4" required>'+esc(c.answer)+'</textarea></label>'+
+ '<label>Mặt sau – Đáp án<textarea class="field" id="edit-card-answer" rows="4">'+esc(c.answer)+'</textarea></label>'+
  '<label>Chương<input class="field" id="edit-card-chapter" maxlength="100" value="'+esc(c.chapter||'')+'" placeholder="Ví dụ: Chương 2 – Nhiệt học"></label>'+
  '<label>Tags (ngăn cách bằng dấu phẩy)<input class="field" id="edit-card-tags" value="'+esc((c.tags||[]).join(', '))+'"></label>'+
  '<label>Kiểu thẻ<select class="field" id="edit-card-mode"><option value="flashcard">Flashcard thông thường</option><option value="mcq">Trắc nghiệm nhiều lựa chọn</option><option value="cloze">Điền khuyết</option><option value="tf">Đúng / Sai</option><option value="tf_multi">Đúng / Sai nhiều ý</option></select></label>'+
@@ -538,6 +545,9 @@ function openCardModal(cardId){
   const question=modal.querySelector('#edit-card-question').value.trim();
   const answer=modal.querySelector('#edit-card-answer').value.trim();
   const preferredMode=modeSelect.value;
+  if(['flashcard','mcq','cloze'].includes(preferredMode)&&!answer){
+   notify('Dạng thẻ này cần có đáp án ở Mặt sau.');return;
+  }
   const special={choices:null,clozeText:'',tfStatement:'',tfAnswer:'',statements:[],statementTruth:[],tfTarget:'correct'};
   if(preferredMode==='mcq'){
    const choices=modeValues.mcq.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
