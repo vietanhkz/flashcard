@@ -168,8 +168,37 @@ function cardsPage(){
  '<div class="card-list-v2">'+(list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+c.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('')||'<div class="empty">Không có flashcard phù hợp.</div>')+'</div>'+
  '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
 }
+function quickEntryPanel(){
+ return '<section class="panel form-panel quick-entry-panel"><div class="panel-title"><span>⌁</span><h3>Nhập nhanh theo từng dòng</h3></div>'+
+ '<p class="sub">Mỗi dòng tạo một flashcard. ReMind lấy 3 dấu gạch ngang đầu tiên để tách Câu hỏi – Câu trả lời – Chương; dấu gạch ngang sau đó không tạo thêm trường.</p>'+
+ '<label>Lưu vào bộ thẻ<select class="field" id="quick-line-deck">'+data.decks.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.icon)+' '+esc(d.name)+'</option>').join('')+'</select></label>'+
+ '<label>Danh sách câu hỏi<textarea class="field quick-line-input" id="quick-line-text" rows="7" placeholder="-Câu hỏi 1 -Câu trả lời 1 -Chương 1&#10;-Câu hỏi 2 -Câu trả lời 2 -Chương 2"></textarea></label>'+
+ '<div class="quick-entry-actions"><button class="primary-btn" id="parse-quick-lines">▤ Phân tích các dòng</button><button class="secondary-btn" id="manual-add-card">＋ Nhập tay một thẻ</button></div>'+
+ '<p class="notice">Ví dụ: <code>-Định luật Boyle là gì? -pV = hằng số -Chương 4</code>. Mỗi dòng chỉ tạo tối đa một thẻ.</p><div id="quick-line-status" class="quick-line-status" aria-live="polite"></div></section>';
+}
+function parseQuickLines(){
+ const input=$('#quick-line-text')?.value||'';
+ const parsed=window.ReMindManualInput.parseLineCards(input);
+ const status=$('#quick-line-status');
+ if(!parsed.cards.length){
+  status.innerHTML='<div class="notice error">Chưa có dòng hợp lệ. Mỗi dòng cần theo mẫu <b>-Câu hỏi -Câu trả lời -Tên chương</b>.</div>';
+  if(parsed.ignoredLines.length)status.innerHTML+='<p class="notice">Đã bỏ qua '+parsed.ignoredLines.length+' dòng không đúng cấu trúc.</p>';
+  return;
+ }
+ const target=$('#quick-line-deck')?.value||data.decks[0]?.id;
+ if(!target){notify('Hãy tạo một bộ thẻ trước khi nhập.');return}
+ const aiTarget=$('#ai-target-deck');if(aiTarget)aiTarget.value=target;
+ draft=parsed.cards.map(card=>({...card,source:'Nhập nhanh theo từng dòng'}));
+ showDraft();
+ const ignored=parsed.ignoredLines.length;
+ status.innerHTML='<div class="quick-line-result"><b>Đã nhận '+draft.length+' thẻ.</b> '+(ignored?'Bỏ qua '+ignored+' dòng không hợp lệ.':'Tất cả các dòng đều hợp lệ.')+'</div>'+
+ (ignored?'<ul class="quick-line-errors">'+parsed.ignoredLines.map(item=>'<li>Dòng '+item.line+': '+esc(item.reason)+'</li>').join('')+'</ul>':'');
+ $('#ai-results').scrollIntoView({behavior:'smooth',block:'start'});
+ notify('Đã phân tích '+draft.length+' dòng. Kiểm tra danh sách rồi nhấn Lưu tất cả.');
+}
 function aiPage(){
  return pageHead('Tạo flashcards tự động','Tạo thẻ từ file, văn bản hoặc ảnh. Không cần ChatGPT API.','<span class="pill">Offline · Free</span>')+
+ quickEntryPanel()+
  '<div class="ai-layout"><div class="panel ai-panel-v2"><div class="ai-banner"><span>✦</span><div><b>ReMind Auto Flashcards</b><small>Đọc tài liệu, trích ý chính và gợi ý câu hỏi – đáp án.</small></div></div>'+
  '<div class="form-grid"><label>Môn học<select id="ai-subject">'+SUBJECTS.map(s=>'<option>'+esc(s.name)+'</option>').join('')+'</select></label><label>Lưu vào bộ thẻ<select id="ai-target-deck">'+data.decks.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select></label></div>'+
  '<div class="form-grid"><label>Số lượng thẻ<select id="ai-count">'+[5,10,15,20,30,40,50].map(n=>'<option '+(n===10?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label>Phương pháp tạo<select id="generator-mode"><option value="offline">Tự động offline – miễn phí</option><option value="ollama">AI mã nguồn mở – Ollama local</option></select></label></div>'+
@@ -405,10 +434,46 @@ function openCardModal(cardId){
  '<form id="card-form"><label>Bộ thẻ<select class="field" id="edit-card-deck">'+data.decks.map(d=>'<option value="'+d.id+'" '+(c.deckId===d.id?'selected':'')+'>'+esc(d.icon)+' '+esc(d.name)+'</option>').join('')+'</select></label>'+
  '<label>Mặt trước – Câu hỏi<textarea class="field" id="edit-card-question" rows="3" required>'+esc(c.question)+'</textarea></label>'+
  '<label>Mặt sau – Đáp án<textarea class="field" id="edit-card-answer" rows="4" required>'+esc(c.answer)+'</textarea></label>'+
+ '<label>Chương<input class="field" id="edit-card-chapter" maxlength="100" value="'+esc(c.chapter||'')+'" placeholder="Ví dụ: Chương 2 – Nhiệt học"></label>'+
  '<label>Tags (ngăn cách bằng dấu phẩy)<input class="field" id="edit-card-tags" value="'+esc((c.tags||[]).join(', '))+'"></label>'+
+ '<label>Kiểu thẻ<select class="field" id="edit-card-mode"><option value="flashcard">Flashcard thông thường</option><option value="mcq">Trắc nghiệm nhiều lựa chọn</option><option value="cloze">Điền khuyết</option><option value="tf">Đúng / Sai</option></select></label>'+
+ '<div id="manual-mode-fields"></div>'+
  '<div class="form-grid">'+imageField('question-image','Ảnh ở mặt trước')+imageField('answer-image','Ảnh ở mặt sau')+'</div>'+
  '<div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Hủy</button><button class="primary-btn">Lưu flashcard</button></div></form></div>';
  document.body.appendChild(modal);
+ const modeSelect=modal.querySelector('#edit-card-mode');
+ const modeFields=modal.querySelector('#manual-mode-fields');
+ modeSelect.value=['flashcard','mcq','cloze','tf'].includes(c.preferredMode)?c.preferredMode:'flashcard';
+ const modeValues={
+  mcq:(Array.isArray(c.choices)?c.choices:[]).join('\\n'),
+  cloze:c.clozeText||'',
+  tfStatement:c.tfStatement||'',
+  tfAnswer:c.tfAnswer||'Đúng'
+ };
+ function rememberModeFields(){
+  const choices=modal.querySelector('#edit-card-choices');
+  const cloze=modal.querySelector('#edit-card-cloze');
+  const statement=modal.querySelector('#edit-card-statement');
+  const answer=modal.querySelector('#edit-card-tf-answer');
+  if(choices)modeValues.mcq=choices.value;
+  if(cloze)modeValues.cloze=cloze.value;
+  if(statement)modeValues.tfStatement=statement.value;
+  if(answer)modeValues.tfAnswer=answer.value;
+ }
+ function renderModeFields(){
+  const mode=modeSelect.value;
+  if(mode==='mcq'){
+   modeFields.innerHTML='<div class="manual-type-box"><b>Các lựa chọn trắc nghiệm</b><p class="sub">Mỗi dòng là một lựa chọn. Phải có từ 2 đến 5 lựa chọn và một lựa chọn phải trùng chính xác với đáp án ở Mặt sau.</p><textarea class="field" id="edit-card-choices" rows="5" placeholder="A. ...\\nB. ...\\nC. ...\\nD. ...">'+esc(modeValues.mcq)+'</textarea></div>';
+  }else if(mode==='cloze'){
+   modeFields.innerHTML='<div class="manual-type-box"><b>Câu có chỗ trống</b><p class="sub">Nhập câu đầy đủ và đặt vị trí cần điền bằng ít nhất 3 dấu gạch dưới hoặc {{blank}}. Đáp án ở Mặt sau là phần còn thiếu.</p><textarea class="field" id="edit-card-cloze" rows="3" placeholder="Ví dụ: Định luật Boyle: pV = ______">'+esc(modeValues.cloze)+'</textarea></div>';
+  }else if(mode==='tf'){
+   modeFields.innerHTML='<div class="manual-type-box"><b>Mệnh đề cần đánh giá</b><textarea class="field" id="edit-card-statement" rows="3" placeholder="Nhập một nhận định để người học chọn Đúng hoặc Sai">'+esc(modeValues.tfStatement)+'</textarea><label>Đáp án đúng<select class="field" id="edit-card-tf-answer"><option value="Đúng" '+(modeValues.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(modeValues.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label><p class="sub">Mặt sau vẫn dùng làm phần giải thích / kiến thức đúng.</p></div>';
+  }else{
+   modeFields.innerHTML='<p class="notice manual-type-hint">Flashcard thông thường: người học đọc câu hỏi, tự trả lời rồi lật thẻ để xem đáp án.</p>';
+  }
+ }
+ modeSelect.addEventListener('change',()=>{rememberModeFields();renderModeFields()});
+ renderModeFields();
  const close=()=>{modal.remove();pendingImage=null;pendingAnswerImage=null};
  modal.querySelector('#close-modal').onclick=modal.querySelector('#cancel-modal').onclick=close;
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
@@ -420,7 +485,31 @@ function openCardModal(cardId){
  bindImage('question-image','front');bindImage('answer-image','back');
  modal.querySelector('#card-form').onsubmit=e=>{
   e.preventDefault();
-  const obj={id:c.id||uid(),deckId:modal.querySelector('#edit-card-deck').value,question:modal.querySelector('#edit-card-question').value.trim(),answer:modal.querySelector('#edit-card-answer').value.trim(),tags:modal.querySelector('#edit-card-tags').value.split(',').map(x=>x.trim()).filter(Boolean),image:pendingImage,answerImage:pendingAnswerImage,createdAt:c.createdAt||now(),dueAt:c.dueAt||now(),interval:c.interval||0,ease:c.ease||2.5,reps:c.reps||0,lapses:c.lapses||0};
+  rememberModeFields();
+  const question=modal.querySelector('#edit-card-question').value.trim();
+  const answer=modal.querySelector('#edit-card-answer').value.trim();
+  const preferredMode=modeSelect.value;
+  const special={choices:null,clozeText:'',tfStatement:'',tfAnswer:''};
+  if(preferredMode==='mcq'){
+   const choices=modeValues.mcq.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean);
+   const unique=[...new Map(choices.map(value=>[normalizeAnswer(value),value])).values()];
+   if(unique.length<2||unique.length>5||!unique.some(value=>normalizeAnswer(value)===normalizeAnswer(answer))){
+    notify('Trắc nghiệm cần 2–5 lựa chọn; một lựa chọn phải trùng với đáp án ở Mặt sau.');return;
+   }
+   special.choices=unique;
+  }else if(preferredMode==='cloze'){
+   if(!/(?:_{3,}|\\{\\{blank\\}\\})/i.test(modeValues.cloze)){
+    notify('Câu điền khuyết phải có chỗ trống bằng ___ hoặc {{blank}}.');return;
+   }
+   special.clozeText=modeValues.cloze.trim();
+  }else if(preferredMode==='tf'){
+   if(!modeValues.tfStatement.trim()){
+    notify('Hãy nhập mệnh đề cần đánh giá Đúng / Sai.');return;
+   }
+   special.tfStatement=modeValues.tfStatement.trim();
+   special.tfAnswer=modeValues.tfAnswer;
+  }
+  const obj={id:c.id||uid(),deckId:modal.querySelector('#edit-card-deck').value,question,answer,chapter:modal.querySelector('#edit-card-chapter').value.trim(),tags:modal.querySelector('#edit-card-tags').value.split(',').map(x=>x.trim()).filter(Boolean),preferredMode,choices:special.choices,clozeText:special.clozeText,tfStatement:special.tfStatement,tfAnswer:special.tfAnswer,image:pendingImage,answerImage:pendingAnswerImage,createdAt:c.createdAt||now(),dueAt:c.dueAt||now(),interval:c.interval||0,ease:c.ease||2.5,reps:c.reps||0,lapses:c.lapses||0};
   if(existing)Object.assign(existing,obj);else data.cards.unshift(obj);
   save();close();render();notify(existing?'Đã cập nhật flashcard.':'Đã thêm flashcard.');
  };
@@ -552,6 +641,11 @@ function makeQuiz(card,mode){
  const selectedIds=session?.cards?.map(id=>data.cards.find(c=>c.id===id)?.deckId).filter(Boolean)||[card.deckId];
  const pool=data.cards.filter(c=>c.id!==card.id&&selectedIds.includes(c.deckId)&&normalizeAnswer(c.answer)!==normalizeAnswer(card.answer));
  if(mode==='mcq'){
+  const authoredChoices=Array.isArray(card.choices)?card.choices.map(value=>String(value||'').trim()).filter(Boolean):[];
+  const uniqueAuthored=[...new Map(authoredChoices.map(value=>[normalizeAnswer(value),value])).values()];
+  if(uniqueAuthored.length>=2&&uniqueAuthored.some(value=>normalizeAnswer(value)===normalizeAnswer(card.answer))){
+   return {mode,question:card.question,choices:shuffle(uniqueAuthored),correct:card.answer};
+  }
   const deck=data.decks.find(d=>d.id===card.deckId);
   const same=pool.filter(c=>c.deckId===card.deckId);
   const sameSubject=pool.filter(c=>c.deckId!==card.deckId&&data.decks.find(d=>d.id===c.deckId)?.subject===deck?.subject);
@@ -568,12 +662,20 @@ function makeQuiz(card,mode){
   return {mode,question:card.question,choices,correct:card.answer};
  }
  if(mode==='tf'){
+  if(card.tfStatement&&['Đúng','Sai'].includes(card.tfAnswer)){
+   return {mode,question:card.question,statement:card.tfStatement,correct:card.tfAnswer,isTrue:card.tfAnswer==='Đúng',correctAnswer:card.answer};
+  }
   const falseAnswer=makeFalseStatement(card.answer);
   if(!falseAnswer)return makeQuiz(card,'cloze');
   const isTrue=Math.random()>=.5;
   return {mode,question:card.question,statement:isTrue?card.answer:falseAnswer,correct:isTrue?'Đúng':'Sai',isTrue,correctAnswer:card.answer};
  }
  if(mode==='cloze'){
+  if(card.clozeText&&/(?:_{3,}|\\{\\{blank\\}\\})/i.test(card.clozeText)){
+   const blank=card.clozeText.replace(/(?:_{3,}|\\{\\{blank\\}\\})/i,'________');
+   const full=card.clozeText.replace(/(?:_{3,}|\\{\\{blank\\}\\})/i,card.answer);
+   return {mode,question:card.question,blank,correct:card.answer,full};
+  }
   const words=card.answer.match(/[\p{L}\d][\p{L}\d-]{2,}/gu)||[];
   const candidates=words.filter(w=>w.length>=4&&!/^(trong|được|không|chất|phản|ứng|những|thành|phần|hoặc|với|của|các|một|như|đây|này)$/i.test(w));
   const token=candidates.sort((a,b)=>b.length-a.length)[0];
@@ -1010,6 +1112,8 @@ function bindPage(){
   on('cloze-answer','keydown',e=>{if(e.key==='Enter')chooseQuizAnswer(e.target.value)});
  }
  if(page==='ai'){
+  on('parse-quick-lines','click',parseQuickLines);
+  on('manual-add-card','click',()=>openCardModal(null));
   on('choose-file','click',async()=>{
    try{
     const f=await window.remindAPI.selectDocument();
