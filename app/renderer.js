@@ -85,7 +85,7 @@ function notify(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classL
 function due(){return data.cards.filter(c=>Number(c.dueAt||0)<=now()).sort((a,b)=>(a.dueAt||0)-(b.dueAt||0))}
 function today(){return data.logs.filter(l=>l.reviewedAt>=dayStart())}
 function deckName(id){return data.decks.find(d=>d.id===id)?.name||'Bộ thẻ'}
-function streak(){let n=0,d=new Date(),days=new Set(data.logs.map(x=>new Date(x.reviewedAt).toDateString()));while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){let n=0,d=new Date(),days=new Set(data.logs.map(x=>new Date(x.reviewedAt).toDateString())),used=false;while(true){if(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1);continue;}if(!used&&n>0&&(data.inventory?.streakShield||0)>0){data.inventory.streakShield--;used=true;d.setDate(d.getDate()-1);save();continue;}break;}return n}
 function accuracy(){return today().length?Math.round(today().filter(x=>x.rating!=='again'&&x.correct!==false).length/today().length*100):0}
 function getSelectedDeckIds(){const saved=data.studyPrefs.selectedDeckIds;if(saved===null||saved===undefined)return data.decks.map(d=>d.id);return saved.filter(id=>data.decks.some(d=>d.id===id))}
 function deckCards(ids){return data.cards.filter(c=>ids.includes(c.deckId))}
