@@ -56,15 +56,19 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-v2-advanced-study'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.8.0
-          name: ReMind 2.8.0
+          tag_name: v2.9.0
+          name: ReMind 2.9.0
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 2.8.0 for Windows x64.
+            ReMind 2.9.0 for Windows x64.
+
+Includes all ReMind 2.8.0 features plus new quick-entry formats for true/false, multi-statement true/false, cloze blanks (up to 3 words), shuffled four-choice quizzes, and bulk flashcard deletion.
 
             Includes:
-            - Line-based flashcard input using `-Question -Answer -Chapter`.
-            - Manual entry for Flashcard, Multiple Choice, Cloze, and True/False cards.
-            - Preview and validation before saving cards.
+            - Selectable line-based flashcard, true/false, multi-statement true/false, cloze, and multiple-choice input.
+            - Manual entry for Flashcard, Multiple Choice, Cloze, True/False, and multi-statement True/False cards.
+            - Answer key setup and validation before saving cards; answer keys are hidden until the learner submits an answer.
+            - Shuffle of the four multiple-choice options on each quiz display.
+            - Multi-select bulk flashcard deletion.
           files: release/*.exe
           make_latest: true
