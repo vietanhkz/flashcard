@@ -49,3 +49,32 @@ test('all 15 Special trees render five distinct evolutionary stages',()=>{
  }
  assert.equal(rendered,75);
 });
+
+test('tree rarity tiers use the new 3/5/7/9/11 stage progression',()=>{
+ const trees=sandbox.window.ReMindExpansionData.trees;
+ const expected={'Thường':{count:20,stages:3},'Đặc biệt':{count:15,stages:5},'Hiếm':{count:17,stages:7},'Sử thi':{count:12,stages:9},'Huyền thoại':{count:6,stages:11}};
+ for(const [rarity,rule] of Object.entries(expected)){
+  const group=trees.filter(tree=>tree.rarity===rarity);
+  assert.equal(group.length,rule.count,rarity+' species count');
+  assert.ok(group.every(tree=>tree.stages===rule.stages),rarity+' stage count');
+ }
+ assert.equal(trees.reduce((sum,tree)=>sum+tree.stages,0),428);
+});
+
+test('startup migrates old tree stages proportionally and remains idempotent',()=>{
+ const rare=sandbox.window.ReMindExpansionData.trees.find(tree=>tree.rarity==='Hiếm');
+ delete data.treeStageSchema;
+ data.activeTree={speciesId:rare.id,exp:175,stage:6,plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};
+ data.treeCollection[rare.id]={discoveredAt:123,unlockedStages:[1,2,3,4,5,6]};
+ data.treeGarden=[{speciesId:rare.id,stage:6,exp:175,seedPrice:rare.seedPrice,effectId:'normal',effectMultiplier:1,status:'harvested'}];
+ extension.onStartup();
+ assert.equal(data.treeStageSchema,2);
+ assert.equal(data.activeTree.exp,175);
+ assert.equal(data.activeTree.stage,4);
+ assert.equal(data.activeTree.completionRewardClaimed,false);
+ assert.deepEqual(Array.from(data.treeCollection[rare.id].unlockedStages),[1,2,3,4]);
+ assert.equal(data.treeGarden[0].stage,4);
+ extension.onStartup();
+ assert.deepEqual(Array.from(data.treeCollection[rare.id].unlockedStages),[1,2,3,4]);
+ assert.equal(data.activeTree.stage,4);
+});

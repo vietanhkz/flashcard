@@ -1,4 +1,14 @@
-# ReMind 3.2.6 | Smart Learning Desktop
+# ReMind 3.2.7 | Smart Learning Desktop
+
+## Bản cập nhật 3.2.7
+
+- Rút gọn giai đoạn phát triển cây: Thường 3, Đặc biệt 5, Hiếm 7, Sử thi 9 và Huyền thoại 11.
+- Tổng danh mục giảm từ 605 xuống 428 trạng thái phát triển.
+- Cập nhật tên các giai đoạn trong Bộ sưu tập cây và Vườn cây.
+- Chuyển đổi tiến trình đã lưu một lần theo EXP và tỷ lệ giai đoạn cũ, tránh tự đánh dấu cây chưa đủ EXP thành trưởng thành.
+- Giữ nguyên tổng EXP trưởng thành, giá hạt giống, phần thưởng, tên cây và hiệu ứng cây.
+- Danh mục cây đã cập nhật tại [TREE_CATALOG.md](TREE_CATALOG.md).
+
 
 ## Bản cập nhật 3.2.6
 

@@ -1,17 +1,17 @@
 # ReMind — Danh mục 70 loài cây và các giai đoạn phát triển
 
-Tài liệu được đồng bộ từ `app/gamification-data.js` và hàm `stageNames()` trong `app/gamification.js`.
+Được đồng bộ từ `app/gamification-data.js` và `stageNames()` trong `app/gamification.js`.
 
-## Tổng quan
+## Tổng quan cấp bậc
 
-| Cấp bậc | Số loài | Giai đoạn mỗi loài | Trạng thái |
+| Cấp bậc | Số loài | Giai đoạn mỗi cây | Tổng trạng thái |
 |---|---:|---:|---:|
 | Thường | 20 | 3 | 60 |
 | Đặc biệt | 15 | 5 | 75 |
-| Hiếm | 17 | 10 | 170 |
-| Sử thi | 12 | 15 | 180 |
-| Huyền thoại | 6 | 20 | 120 |
-| **Tổng** | **70** | — | **605** |
+| Hiếm | 17 | 7 | 119 |
+| Sử thi | 12 | 9 | 108 |
+| Huyền thoại | 6 | 11 | 66 |
+| **Tổng** | **70** | — | **428** |
 
 ## Thường — 20 loài, 3 giai đoạn mỗi loài
 
@@ -72,7 +72,7 @@ Tài liệu được đồng bộ từ `app/gamification-data.js` và hàm `stag
 4. Cây phát triển
 5. Trưởng thành
 
-## Hiếm — 17 loài, 10 giai đoạn mỗi loài
+## Hiếm — 17 loài, 7 giai đoạn mỗi loài
 
 | STT | Loài cây |
 |---:|---|
@@ -101,13 +101,10 @@ Tài liệu được đồng bộ từ `app/gamification-data.js` và hàm `stag
 3. Ra rễ
 4. Mầm nhú
 5. Chồi non
-6. Thân non
-7. Phân cành
-8. Tán nhỏ
-9. Ra nụ
-10. Trưởng thành
+6. Tán phát triển
+7. Trưởng thành Hiếm
 
-## Sử thi — 12 loài, 15 giai đoạn mỗi loài
+## Sử thi — 12 loài, 9 giai đoạn mỗi loài
 
 | STT | Loài cây |
 |---:|---|
@@ -131,18 +128,12 @@ Tài liệu được đồng bộ từ `app/gamification-data.js` và hàm `stag
 3. Rễ mầm
 4. Mầm nhú
 5. Chồi đầu tiên
-6. Lá non
-7. Thân non
-8. Cành đầu tiên
-9. Tán sơ khai
-10. Thân vững
-11. Phân nhánh
-12. Tán rộng
-13. Kết nụ
-14. Nở hoa / lộ đặc trưng
-15. Trưởng thành Sử thi
+6. Thân non
+7. Tán rộng
+8. Nở hoa / lộ đặc trưng
+9. Trưởng thành Sử thi
 
-## Huyền thoại — 6 loài, 20 giai đoạn mỗi loài
+## Huyền thoại — 6 loài, 11 giai đoạn mỗi loài
 
 | STT | Loài cây |
 |---:|---|
@@ -161,20 +152,11 @@ Tài liệu được đồng bộ từ `app/gamification-data.js` và hàm `stag
 4. Chồi ma lực
 5. Mầm huyền ảo
 6. Lá đầu tiên
-7. Thân non
-8. Cành đầu tiên
-9. Tán sơ khai
-10. Thân vững
-11. Phân nhánh
-12. Tán mở rộng
-13. Kết nụ
-14. Nở hoa đầu tiên
-15. Thân cổ thụ
-16. Tán huy hoàng
-17. Ánh sáng nội tại
-18. Hiệu ứng đặc trưng
-19. Cây gần hoàn thiện
-20. Trưởng thành Huyền thoại
+7. Thân vững
+8. Tán mở rộng
+9. Ánh sáng nội tại
+10. Hiệu ứng đặc trưng
+11. Trưởng thành Huyền thoại
 
 
-> Lưu ý: tên loài, cấp bậc và số giai đoạn lấy nguyên trạng từ dữ liệu của ReMind. Thứ tự tên cây được giữ theo danh mục trong mã nguồn.
+> Tổng EXP trưởng thành, giá hạt giống và phần thưởng của từng cây không thay đổi. Chỉ số giai đoạn được rút gọn; EXP cần cho mỗi lần lên giai đoạn được tính lại theo số giai đoạn mới.

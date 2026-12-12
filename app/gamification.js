@@ -28,8 +28,11 @@ function effectLabel(t){const e=effectOf(t);return '<span class="tree-effect-tag
 function treeEffectOdds(){return '<section class="tree-odds-panel panel"><div class="section-head"><div><h3>✨ Tỷ lệ hiệu ứng khi gieo hạt</h3><p>Mỗi cây chỉ nhận một hiệu ứng duy nhất. Kết quả được quyết định ngay khi gieo.</p></div><span class="pill">100%</span></div><div class="tree-odds-grid">'+TREE_EFFECTS.map(e=>'<div class="tree-odds-row"><span class="tree-odds-name effect-'+e.color+'">'+e.icon+' '+e.name+'</span><b>'+String(e.chance).replace('.',',')+'%</b><small>'+e.detail+'</small></div>').join('')+'</div><p class="tree-odds-note">Rainbow chỉ nhân giá bán ×100. Các hiệu ứng khoáng vật nhân giá trị cây và thưởng trưởng thành. Héo giảm 50% EXP nhận được; Chết không thể phát triển hoặc bán.</p></section>'}
 const record=id=>{if(!data.treeCollection[id])data.treeCollection[id]={discoveredAt:0,unlockedStages:[]};return data.treeCollection[id]};
 function discover(id){const r=record(id);if(!r.discoveredAt)r.discoveredAt=now()}
-function stageNames(s){if(s.rarity==='Thường')return ['Hạt giống','Mầm non','Cây trưởng thành'];if(s.rarity==='Đặc biệt')return ['Hạt giống','Nảy mầm','Cây non','Cây phát triển','Trưởng thành'];if(s.rarity==='Hiếm')return ['Hạt giống','Nứt vỏ','Ra rễ','Mầm nhú','Chồi non','Thân non','Phân cành','Tán nhỏ','Ra nụ','Trưởng thành'];if(s.rarity==='Sử thi')return ['Hạt giống quý','Nứt vỏ','Rễ mầm','Mầm nhú','Chồi đầu tiên','Lá non','Thân non','Cành đầu tiên','Tán sơ khai','Thân vững','Phân nhánh','Tán rộng','Kết nụ','Nở hoa / lộ đặc trưng','Trưởng thành Sử thi'];return ['Hạt giống cổ xưa','Nứt vỏ','Rễ ánh sáng','Chồi ma lực','Mầm huyền ảo','Lá đầu tiên','Thân non','Cành đầu tiên','Tán sơ khai','Thân vững','Phân nhánh','Tán mở rộng','Kết nụ','Nở hoa đầu tiên','Thân cổ thụ','Tán huy hoàng','Ánh sáng nội tại','Hiệu ứng đặc trưng','Cây gần hoàn thiện','Trưởng thành Huyền thoại']}
-function unlock(s,n){if(!s)return;const r=record(s.id),set=new Set(r.unlockedStages||[]);discover(s.id);for(let i=1;i<=Math.min(s.stages,n);i++)set.add(i);r.unlockedStages=[...set].sort((a,b)=>a-b)}
+function stageNames(s){if(s.rarity==='Thường')return ['Hạt giống','Mầm non','Cây trưởng thành'];if(s.rarity==='Đặc biệt')return ['Hạt giống','Nảy mầm','Cây non','Cây phát triển','Trưởng thành'];if(s.rarity==='Hiếm')return ['Hạt giống','Nứt vỏ','Ra rễ','Mầm nhú','Chồi non','Tán phát triển','Trưởng thành Hiếm'];if(s.rarity==='Sử thi')return ['Hạt giống quý','Nứt vỏ','Rễ mầm','Mầm nhú','Chồi đầu tiên','Thân non','Tán rộng','Nở hoa / lộ đặc trưng','Trưởng thành Sử thi'];return ['Hạt giống cổ xưa','Nứt vỏ','Rễ ánh sáng','Chồi ma lực','Mầm huyền ảo','Lá đầu tiên','Thân vững','Tán mở rộng','Ánh sáng nội tại','Hiệu ứng đặc trưng','Trưởng thành Huyền thoại']}
+const TREE_STAGE_SCHEMA=2,LEGACY_STAGE_COUNTS={'Thường':3,'Đặc biệt':5,'Hiếm':10,'Sử thi':15,'Huyền thoại':20};
+function stageFromExp(s,exp){if(!s)return 1;const total=Math.min(s.expTotal,Math.max(0,Number(exp)||0)),step=s.expTotal/(s.stages-1);return Math.min(s.stages,Math.floor(total/step)+1)}
+function mapLegacyStage(s,stage){const oldMax=LEGACY_STAGE_COUNTS[s.rarity]||s.stages,oldStage=Math.max(1,Math.min(oldMax,Number(stage)||1));return Math.min(s.stages,Math.round((oldStage-1)*(s.stages-1)/Math.max(1,oldMax-1))+1)}
+function unlock(s,n){if(!s)return;const r=record(s.id),set=new Set((r.unlockedStages||[]).map(Number).filter(v=>Number.isInteger(v)&&v>=1&&v<=s.stages));discover(s.id);for(let i=1;i<=Math.min(s.stages,n);i++)set.add(i);r.unlockedStages=[...set].sort((a,b)=>a-b)}
 function pageBanner(title,description,theme){
  return '<header class="world-page-head world-'+theme+'"><div><span class="world-page-kicker">REMIND · KNOWLEDGE WORLD</span><h2>'+esc(title)+'</h2><p>'+esc(description)+'</p></div><span class="world-page-symbol">✦</span></header>';
 }
@@ -123,7 +126,7 @@ function treeXp(amount){
  if(!s||amount<=0||effectOf(t).id==='dead')return;
  if(effectOf(t).id==='withered')amount*=0.5;
  t.exp=Math.min(s.expTotal,Math.max(0,+t.exp||0)+amount);
- const step=s.expTotal/(s.stages-1),n=Math.min(s.stages,Math.floor(t.exp/step)+1);
+ const n=stageFromExp(s,t.exp);
  if(n>t.stage)notify('🌳 '+s.name+' đã phát triển: '+stageNames(s)[n-1]);
  t.stage=n;
  unlock(s,n);
@@ -172,9 +175,9 @@ function gardenPage(){
  (data.activeTree?activeTree():'<div class="empty">Chưa có cây đang trồng. Hãy gieo hạt trong Túi đồ.</div>')+
  '<section class="shop-section"><h3>🌳 Lịch sử cây đã thu hoạch ('+history.length+')</h3><div class="tree-card-grid">'+
  (history.map(t=>{
-  const s=tree(t.speciesId),base=Math.max(0,Math.round(Number(t.seedPrice)||(s&&s.seedPrice)||0)),effect=effectOf(t),value=Math.round(base*effect.multiplier),sold=t.status==='sold'||!!t.soldAt,dead=t.status==='dead'||effect.id==='dead';
+  const s=tree(t.speciesId),base=Math.max(0,Math.round(Number(t.seedPrice)||(s&&s.seedPrice)||0)),effect=effectOf(t),value=Math.round(base*effect.multiplier),sold=t.status==='sold'||!!t.soldAt,dead=t.status==='dead'||effect.id==='dead';const displayStage=s?(Number.isFinite(Number(t.exp))?stageFromExp(s,t.exp):mapLegacyStage(s,t.stage)):Math.max(1,Number(t.stage)||1);
   const sale=sold?'<div class="tree-sale-info tree-sold-tag">✓ Đã bán · hệ số cuối ×'+Number(t.saleMultiplier||0).toFixed(2)+' · Nhận '+Number(t.salePrice||0).toLocaleString('vi-VN')+' xu</div>':(dead?'<div class="tree-sale-info tree-dead-tag">☠️ Cây đã chết · Không thể bán</div>':'<button class="tree-sale-button" data-sell-tree="'+esc(t.id)+'">Bán cây · hệ số thị trường ×1,50–×10,00</button>');
-  return '<article class="tree-card panel"><div class="tree-card-art">'+treeArt(s,t.stage,false)+'</div><h3 class="tree-name effect-'+effect.color+'">'+esc(s?.name||t.name)+'</h3>'+effectLabel(t)+'<span class="rarity-tag">'+esc(t.rarity)+'</span><small>'+t.stage+'/'+(s?.stages||t.stage)+' giai đoạn · '+t.exp+' EXP</small><small>Giá trị cây: '+value.toLocaleString('vi-VN')+' xu</small><small>Gieo '+dateText(t.plantedAt)+' · Chặt '+dateText(t.harvestedAt)+'</small>'+(t.completionRewardClaimed?'<small>Thưởng trưởng thành: +'+Number(t.completionReward||0).toLocaleString('vi-VN')+' xu</small>':'')+sale+'</article>';
+  return '<article class="tree-card panel"><div class="tree-card-art">'+treeArt(s,displayStage,false)+'</div><h3 class="tree-name effect-'+effect.color+'">'+esc(s?.name||t.name)+'</h3>'+effectLabel(t)+'<span class="rarity-tag">'+esc(t.rarity)+'</span><small>'+displayStage+'/'+(s?.stages||displayStage)+' giai đoạn · '+t.exp+' EXP</small><small>Giá trị cây: '+value.toLocaleString('vi-VN')+' xu</small><small>Gieo '+dateText(t.plantedAt)+' · Chặt '+dateText(t.harvestedAt)+'</small>'+(t.completionRewardClaimed?'<small>Thưởng trưởng thành: +'+Number(t.completionReward||0).toLocaleString('vi-VN')+' xu</small>':'')+sale+'</article>';
  }).join('')||'<p class="empty">Chưa có cây được thu hoạch.</p>')+'</div></section>';
 }function collectionPage(){const all=trees(),discovered=all.filter(x=>data.treeCollection[x.id]?.discoveredAt).length,unlocked=all.reduce((n,x)=>n+(data.treeCollection[x.id]?.unlockedStages||[]).length,0),total=all.reduce((n,x)=>n+x.stages,0),s=tree(selectedTree);let detail='';if(s){const r=data.treeCollection[s.id]||{},open=r.unlockedStages||[];detail='<section class="tree-detail panel"><button class="text-btn" data-tree-close>← Đóng chi tiết</button><div class="tree-detail-hero">'+treeArt(s,open.includes(s.stages)?s.stages:1,!r.discoveredAt)+'<div><span class="rarity-tag">'+s.rarity+'</span><h2>'+esc(s.name)+'</h2><p>'+s.stages+' giai đoạn · '+s.expTotal+' EXP để trưởng thành</p><p>Đã mở '+open.length+'/'+s.stages+' trạng thái.</p></div></div><div class="tree-stage-grid">'+Array.from({length:s.stages},(_,i)=>{const n=i+1,ok=open.includes(n);return '<article class="tree-stage '+(ok?'unlocked':'locked')+'"><div>'+treeArt(s,ok?n:1,!ok)+'</div><b>Giai đoạn '+n+'</b><small>'+(ok?stageNames(s)[n-1]:'Chưa mở khóa')+'</small></article>'}).join('')+'</div></section>'}const filters=['Tất cả','Thường','Đặc biệt','Hiếm','Sử thi','Huyền thoại'];return pageBanner('Bộ sưu tập cây','70 loài cây · 605 trạng thái phát triển · Khám phá từng cấp độ hiếm.','collection')+'<div class="compendium-stats"><div><b>'+discovered+'/70</b><small>Loài đã khám phá</small></div><div><b>'+unlocked+'/'+total+'</b><small>Trạng thái mở khóa</small></div><div><b>'+Math.floor(unlocked/Math.max(1,total)*100)+'%</b><small>Hoàn thành</small></div></div>'+detail+'<div class="tree-filter-row">'+filters.map(x=>'<button class="filter-chip '+(filter===x?'active':'')+'" data-tree-filter="'+x+'">'+x+'</button>').join('')+'</div><div class="tree-card-grid">'+all.filter(x=>filter==='Tất cả'||x.rarity===filter).map(x=>{const r=data.treeCollection[x.id]||{},seen=!!r.discoveredAt;return '<button class="tree-card panel '+(seen?'':'tree-locked')+'" data-tree-details="'+x.id+'"><div class="tree-card-art">'+treeArt(x,seen?x.stages:1,!seen)+'</div><h3>'+(seen?esc(x.name):'???')+'</h3><span class="rarity-tag">'+x.rarity+'</span><small>'+(r.unlockedStages||[]).length+'/'+x.stages+' trạng thái</small></button>'}).join('')+'</div><section class="achievement-panel panel"><h3>🏆 Thành tựu</h3><div class="achievement-grid"><span>'+(discovered>=10?'✓':'○')+' Khám phá 10 loài</span><span>'+(data.treeGarden.length>=10?'✓':'○')+' Chặt 10 cây</span><span>'+(all.filter(x=>x.rarity==='Hiếm'&&data.treeCollection[x.id]?.unlockedStages?.length===x.stages).length===17?'✓':'○')+' Hoàn thành cây Hiếm</span><span>'+(all.filter(x=>x.rarity==='Sử thi'&&data.treeCollection[x.id]?.unlockedStages?.length===x.stages).length===12?'✓':'○')+' Hoàn thành cây Sử thi</span><span>'+(all.filter(x=>x.rarity==='Huyền thoại'&&data.treeCollection[x.id]?.unlockedStages?.length===x.stages).length===6?'✓':'○')+' Thu thập Huyền thoại</span><span>'+(unlocked===total?'✓':'○')+' Hoàn thành 100%</span></div></section>'}
 function bank(){const seen=new Set(),out=[];for(const c of data.cards){const q=String(c.question||'').trim(),a=String(c.answer||'').trim(),key=q.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();if(q&&a&&key&&!seen.has(key)){seen.add(key);out.push(c)}}return out}
@@ -235,12 +238,26 @@ function onStartup(){
   if(t.soldAt)t.status='sold';
   if(t.completionRewardClaimed===undefined)t.completionRewardClaimed=!!(s&&Number(t.stage)>=s.stages);
  });
+ if(data.treeStageSchema!==TREE_STAGE_SCHEMA){
+  Object.entries(data.treeCollection).forEach(([id,entry])=>{
+   const species=tree(id);if(!species||!entry||typeof entry!=='object')return;
+   const oldStages=Array.isArray(entry.unlockedStages)?entry.unlockedStages:[];
+   entry.unlockedStages=[...new Set(oldStages.map(stage=>mapLegacyStage(species,stage)))].sort((a,b)=>a-b);
+  });
+  data.treeGarden.forEach(t=>{
+   const species=tree(t.speciesId);if(!species)return;
+   t.stage=Number.isFinite(Number(t.exp))?stageFromExp(species,t.exp):mapLegacyStage(species,t.stage);
+  });
+  data.treeStageSchema=TREE_STAGE_SCHEMA;
+ }
  const active=data.activeTree,s=active&&tree(active.speciesId);
  if(active&&!active.effectId){active.effectId='normal';active.effectMultiplier=1;}
  if(active&&active.effectMultiplier===undefined)active.effectMultiplier=effectOf(active).multiplier;
- if(s&&(Number(active.stage)>=s.stages||Number(active.exp)>=s.expTotal)&&!active.completionRewardClaimed){
-  active.stage=s.stages;active.exp=s.expTotal;
-  claimTreeCompletion(active,s,true);
+ if(s){
+  active.exp=Math.min(s.expTotal,Math.max(0,Number(active.exp)||0));
+  active.stage=stageFromExp(s,active.exp);
+  unlock(s,active.stage);
+  if(active.exp>=s.expTotal&&!active.completionRewardClaimed)claimTreeCompletion(active,s,true);
  }
  save();
 }return{knowledgeTreeMarkup,dailyMissionsMarkup,shopPage,buyItem,inventoryPage,gardenPage,collectionPage,challengePage,bindPage,onQuestionAnswered,onXpEarned:treeXp,onNavigate,onStartup,sellTree}
