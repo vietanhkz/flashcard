@@ -45,6 +45,7 @@ data.decks=Array.isArray(data.decks)?data.decks:[];
 data.cards=Array.isArray(data.cards)?data.cards:[];
 data.logs=Array.isArray(data.logs)?data.logs:[];
 data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});
+data.xp=Math.max(0,Number(data.xp)||0);
 data.decks.forEach((d,i)=>{
  if(!d.subject)d.subject=inferSubject(d.name);
  const s=subjectInfo(d.subject);
@@ -142,7 +143,7 @@ function overview(){
  const filtered=data.decks.filter(d=>activeSubject==='Tất cả'||d.subject===activeSubject);
  const recent=[...filtered].sort((a,b)=>(b.lastOpened||b.createdAt||0)-(a.lastOpened||a.createdAt||0)).slice(0,4);
  return '<div class="dashboard-layout"><div class="dash-main">'+
- '<section class="hero-banner"><div><div class="eyebrow">REMIND SMART LEARNING</div><h2>Ôn tập thông minh cùng ReMind</h2><p>Flashcard · Trắc nghiệm · Điền khuyết · Đúng / Sai · Trộn bộ thẻ</p></div><div class="hero-spark">✦</div></section>'+
+ '<section class="hero-banner"><div><div class="eyebrow">REMIND SMART LEARNING</div><h2>Ôn tập thông minh cùng ReMind</h2><p>Flashcard · Trắc nghiệm · Điền khuyết · Đúng / Sai · Trộn bộ thẻ</p></div><div class="hero-spark">✦</div></section>'+knowledgeTree()+
  subjectTiles()+
  '<div class="section-head"><div><h3>▤ Bộ thẻ của tôi</h3><p>'+(activeSubject==='Tất cả'?'Tất cả môn học':esc(activeSubject))+' · '+filtered.length+' bộ thẻ</p></div><button class="text-btn" data-go="cards">Xem tất cả →</button></div>'+
  '<div class="deck-grid-v2">'+(recent.map(deckCard).join('')||'<div class="empty">Chưa có bộ thẻ cho môn học này.</div>')+'</div>'+
@@ -152,6 +153,18 @@ function overview(){
  '</div><aside class="dash-rail">'+autoCreatePanel()+selectedDeckPanel()+
  '<div class="panel progress-panel"><div class="panel-title"><span>▥</span><h3>Thống kê học tập</h3></div><div class="progress-summary"><div class="donut" style="--pct:'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%"><b>'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%</b></div><div><b>Tiến độ chung</b><small>'+data.cards.filter(c=>c.reps>=2).length+' / '+data.cards.length+' thẻ đã học vững</small></div></div><div class="today-line"><span>▦ Lịch ôn hôm nay</span><b>'+due().length+' thẻ</b></div></div>'+statCards()+
  '</aside></div>';
+}
+function treeStage(){return Math.min(20,Math.floor((Number(data.xp)||0)/10)+1)}
+function treeSvg(stage){
+ const n=Math.min(10,Math.max(1,Math.ceil(stage/2)));let branches='',leaves='';
+ for(let i=0;i<n;i++){const y=118-i*8,spread=14+i*2;branches+='<path d="M80 '+y+' Q'+(80-spread)+' '+(y-9)+' '+(70-spread)+' '+(y-19)+' M80 '+y+' Q'+(80+spread)+' '+(y-9)+' '+(90+spread)+' '+(y-19)+'" stroke="#76523a" stroke-width="3" fill="none" stroke-linecap="round"/>';}
+ if(stage>=2){for(let i=0;i<Math.min(14,stage+1);i++){const x=27+(i%5)*27,y=52+Math.floor(i/5)*18;leaves+='<circle cx="'+x+'" cy="'+y+'" r="'+(10+Math.min(stage,8))+'" fill="'+(i%2?'#3b9b70':'#55b985')+'"/>';}}
+ return '<svg viewBox="0 0 160 160" role="img" aria-label="Cây Tri Thức giai đoạn '+stage+'"><ellipse cx="80" cy="145" rx="57" ry="8" fill="#c5dfd0"/><path d="M80 142 Q75 110 80 48" stroke="#805638" stroke-width="7" stroke-linecap="round" fill="none"/>'+branches+leaves+'</svg>';
+}
+function knowledgeTree(){
+ const stage=treeStage(),learned=data.cards.filter(c=>c.reps>=2).length,total=data.cards.length,xp=Number(data.xp)||0,xpInStage=xp%10;
+ const custom=data.treeStageImages&&data.treeStageImages[stage-1];
+ return '<section class="knowledge-tree panel"><div class="tree-copy"><div class="eyebrow">YOUR KNOWLEDGE GARDEN</div><h3>🌳 Cây Tri Thức</h3><p>Mỗi câu trả lời đúng giúp cây lớn thêm một chút.</p><div class="tree-level">Giai đoạn '+stage+' / 20 · '+xp+' XP</div><div class="tree-progress"><i style="width:'+(xpInStage*10)+'%"></i></div><small>'+xpInStage+' / 10 XP đến giai đoạn tiếp theo · '+learned+' / '+total+' thẻ đã học vững</small><button class="text-btn" data-go="settings">Quản lý hình thái cây →</button></div><div class="tree-art">'+(custom?'<img src="'+custom+'" alt="Cây Tri Thức">':treeSvg(stage))+'</div></section>';
 }
 function pageHead(title,desc,action){return '<div class="page-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+(action||'')+'</div>'}
 function cardsPage(){
@@ -335,6 +348,7 @@ function schedule(card,rating){
  card.interval=Math.min(365,Math.max(10/1440,interval));card.ease=ease;card.dueAt=now()+interval*DAY;card.lastReviewed=now();
 }
 function logAnswer(card,rating,correct){
+ if(correct===true)data.xp=(Number(data.xp)||0)+1;
  data.logs.push({id:uid(),cardId:card.id,rating,correct,reviewedAt:now()});
  if(correct===true)session.correct++;else if(correct===false)session.wrong++;
  session.done++;save();
