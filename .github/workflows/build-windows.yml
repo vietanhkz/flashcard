@@ -1,4 +1,4 @@
-name: Build ReMind for Windows
+name: Build ReMind 3.5.0 for Windows
 
 on:
   workflow_dispatch:
