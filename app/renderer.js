@@ -47,6 +47,7 @@ data.logs=Array.isArray(data.logs)?data.logs:[];
 data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});
 data.xp=Math.max(0,Number(data.xp)||0);
 data.coins=Math.max(0,Number(data.coins)||0);
+data.shopPrices=Object.assign({doubleGold:60,xp15:80,xp3:150,streakShield:100},data.shopPrices||{});
 data.inventory=Object.assign({doubleGold:0,xp15:0,xp3:0,streakShield:0},data.inventory||{});
 data.activeBoost=Object.assign({gold:1,xp:1},data.activeBoost||{});
 data.decks.forEach((d,i)=>{
@@ -196,10 +197,10 @@ function statsPage(){
  '<div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{const cards=data.cards.filter(c=>c.deckId===d.id),k=cards.filter(c=>c.reps>=2).length;return '<div class="deck-progress-row"><div class="meta"><span>'+esc(d.icon)+'</span><b>'+esc(d.name)+'</b><span>'+k+'/'+cards.length+' thẻ</span></div><div class="track"><div class="fill" style="width:'+(cards.length?k/cards.length*100:0)+'%;background:'+d.color+'"></div></div></div>'}).join('')+'</div>';
 }
 function shopPage(){
- const items=[{id:'doubleGold',name:'Nhân đôi vàng',desc:'Gấp 2 xu ở buổi ôn tập hoàn thành tiếp theo.',price:60,icon:'🪙'},{id:'xp15',name:'Tăng 1,5× XP',desc:'Nhân 1,5 XP cho mỗi câu đúng trong buổi tiếp theo.',price:80,icon:'✨'},{id:'xp3',name:'Tăng 3× XP',desc:'Nhân 3 XP cho mỗi câu đúng trong buổi tiếp theo.',price:150,icon:'⚡'},{id:'streakShield',name:'Bảo vệ chuỗi streak',desc:'Một lượt bảo vệ, dùng khi lỡ một ngày học.',price:100,icon:'🔥'}];
- return pageHead('Cửa hàng','Dùng xu nhận sau mỗi buổi ôn tập để mua vật phẩm.')+'<div class="shop-wallet panel"><div><small>SỐ DƯ HIỆN TẠI</small><strong>🪙 '+(data.coins||0)+' xu</strong></div><span>Hoàn thành một buổi ôn tập: +10 xu cơ bản</span></div><div class="shop-grid">'+items.map(it=>'<article class="shop-item panel"><div class="shop-icon">'+it.icon+'</div><h3>'+it.name+'</h3><p>'+it.desc+'</p><small>Đang có: '+(data.inventory[it.id]||0)+'</small><button class="primary-btn" data-buy="'+it.id+'" '+(data.coins<it.price?'disabled':'')+'>Mua · 🪙 '+it.price+'</button></article>').join('')+'</div>';
+ const items=[{id:'doubleGold',name:'Nhân đôi vàng',desc:'Gấp 2 xu ở buổi ôn tập hoàn thành tiếp theo.',basePrice:60,icon:'🪙'},{id:'xp15',name:'Tăng 1,5× XP',desc:'Nhân 1,5 XP cho mỗi câu đúng trong buổi tiếp theo.',basePrice:80,icon:'✨'},{id:'xp3',name:'Tăng 3× XP',desc:'Nhân 3 XP cho mỗi câu đúng trong buổi tiếp theo.',basePrice:150,icon:'⚡'},{id:'streakShield',name:'Bảo vệ chuỗi streak',desc:'Một lượt bảo vệ, dùng khi lỡ một ngày học.',basePrice:100,icon:'🔥'}];
+ return pageHead('Cửa hàng','Giá vật phẩm thay đổi ngẫu nhiên sau mỗi buổi ôn tập hoàn thành.')+'<div class="shop-wallet panel"><div><small>SỐ DƯ HIỆN TẠI</small><strong>🪙 '+(data.coins||0)+' xu</strong></div><span>Hoàn thành một buổi: +10 xu cơ bản · Giá dao động ±0–15 xu quanh giá gốc</span></div><div class="shop-grid">'+items.map(it=>{const price=Number(data.shopPrices[it.id]??it.basePrice);return '<article class="shop-item panel"><div class="shop-icon">'+it.icon+'</div><h3>'+it.name+'</h3><p>'+it.desc+'</p><small>Giá gốc: '+it.basePrice+' xu · Đang có: '+(data.inventory[it.id]||0)+'</small><button class="primary-btn" data-buy="'+it.id+'" '+(data.coins<price?'disabled':'')+'>Mua · 🪙 '+price+'</button></article>'}).join('')+'</div>';
 }
-function buyItem(id){const prices={doubleGold:60,xp15:80,xp3:150,streakShield:100},price=prices[id];if(!price||data.coins<price){notify('Bạn chưa đủ xu.');return;}data.coins-=price;data.inventory[id]=(data.inventory[id]||0)+1;save();render();notify('Đã mua vật phẩm.');}
+function buyItem(id){const prices={doubleGold:60,xp15:80,xp3:150,streakShield:100},price=Number(data.shopPrices?.[id]??prices[id]);if(!price||data.coins<price){notify('Bạn chưa đủ xu.');return;}data.coins-=price;data.inventory[id]=(data.inventory[id]||0)+1;save();render();notify('Đã mua vật phẩm.');}
 function activateSessionBoosts(){const inv=data.inventory;if(inv.doubleGold>0){data.activeBoost.gold=2;inv.doubleGold--;}if(inv.xp3>0){data.activeBoost.xp=3;inv.xp3--;}else if(inv.xp15>0){data.activeBoost.xp=1.5;inv.xp15--;}save();}
 function settingsPage(){
  return pageHead('Cài đặt','Tùy chỉnh trải nghiệm và sao lưu dữ liệu.')+
@@ -345,9 +346,16 @@ function renderStudy(){
  '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai'}[mode])+'</small></div></div>'+
  '<aside class="panel study-side"><h3>Tiến độ phiên học</h3><div class="study-score"><b>'+session.correct+'</b><small>Đúng</small><b>'+session.wrong+'</b><small>Sai</small></div><div class="guide-row"><b>'+esc(deckName(card.deckId))+'</b><small>'+esc(card.tags.join(' · '))+'</small></div><button class="text-btn" id="shuffle-remaining">⤨ Trộn phần còn lại</button></aside></div>';
 }
+function rerollShopPrices(){
+ const base={doubleGold:60,xp15:80,xp3:150,streakShield:100};
+ data.shopPrices=Object.fromEntries(Object.entries(base).map(([id,price])=>{
+  const change=Math.floor(Math.random()*16)*(Math.random()<0.5?-1:1);
+  return [id,Math.max(1,price+change)];
+ }));
+}
 function renderSessionSummary(){
  const total=session.correct+session.wrong,pct=total?Math.round(session.correct/total*100):0;
- if(!session.rewardGranted){const earned=Math.round(10*(Number(data.activeBoost?.gold)||1));data.coins=(Number(data.coins)||0)+earned;session.rewardGranted=true;data.activeBoost={gold:1,xp:1};save();session.goldEarned=earned;}
+ if(!session.rewardGranted){const earned=Math.round(10*(Number(data.activeBoost?.gold)||1));data.coins=(Number(data.coins)||0)+earned;rerollShopPrices();session.rewardGranted=true;data.activeBoost={gold:1,xp:1};save();session.goldEarned=earned;}
  return '<div class="session-summary"><div class="summary-icon">🎉</div><div class="eyebrow">SESSION COMPLETED</div><h2>Hoàn thành phiên ôn tập!</h2><p>Bạn đã hoàn thành '+session.done+' thẻ.</p><div class="summary-stats"><div><b>'+session.correct+'</b><small>Đúng</small></div><div><b>'+session.wrong+'</b><small>Sai</small></div><div><b>'+pct+'%</b><small>Chính xác</small></div></div><div class="reward-earned">🪙 +'+(session.goldEarned||0)+' xu · Số dư: '+data.coins+' xu</div><button class="primary-btn" id="repeat-session">↻ Ôn tập lại</button> <button class="secondary-btn" data-go="overview">Về trang chủ</button></div>';
 }
 
