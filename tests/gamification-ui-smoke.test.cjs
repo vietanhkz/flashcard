@@ -28,4 +28,8 @@ test('Gamification startup and first-page markup smoke test',()=>{
  assert.match(extension.knowledgeTreeMarkup(),/Cây Tri Thức/);
  assert.match(extension.dailyMissionsMarkup(),/Nhiệm vụ hôm nay/);
  assert.match(extension.shopPage(),/Tỷ lệ hiệu ứng khi gieo hạt/);
+ assert.match(extension.shopPage(),/world-shop/);
+ assert.match(extension.gardenPage(),/world-garden/);
+ assert.match(extension.collectionPage(),/world-collection/);
+ assert.match(extension.inventoryPage(),/world-inventory/);
 });

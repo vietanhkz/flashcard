@@ -192,19 +192,23 @@ function knowledgeTree(){return expansion.knowledgeTreeMarkup();}
 function overview(){
  const filtered=data.decks.filter(d=>activeSubject==='Tất cả'||d.subject===activeSubject);
  const recent=[...filtered].sort((a,b)=>(b.lastOpened||b.createdAt||0)-(a.lastOpened||a.createdAt||0)).slice(0,4);
- return '<div class="dashboard-layout"><div class="dash-main">'+
- '<section class="hero-banner"><div><div class="eyebrow">REMIND SMART LEARNING</div><h2>Ôn tập thông minh cùng ReMind</h2><p>Flashcard · Trắc nghiệm · Điền khuyết · Đúng / Sai · Trộn bộ thẻ</p></div><div class="hero-spark">✦</div></section>'+knowledgeTree()+expansion.dailyMissionsMarkup()+
- subjectTiles()+
- '<div class="section-head"><div><h3>▤ Bộ thẻ của tôi</h3><p>'+(activeSubject==='Tất cả'?'Tất cả môn học':esc(activeSubject))+' · '+filtered.length+' bộ thẻ</p></div><button class="text-btn" data-go="cards">Xem tất cả →</button></div>'+
- '<div class="deck-grid-v2">'+(recent.map(deckCard).join('')||'<div class="empty">Chưa có bộ thẻ cho môn học này.</div>')+'</div>'+
- '<div class="section-head"><div><h3>▶ Chọn chế độ ôn tập</h3><p>Học theo cách phù hợp với từng dạng kiến thức</p></div></div>'+modeTiles()+
- '<div class="section-head"><div><h3>▱ Ôn tập theo bộ thẻ</h3><p>Chọn một hoặc nhiều bộ để trộn chung trong một phiên</p></div></div>'+
- '<div class="session-builder">'+deckSelection()+studySettings()+'</div>'+
- '</div><aside class="dash-rail">'+autoCreatePanel()+selectedDeckPanel()+
- '<div class="panel progress-panel"><div class="panel-title"><span>▥</span><h3>Thống kê học tập</h3></div><div class="progress-summary"><div class="donut" style="--pct:'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%"><b>'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%</b></div><div><b>Tiến độ chung</b><small>'+data.cards.filter(c=>c.reps>=2).length+' / '+data.cards.length+' thẻ đã học vững</small></div></div><div class="today-line"><span>▦ Lịch ôn hôm nay</span><b>'+due().length+' thẻ</b></div></div>'+statCards()+
- '</aside></div>';
+ return '<div class="overview-v3">'+
+  '<section class="hero-banner"><div><div class="eyebrow">REMIND SMART LEARNING · YOUR STUDY WORLD</div><h2>Học tập có hệ thống, tiến bộ mỗi ngày</h2><p>Quản lý flashcard · Ôn tập chủ động · Xây dựng Cây Tri Thức · Theo dõi hành trình học tập</p></div><div class="hero-actions"><button class="hero-action-primary" data-go="study">▶ Bắt đầu ôn tập</button><button class="hero-action-secondary" data-go="shop">✦ Cửa hàng</button><button class="hero-action-secondary" data-go="challenge">⚔ Challenge</button></div></section>'+
+  '<section class="overview-subject-strip"><div class="overview-section-intro"><div><span class="overview-kicker">YOUR SUBJECTS</span><h3>Không gian môn học</h3><p>Chọn môn để lọc nhanh các bộ thẻ bên dưới.</p></div><span class="overview-count">'+filtered.length+' bộ thẻ đang hiển thị</span></div>'+subjectTiles()+'</section>'+
+  '<div class="overview-stat-strip">'+statCards()+'</div>'+
+  '<div class="dashboard-layout"><div class="dash-main">'+
+   knowledgeTree()+
+   '<section class="overview-content-block"><div class="section-head"><div><h3>▤ Bộ thẻ của tôi</h3><p>'+(activeSubject==='Tất cả'?'Tất cả môn học':esc(activeSubject))+' · '+filtered.length+' bộ thẻ · Ưu tiên các bộ gần đây</p></div><button class="text-btn" data-go="cards">Quản lý bộ thẻ →</button></div>'+
+   '<div class="deck-grid-v2">'+(recent.map(deckCard).join('')||'<div class="empty">Chưa có bộ thẻ cho môn học này.</div>')+'</div></section>'+
+   '<section class="overview-content-block"><div class="section-head"><div><h3>▶ Chế độ ôn tập</h3><p>Chọn phương pháp phù hợp trước khi bắt đầu phiên học.</p></div></div>'+modeTiles()+
+   '<div class="section-head"><div><h3>▱ Thiết lập phiên ôn</h3><p>Chọn một hoặc nhiều bộ thẻ để kết hợp trong cùng một phiên.</p></div></div><div class="session-builder">'+deckSelection()+studySettings()+'</div></section>'+
+   expansion.dailyMissionsMarkup()+
+  '</div><aside class="dash-rail">'+
+   '<div class="panel progress-panel"><div class="panel-title"><span>▥</span><h3>Tiến độ học tập</h3></div><div class="progress-summary"><div class="donut" style="--pct:'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%"><b>'+Math.round(data.cards.filter(c=>c.reps>=2).length/Math.max(1,data.cards.length)*100)+'%</b></div><div><b>Đã học vững</b><small>'+data.cards.filter(c=>c.reps>=2).length+' / '+data.cards.length+' flashcard</small></div></div><div class="today-line"><span>▦ Thẻ đến hạn hôm nay</span><b>'+due().length+'</b></div><div class="today-line"><span>◎ Độ chính xác hôm nay</span><b>'+accuracy()+'%</b></div></div>'+
+   autoCreatePanel()+selectedDeckPanel()+
+  '</aside></div></div>';
 }
-function pageHead(title,desc,action){return '<div class="page-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+(action||'')+'</div>'}
+function pageHead(title,desc,action){return '<header class="page-head page-head-art page-'+page+'"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+(action||'')+'</header>'}
 function cardThumbnailSource(card){return card.image||card.occlusion?.imageData||data.occlusionAssets?.[card.occlusion?.assetId]||''}
 function cardAnswerSummary(card){
  if(String(card.answer||'').trim())return card.answer;

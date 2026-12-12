@@ -1,4 +1,12 @@
-# ReMind 3.2.2 | Smart Learning Desktop
+# ReMind 3.2.5 | Smart Learning Desktop
+
+## Bản cập nhật 3.2.5
+
+- Bổ sung nền minh họa theo chủ đề cho các trang học tập, thống kê, cài đặt, cửa hàng, vườn cây, bộ sưu tập và túi đồ.
+- Sắp xếp lại trang Tổng quan: banner chính, chọn môn học, thống kê nhanh, bộ thẻ, chế độ ôn tập và tiện ích bên cạnh.
+- Giữ nguyên dữ liệu flashcard, dữ liệu cây, giá vật phẩm, số dư xu và cơ chế sử dụng vật phẩm.
+- Danh mục 70 loài cây và các giai đoạn phát triển: [TREE_CATALOG.md](TREE_CATALOG.md).
+
 
 Ứng dụng desktop flashcard, lặp lại ngắt quãng và tạo thẻ học tập trên máy tính. Dữ liệu bộ thẻ, tiến độ và ảnh được lưu cục bộ trên PC.
 
