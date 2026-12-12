@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "2.9.0",
-  "description": "ReMind - Smart Learning Desktop App",
+  "version": "3.1.0",
+  "description": "ReMind 3.1.0 - Smart Learning, Flashcards, FSRS-7, Knowledge Tree and Rewards",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",
