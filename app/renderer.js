@@ -161,12 +161,35 @@ function overview(){
 }
 function pageHead(title,desc,action){return '<div class="page-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+(action||'')+'</div>'}
 function cardThumbnailSource(card){return card.image||card.occlusion?.imageData||data.occlusionAssets?.[card.occlusion?.assetId]||''}
+function cardListMarkup(list){
+ if(!list.length)return '<div class="empty">Không có flashcard phù hợp.</div>';
+ return list.map(c=>'<article class="flash-row '+(selectedCardIds.has(c.id)?'selected':'')+'"><label class="card-select-wrap" title="Chọn thẻ"><input type="checkbox" data-card-select="'+c.id+'" '+(selectedCardIds.has(c.id)?'checked':'')+'><span></span></label><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+(c.tags||[]).map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('');
+}
+function updateCardBulkUI(){
+ const count=$('#selected-card-count'),remove=$('#delete-selected-cards'),selectAll=$('#select-visible-cards');
+ if(count)count.textContent=selectedCardIds.size+' thẻ đã chọn';
+ if(remove){remove.disabled=selectedCardIds.size===0;remove.textContent=selectedCardIds.size?'Xóa '+selectedCardIds.size+' thẻ':'Xóa thẻ đã chọn'}
+ if(selectAll){
+  const visible=[...document.querySelectorAll('[data-card-select]')];
+  selectAll.checked=visible.length>0&&visible.every(input=>input.checked);
+  selectAll.indeterminate=visible.some(input=>input.checked)&&!selectAll.checked;
+ }
+ document.querySelectorAll('[data-card-select]').forEach(input=>input.closest('.flash-row')?.classList.toggle('selected',input.checked));
+}
+function deleteSelectedCards(){
+ const ids=new Set(selectedCardIds);
+ if(!ids.size){notify('Hãy chọn ít nhất một thẻ để xóa.');return}
+ if(!confirm('Bạn có chắc muốn xóa '+ids.size+' flashcard đã chọn? Thao tác này không thể hoàn tác.'))return;
+ data.cards=data.cards.filter(card=>!ids.has(card.id));
+ selectedCardIds.clear();save();render();notify('Đã xóa '+ids.size+' flashcard.');
+}
 function cardsPage(){
- const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase())));
+ const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+(c.tags||[]).join(' ')).toLowerCase().includes(search.toLowerCase())));
  return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="secondary-btn" id="community-browser">Kho bộ thẻ</button><button class="secondary-btn" id="anki-import">Nhập Anki</button><button class="secondary-btn" id="anki-export">Xuất Anki</button><button class="secondary-btn" id="new-occlusion">▧ Image Occlusion</button><button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
  '<input type="file" id="anki-file" class="hidden" accept=".txt,.tsv,text/plain">'+
  '<div class="toolbar"><input type="file" id="community-file" class="hidden" accept=".remind.json,.json"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
- '<div class="card-list-v2">'+(list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'" alt="">':'<span>'+esc((data.decks.find(d=>d.id===c.deckId)||{}).icon||'▤')+'</span>')+'</div><div class="flash-row-body"><div class="meta">'+esc(deckName(c.deckId))+' · '+c.reps+' lượt ôn</div><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p><div class="tag-row">'+c.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div></div><div class="flash-row-actions"><button class="icon-btn" data-study-card="'+c.id+'" title="Ôn thẻ">▶</button><button class="icon-btn" data-edit-card="'+c.id+'" title="Sửa thẻ">✎</button><button class="icon-btn" data-delete-card="'+c.id+'" title="Xóa thẻ">×</button></div></article>').join('')||'<div class="empty">Không có flashcard phù hợp.</div>')+'</div>'+
+ '<div class="card-bulk-toolbar"><label><input type="checkbox" id="select-visible-cards"> Chọn tất cả thẻ đang hiển thị</label><span id="selected-card-count">0 thẻ đã chọn</span><button class="danger-btn" id="delete-selected-cards" disabled>Xóa thẻ đã chọn</button></div>'+
+ '<div class="card-list-v2">'+cardListMarkup(list)+'</div>'+
  '<div class="panel form-panel"><h3>Quản lý các bộ thẻ</h3><div class="deck-manage-list">'+data.decks.map(d=>'<div><span class="mini-icon" style="background:'+subjectInfo(d.subject).color+'">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ</small><button class="icon-btn" data-edit-deck="'+d.id+'">⚙</button></div>').join('')+'</div><button class="secondary-btn" id="new-deck">＋ Tạo bộ thẻ mới</button></div>';
 }
 function quickEntryPanel(){
@@ -838,7 +861,7 @@ function addCard(q,a,deckId,tags,image=null,answerImage=null){
  data.cards.unshift({id:uid(),deckId,question:q.trim(),answer:a.trim(),tags,image,answerImage,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});
  save();
 }
-function deleteCard(id){if(confirm('Xóa flashcard này?')){data.cards=data.cards.filter(c=>c.id!==id);save();render()}}
+function deleteCard(id){if(confirm('Xóa flashcard này?')){selectedCardIds.delete(id);data.cards=data.cards.filter(c=>c.id!==id);save();render()}}
 function exportSharedDeck(deckId){
  const deck=data.decks.find(item=>item.id===deckId);
  if(!deck){notify('Hãy chọn một bộ thẻ để xuất.');return}
@@ -1158,10 +1181,35 @@ function bindPage(){
   on('community-browser','click',openCommunityModal);on('community-file','change',event=>importSharedDeckFile(event.target.files[0]));
   on('anki-export','click',exportAnkiTsv);on('anki-import','click',()=>$('#anki-file').click());on('anki-file','change',event=>importAnkiTsv(event.target.files[0]));
   on('card-filter','change',e=>{selectedDeck=e.target.value;render()});
-  on('card-search','input',e=>{search=e.target.value;const pos=e.target.selectionStart;const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&(c.question+' '+c.answer+' '+c.tags.join(' ')).toLowerCase().includes(search.toLowerCase()));const holder=$('.card-list-v2');holder.innerHTML=list.map(c=>'<article class="flash-row"><div class="flash-row-image">'+(cardThumbnailSource(c)?'<img src="'+cardThumbnailSource(c)+'">':'<span>▤</span>')+'</div><div class="flash-row-body"><h3>'+esc(c.question)+'</h3><p>'+esc(c.answer)+'</p></div><div><button class="icon-btn" data-edit-card="'+c.id+'">✎</button><button class="icon-btn" data-delete-card="'+c.id+'">×</button></div></article>').join('');holder.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));holder.querySelectorAll('[data-delete-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.deleteCard));e.target.focus();e.target.setSelectionRange(pos,pos)});
-  document.querySelectorAll('[data-edit-card]').forEach(b=>b.onclick=()=>openCardModal(b.dataset.editCard));
-  document.querySelectorAll('[data-delete-card]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.deleteCard));
-  document.querySelectorAll('[data-study-card]').forEach(b=>b.onclick=()=>{data.studyPrefs.selectedDeckIds=[data.cards.find(c=>c.id===b.dataset.studyCard)?.deckId].filter(Boolean);save();const c=data.cards.find(c=>c.id===b.dataset.studyCard);if(c)c.dueAt=now();startSession(c?.deckId)});
+  on('delete-selected-cards','click',deleteSelectedCards);
+  on('select-visible-cards','change',e=>{
+   document.querySelectorAll('[data-card-select]').forEach(input=>{input.checked=e.target.checked;if(e.target.checked)selectedCardIds.add(input.dataset.cardSelect);else selectedCardIds.delete(input.dataset.cardSelect)});
+   updateCardBulkUI();
+  });
+  on('card-search','input',e=>{
+   search=e.target.value;const pos=e.target.selectionStart;
+   const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+(c.tags||[]).join(' ')).toLowerCase().includes(search.toLowerCase())));
+   const holder=$('.card-list-v2');if(holder)holder.innerHTML=cardListMarkup(list);
+   updateCardBulkUI();e.target.focus();e.target.setSelectionRange(pos,pos);
+  });
+  const holder=$('.card-list-v2');
+  if(holder){
+   holder.addEventListener('change',e=>{
+    const input=e.target.closest('[data-card-select]');if(!input)return;
+    if(input.checked)selectedCardIds.add(input.dataset.cardSelect);else selectedCardIds.delete(input.dataset.cardSelect);
+    updateCardBulkUI();
+   });
+   holder.addEventListener('click',e=>{
+    const edit=e.target.closest('[data-edit-card]'),remove=e.target.closest('[data-delete-card]'),study=e.target.closest('[data-study-card]');
+    if(edit)openCardModal(edit.dataset.editCard);
+    else if(remove)deleteCard(remove.dataset.deleteCard);
+    else if(study){
+     const c=data.cards.find(item=>item.id===study.dataset.studyCard);
+     if(c){data.studyPrefs.selectedDeckIds=[c.deckId];c.dueAt=now();save();startSession(c.deckId)}
+    }
+   });
+  }
+  updateCardBulkUI();
  }
  if(page==='study'){
   on('flip-card','click',()=>{showAnswer=!showAnswer;render()});
