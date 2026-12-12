@@ -662,3 +662,323 @@ label{min-width:0;line-height:1.45}
  .flash-row{flex-wrap:wrap}
  .flash-row-actions{margin-left:auto}
 }
+
+
+/* ReMind 2.7 — readability pass for 1920x1080 desktop and study screens */
+:root{
+ --readable-text:15px;
+ --study-surface:#fff;
+ --study-ink:#17283e;
+ --study-muted:#6f7e91;
+ --study-border:#dce5ee;
+}
+:root.dark{
+ --study-surface:#182a40;
+ --study-ink:#eef4fb;
+ --study-muted:#a8b8cb;
+ --study-border:#31455d;
+}
+body{font-size:15px;line-height:1.5}
+.main{min-width:0}
+.topbar h1{font-size:23px}
+.eyebrow{font-size:10px;letter-spacing:1.35px}
+.primary-btn,.secondary-btn,.danger-btn{font-size:13px;min-height:42px}
+.text-btn{font-size:12px}
+.icon-btn{width:40px;height:40px;font-size:18px}
+
+/* Dashboard typography and spacing */
+:root{--sidebar-width:190px}
+.sidebar{width:var(--sidebar-width);padding:20px 11px}
+.brand{padding:0 6px 26px;gap:9px}
+.brandmark{width:38px;height:38px;font-size:25px}
+.brand b{font-size:20px}
+.brand small{font-size:8px}
+#nav{gap:7px}
+#nav button{height:42px;font-size:13px;padding:0 11px;gap:10px}
+.navicon{font-size:17px}
+.streak b,.profile b{font-size:11px}
+.streak small,.profile small{font-size:9px}
+.main{margin-left:var(--sidebar-width)}
+body.page-overview .content{padding:22px 22px 28px;overflow:auto}
+.dashboard-layout{grid-template-columns:minmax(0,2.1fr) minmax(330px,.96fr);gap:18px}
+.dash-rail{gap:14px}
+.hero-banner{height:124px;min-height:124px;padding:21px 25px;border-radius:15px}
+.hero-banner h2{font-size:26px;line-height:1.25;margin-bottom:7px}
+.hero-banner p{font-size:13px}
+.hero-banner .eyebrow{font-size:9px;margin-bottom:7px}
+.hero-spark{width:58px;height:58px;font-size:32px}
+.subject-tiles{margin:14px 0 20px;gap:9px}
+.subject-tile{min-height:84px;grid-template-rows:38px auto auto;gap:3px;padding:9px 6px}
+.subject-symbol{width:34px;height:34px;font-size:25px}
+.subject-tile b{font-size:12px}
+.subject-tile small{font-size:10px}
+.section-head{margin:19px 3px 10px}
+.section-head h3{font-size:16px}
+.section-head p{font-size:11px}
+.deck-grid-v2{gap:11px}
+.deck-card-v2{min-height:154px;padding:13px 14px 11px;border-radius:13px}
+.deck-card-head{margin-bottom:9px}
+.deck-art{width:38px;height:38px;font-size:22px}
+.kebab{width:31px;height:31px;font-size:20px}
+.deck-title-line h3{font-size:13px}
+.subject-mini{font-size:9px}
+.deck-count{font-size:11px;margin:7px 0 10px}
+.deck-progress .progress-track{height:7px}
+.deck-progress small{font-size:10px;margin-top:5px}
+.deck-card-actions{padding-top:8px;margin-top:8px}
+.deck-card-actions .text-btn{font-size:11px}
+.deck-card-actions .icon-btn{width:30px;height:30px}
+.mode-tiles{gap:10px}
+.mode-tile{min-height:112px;padding:12px;border-radius:13px}
+.mode-tile>span{width:37px;height:37px;font-size:20px;margin-bottom:8px}
+.mode-tile b{font-size:12px}
+.mode-tile small{font-size:10px}
+.session-builder{gap:12px}
+.session-deck-list,.session-settings{padding:15px;border-radius:13px}
+.session-list-top b,.session-settings h3{font-size:13px}
+.session-list-top small{font-size:10px}
+.session-select-actions .text-btn{font-size:10px}
+.session-deck-row{grid-template-columns:18px 32px minmax(0,1fr) auto 28px;gap:8px;padding:9px 0}
+.session-deck-row input{width:16px;height:16px}
+.session-deck-row .mini-icon{width:30px;height:30px;font-size:17px}
+.session-deck-row>b{font-size:11px}
+.session-deck-row>small{font-size:10px}
+.session-deck-row .icon-btn{width:28px;height:28px;font-size:14px}
+.add-deck-inline{padding:9px;font-size:11px;margin-top:8px}
+.session-settings .form-row{gap:10px;margin-bottom:10px}
+.session-settings label{font-size:10px;gap:5px}
+.session-settings select{font-size:11px;padding:9px 10px;min-height:38px}
+.session-settings .check-setting{font-size:10px}
+.session-settings .notice{font-size:9px;line-height:1.4}
+.start-session{height:42px;margin-top:10px;font-size:13px}
+.goal-hint{font-size:9px;line-height:1.45;margin-top:8px}
+.ai-quick-panel{padding:0 13px 13px}
+.ai-panel-heading{margin:0 -13px 10px;padding:13px 14px}
+.ai-panel-heading>span{width:31px;height:31px;font-size:17px}
+.ai-panel-heading b{font-size:13px}
+.ai-panel-heading small{font-size:10px}
+.mini-drop{padding:15px 10px;gap:5px}
+.mini-drop>b{width:32px;height:32px;font-size:20px}
+.mini-drop strong{font-size:12px}
+.mini-drop small{font-size:9px}
+.mini-drop .secondary-btn{height:31px;font-size:10px}
+.ai-checks{gap:6px;margin:9px 0}
+.ai-checks span{font-size:9px;padding:5px 7px}
+.ai-quick-panel>.primary-btn{height:38px;font-size:11px}
+.deck-custom-panel,.progress-panel{padding:15px}
+.deck-custom-panel .panel-title,.progress-panel .panel-title{margin-bottom:10px}
+.panel-title>span{width:29px;height:29px;font-size:14px}
+.panel-title h3{font-size:13px}
+.selected-deck-mini{padding:9px;gap:9px;margin-bottom:7px}
+.selected-deck-mini .deck-art{width:36px;height:36px}
+.selected-deck-mini b{font-size:11px}
+.selected-deck-mini small{font-size:9px}
+.selected-deck-mini .icon-btn{width:30px;height:30px}
+.setting-link{padding:9px 3px;font-size:10px}
+.progress-summary{gap:12px}
+.donut{width:72px;height:72px}
+.donut:before{inset:7px}
+.donut b{font-size:14px}
+.progress-summary>div:last-child b{font-size:12px}
+.progress-summary small{font-size:10px}
+.today-line{padding-top:10px;margin-top:10px;font-size:10px}
+.today-line b{font-size:11px}
+
+/* Clear study session header and progress */
+body:not(.page-overview) .content{max-width:1500px;padding:25px 30px 34px}
+.page-head{margin-bottom:22px}
+.page-head h2{font-size:27px;line-height:1.2}
+.page-head p{font-size:13px;line-height:1.5}
+.session-progress{gap:14px;margin:0 0 18px;align-items:center}
+.session-progress>.progress-track{height:10px;min-width:240px;border-radius:20px;background:var(--panel2)}
+.session-progress>.progress-track>i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#249b78,#56c69d)}
+.session-progress>span{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap}
+.session-progress #session-countdown{font-size:14px;padding:7px 12px}
+
+/* Study workspace: readable question card plus progress rail */
+.study-focus{
+ display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:18px;
+ align-items:start;max-width:1360px;margin:0 auto;
+}
+.study-focus-main{min-width:0;display:grid;gap:14px}
+.quiz-card,.flashcard-v2{
+ min-width:0;background:var(--study-surface);color:var(--study-ink);
+ border:1px solid var(--study-border);border-radius:18px;
+ padding:28px 30px;box-shadow:0 10px 30px rgba(25,48,75,.07);
+}
+.quiz-card{display:flex;flex-direction:column;gap:16px}
+.quiz-card>.card-label,.flashcard-v2 .card-label{
+ align-self:flex-start;border-radius:7px;padding:7px 10px;
+ background:#e8f5ee;color:#17795f;font-size:11px;font-weight:800;letter-spacing:.25px;
+}
+:root.dark .quiz-card>.card-label,:root.dark .flashcard-v2 .card-label{background:#1b4037;color:#9be0c4}
+.quiz-card h2{
+ color:var(--study-ink);font-size:25px;font-weight:750;line-height:1.45;
+ letter-spacing:-.25px;margin:0;overflow-wrap:anywhere;
+}
+.quiz-card .study-image,.flashcard-v2 .study-image{
+ display:block;max-width:min(100%,760px);max-height:420px;object-fit:contain;
+ margin:2px auto 8px;border-radius:12px;border:1px solid var(--study-border);
+}
+.choice-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%}
+.choice{
+ appearance:none;-webkit-appearance:none;width:100%;min-width:0;min-height:58px;
+ display:flex;align-items:flex-start;gap:13px;text-align:left;white-space:normal;
+ border:1px solid var(--study-border);border-radius:12px;
+ background:var(--panel2);color:var(--study-ink);
+ padding:14px 16px;font-size:16px;line-height:1.5;font-weight:500;
+ box-shadow:0 2px 5px rgba(19,42,66,.035);
+}
+.choice>span{
+ width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;
+ background:#e4edf7;color:#284e77;font-size:13px;font-weight:800;
+}
+:root.dark .choice>span{background:#263d58;color:#d3e5fb}
+.choice:hover:not(:disabled){border-color:#6aa993;background:#f1faf6;transform:translateY(-1px)}
+:root.dark .choice:hover:not(:disabled){background:#1e3b38;border-color:#548d7c}
+.choice:disabled{opacity:1;cursor:default}
+.choice.correct{border:2px solid #22956e;background:#e9f8f0;color:#126344}
+.choice.correct>span{background:#22956e;color:#fff}
+.choice.incorrect{border:2px solid #d65d63;background:#fff0f0;color:#a9363d}
+.choice.incorrect>span{background:#c84e56;color:#fff}
+:root.dark .choice.correct{background:#173e31;color:#a7e8ca}
+:root.dark .choice.incorrect{background:#46272e;color:#ffc0c3}
+.answer-feedback{
+ border-radius:12px;padding:15px 17px;font-size:16px;font-weight:800;
+ line-height:1.45;border:1px solid transparent;
+}
+.answer-feedback small{display:block;font-size:13px;line-height:1.6;font-weight:500;margin-top:5px}
+.answer-feedback.right{background:#eaf8f0;border-color:#bde8d0;color:#176746}
+.answer-feedback.wrong{background:#fff0ef;border-color:#f1c8c5;color:#a83c39}
+:root.dark .answer-feedback.right{background:#173c31;border-color:#2d6853;color:#a2e5c4}
+:root.dark .answer-feedback.wrong{background:#44282d;border-color:#774149;color:#ffc0c3}
+.cloze-text,.statement-box{
+ width:100%;border:1px solid var(--study-border);border-radius:12px;
+ background:var(--panel2);padding:19px 20px;color:var(--study-ink);
+ font-size:18px;line-height:1.7;overflow-wrap:anywhere;
+}
+.blank-slot{display:inline-block;min-width:115px;border-bottom:3px solid #249b78;color:#249b78;font-weight:800;text-align:center}
+.cloze-input{width:100%;min-height:52px!important;font-size:16px!important;padding:13px 15px!important}
+#check-cloze{justify-self:start;min-width:170px}
+.tf-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tf-btn{
+ min-height:62px;border-radius:12px;border:1px solid var(--study-border);
+ font-size:17px;font-weight:800;cursor:pointer;
+}
+.tf-btn.true{background:#eaf7ef;color:#176f4b;border-color:#bfe5cf}
+.tf-btn.false{background:#fff0ef;color:#b34143;border-color:#f0c7c5}
+.tf-btn:disabled{opacity:.65;cursor:default}
+:root.dark .tf-btn.true{background:#193e32;color:#a4e4c4;border-color:#356c55}
+:root.dark .tf-btn.false{background:#46272e;color:#ffc1c4;border-color:#79444c}
+.rating-instruction{font-size:13px;line-height:1.55;color:var(--study-muted);text-align:left;margin:0 2px}
+.rating-grid{gap:10px}
+.rating-grid .rate{
+ min-height:76px;height:auto;padding:13px 12px;border-radius:12px;
+ font-size:14px;font-weight:800;border-width:1px;line-height:1.4;
+}
+.rating-grid .rate small{font-size:11px;line-height:1.4;margin-top:5px}
+.again{border-color:#edc9c7}
+.hard{border-color:#ead8b8}
+.good{border-color:#c7e5d5}
+.easy{border-color:#cdd9f1}
+.flashcard-v2{min-height:430px;display:flex;flex-direction:column}
+.flashcard-v2 .flash-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.flashcard-v2 .flash-body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;padding:28px 18px}
+.flashcard-v2 .flash-body h2{font-size:28px;line-height:1.55;color:var(--study-ink);max-width:900px;overflow-wrap:anywhere;margin:0}
+.flashcard-v2 .flash-foot{border-top:1px solid var(--study-border);padding-top:17px;display:flex;align-items:center;justify-content:space-between;gap:15px;color:var(--study-muted);font-size:13px}
+.flashcard-v2 .flash-foot .primary-btn{min-width:180px}
+.study-side{
+ position:sticky;top:18px;display:grid;gap:14px;
+ padding:19px;border-radius:15px;background:var(--panel);
+ border:1px solid var(--line);box-shadow:0 8px 22px rgba(25,48,75,.055);
+}
+.study-side h3{font-size:15px;margin:0 0 3px}
+.study-score{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:baseline;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.study-score b{font-size:25px;color:var(--accent)}
+.study-score small{font-size:11px;color:var(--muted)}
+.study-side .guide-row{display:grid;gap:4px;margin:0;font-size:12px}
+.study-side .guide-row small{font-size:11px;line-height:1.5}
+.study-side .text-btn{justify-self:start;font-size:12px;padding:8px 0}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:0;padding-top:7px}
+.controls small{font-size:11px;color:var(--muted)}
+.controls .secondary-btn{min-height:40px}
+.next-question{justify-self:end;min-width:190px;min-height:46px}
+.quiz-self-review{padding:18px;border-radius:13px;gap:10px}
+.quiz-self-review>b{font-size:15px}
+.quiz-self-review>small,.quiz-self-review>span{font-size:12px;line-height:1.55}
+.quiz-rating-actions .rate{min-height:68px;font-size:13px}
+.quiz-rating-actions .rate small{font-size:10px}
+.session-summary{max-width:850px;margin:30px auto;padding:35px;background:var(--panel);border:1px solid var(--line);border-radius:20px;text-align:center;box-shadow:var(--card-shadow)}
+.session-summary h2{font-size:29px}
+.session-summary p{font-size:15px;color:var(--muted)}
+.summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:25px 0}
+.summary-stats>div{padding:17px;border-radius:12px;background:var(--panel2)}
+.summary-stats b{display:block;font-size:24px}
+.summary-stats small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.score-note{font-size:12px;line-height:1.6}
+
+/* Other page typography, so the dashboard is not readable only on one screen */
+.page-head .eyebrow{font-size:10px}
+.page-head h2{font-size:26px}
+.page-head p{font-size:13px}
+.toolbar input,.toolbar select{font-size:13px}
+.flash-row-body .meta{font-size:10px}
+.flash-row-body h3{font-size:14px;line-height:1.5}
+.flash-row-body p{font-size:12px;line-height:1.6}
+.tag-row span{font-size:10px}
+.form-panel h3,.ai-panel h3{font-size:15px}
+.form-panel label,.ai-panel label{font-size:12px}
+.field,select,textarea{font-size:13px}
+.setting .copy b{font-size:13px}
+.setting .copy small{font-size:11px}
+.setting-link{font-size:11px}
+.analytics-table{font-size:12px}
+.analytics-table th,.analytics-table td{padding:11px 9px}
+.analytics-table td strong{font-size:13px}
+.notice,.goal-hint{font-size:10px;line-height:1.55}
+.stat label{font-size:11px}
+.stat strong{font-size:27px}
+.stat small{font-size:11px}
+
+/* Responsive rules: keep labels and answer choices readable */
+@media(max-width:1250px){
+ :root{--sidebar-width:176px}
+ .dashboard-layout{grid-template-columns:minmax(0,1fr) 305px}
+ .subject-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .deck-grid-v2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mode-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .session-builder{grid-template-columns:1fr}
+}
+@media(max-width:980px){
+ .study-focus{grid-template-columns:minmax(0,1fr) 240px}
+ .quiz-card,.flashcard-v2{padding:22px}
+ .quiz-card h2{font-size:22px}
+ .choice{font-size:14px}
+}
+@media(max-width:760px){
+ .dashboard-layout{grid-template-columns:1fr}
+ .dash-rail{grid-template-columns:1fr}
+ .study-focus{grid-template-columns:1fr}
+ .study-side{position:static;grid-row:auto}
+ .session-progress{align-items:flex-start}
+ .session-progress>span{white-space:normal}
+ .flashcard-v2{min-height:350px}
+ .flashcard-v2 .flash-body h2{font-size:22px}
+ .quiz-card h2{font-size:20px}
+ .choice{font-size:14px;min-height:52px;padding:12px}
+ .cloze-text,.statement-box{font-size:16px;padding:15px}
+}
+@media(max-width:480px){
+ .subject-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .deck-grid-v2,.mode-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tf-actions{grid-template-columns:1fr 1fr}
+ .rating-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quiz-card,.flashcard-v2{padding:17px;border-radius:14px}
+ .quiz-card h2{font-size:18px}
+ .choice{font-size:13px;gap:9px}
+ .choice>span{width:26px;height:26px}
+ .flashcard-v2 .flash-body h2{font-size:19px}
+ .flashcard-v2 .flash-foot{flex-direction:column;align-items:stretch}
+ .flashcard-v2 .flash-foot .primary-btn{width:100%}
+ .summary-stats{grid-template-columns:1fr}
+}
