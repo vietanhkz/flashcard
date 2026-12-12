@@ -186,7 +186,7 @@ function statsPage(){
 }
 function settingsPage(){
  return pageHead('Cài đặt','Tùy chỉnh trải nghiệm và sao lưu dữ liệu.')+
- '<div class="settings"><div class="panel form-panel"><h3>Trải nghiệm</h3><div class="setting"><div class="copy"><b>Giao diện tối</b><small>Giảm độ sáng khi học buổi tối</small></div><button class="secondary-btn" id="toggle-theme">'+(data.theme==='dark'?'Đang bật':'Đang tắt')+'</button></div><div class="setting"><div class="copy"><b>Mục tiêu ôn tập mỗi ngày</b><small>Số lượt đánh giá flashcard</small></div><select id="daily-goal">'+[10,15,20,30,40,50,75,100].map(n=>'<option '+(data.dailyGoal===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
+ '<div class="settings"><div class="panel form-panel"><h3>Giới hạn thời gian theo dạng câu</h3><p class="sub">Nhập số giây, đặt 0 để tắt.</p>'+[{id:'tf',label:'Đúng/Sai'},{id:'select',label:'Chọn ý đúng / sai'},{id:'tf-matrix',label:'Đúng/Sai từng ý'},{id:'short-answer',label:'Trả lời ngắn'},{id:'mcq',label:'Trắc nghiệm'},{id:'cloze',label:'Điền khuyết'}].map(x=>'<div class="setting"><div class="copy"><b>'+x.label+'</b></div><input type="number" min="0" max="600" step="5" class="time-limit-input" data-time-limit="'+x.id+'" value="'+Number(data.studyPrefs.timeLimits[x.id]||0)+'"></div>').join('')+'</div><div class="panel form-panel"><h3>Trải nghiệm</h3><div class="setting"><div class="copy"><b>Giao diện tối</b><small>Giảm độ sáng khi học buổi tối</small></div><button class="secondary-btn" id="toggle-theme">'+(data.theme==='dark'?'Đang bật':'Đang tắt')+'</button></div><div class="setting"><div class="copy"><b>Mục tiêu ôn tập mỗi ngày</b><small>Số lượt đánh giá flashcard</small></div><select id="daily-goal">'+[10,15,20,30,40,50,75,100].map(n=>'<option '+(data.dailyGoal===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
  '<div class="panel form-panel"><h3>Dữ liệu & sao lưu</h3><p class="sub">Flashcards và ảnh lưu trên PC. Xuất bản sao lưu định kỳ để tránh mất dữ liệu.</p><div class="data-actions"><button class="secondary-btn" id="export">↓ Xuất bản sao lưu JSON</button><button class="secondary-btn" id="import-btn">↑ Nhập bản sao lưu JSON</button><input id="import-file" type="file" accept=".json" class="hidden"></div><p class="notice">'+data.decks.length+' bộ thẻ · '+data.cards.length+' flashcards · '+data.logs.length+' lượt ôn tập</p></div></div>';
 }
 
@@ -275,11 +275,11 @@ function startSession(preferredDeckId){
  const count=singleDeck?Number(singleDeck.settings.sessionLimit||p.questionCount):Number(p.questionCount||20);
  list=list.slice(0,Math.max(1,count));
  if(!list.length){notify('Bộ thẻ này chưa có flashcard.');return}
- session={cards:list.map(c=>c.id),index:0,mode:reviewSettings.mode||p.mode||'mixed',correct:0,wrong:0,done:0};
- studyIndex=0;showAnswer=false;quizState=null;go('study');beginQuestionTimer();
+ session={cards:list.map(c=>c.id),index:0,mode:reviewSettings.mode||p.mode||'mixed',correct:0,wrong:0,done:0,reviewed:0,startedAt:now(),rewarded:false};
+ studyIndex=0;showAnswer=false;quizState=null;beginQuestionTimer();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
-function actualMode(){if(session.mode!=='mixed')return session.mode;return ['flashcard','mcq','cloze','tf','select-correct','select-wrong','tf-matrix','short-answer'][session.index%8]}
+function actualMode(){const c=getCurrentCard();if(session.mode==='mixed'&&c?.questionType)return c.questionType==='tf-single'?'tf':c.questionType;if(session.mode!=='mixed')return session.mode;return ['flashcard','mcq','cloze','tf','select-correct','select-wrong','tf-matrix','short-answer'][session.index%8]}
 function makeQuiz(card,mode){
  const pool=data.cards.filter(c=>c.id!==card.id&&c.deckId===card.deckId&&c.answer!==card.answer);
  if(['select-correct','select-wrong','tf-matrix'].includes(mode))return {mode,question:card.question,statements:Array.isArray(card.statements)?card.statements:[]};
@@ -290,6 +290,7 @@ function makeQuiz(card,mode){
   return {mode,question:card.question,choices:choices.length>1?choices:[card.answer,'Không đủ dữ liệu để tạo đáp án nhiễu','Hãy tự đối chiếu tài liệu'],correct:card.answer};
  }
  if(mode==='tf'){
+  if(card.questionType==='tf-single'){const correct=card.correctAnswer||(['Đúng','Sai'].includes(card.answer)?card.answer:'Chưa có đáp án');return {mode,question:card.question,statement:card.question,correct,isTrue:correct==='Đúng',correctAnswer:card.answer};}
   const falseAnswer=shuffle(pool)[0]?.answer||'Thông tin này không được nêu trong thẻ gốc.';
   const isTrue=Math.random()>=.5;
   return {mode,question:card.question,statement:isTrue?card.answer:falseAnswer,correct:isTrue?'Đúng':'Sai',isTrue,correctAnswer:card.answer};
@@ -338,7 +339,9 @@ function renderStudy(){
  '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai'}[mode])+'</small></div></div>'+
  '<aside class="panel study-side"><h3>Tiến độ phiên học</h3><div class="study-score"><b>'+session.correct+'</b><small>Đúng</small><b>'+session.wrong+'</b><small>Sai</small></div><div class="guide-row"><b>'+esc(deckName(card.deckId))+'</b><small>'+esc(card.tags.join(' · '))+'</small></div><button class="text-btn" id="shuffle-remaining">⤨ Trộn phần còn lại</button></aside></div>';
 }
+function completeSessionRewards(){if(!session||session.rewarded)return;session.rewarded=true;const f=data.fireSpirit,preset={light:{minutes:15,questions:10},medium:{minutes:30,questions:20},hard:{minutes:60,questions:40},deep:{minutes:90,questions:60}}[data.fireSpirit.goalPreset]||{minutes:30,questions:20};const todayKey=new Date().toLocaleDateString('en-CA');let progress=data.fireSpirit.dailyProgress;if(!progress||progress.date!==todayKey)progress={date:todayKey,questions:0,seconds:0};progress.questions+=Number(session.reviewed||0);progress.seconds+=Math.max(0,Math.floor((now()-session.startedAt)/1000));f.dailyProgress=progress;const achieved=progress.questions>=preset.questions||progress.seconds>=preset.minutes*60;if(achieved&&f.lastGoalDate!==todayKey){if(f.lastGoalDate){const prev=new Date(f.lastGoalDate+'T00:00:00'),cur=new Date(todayKey+'T00:00:00'),gap=Math.round((cur-prev)/DAY)-1;for(let n=0;n<gap;n++){if(f.inventory.fireCharm>0)f.inventory.fireCharm--;else{f.memorials.push({name:f.pet.name,species:f.pet.species,streak:f.streak,endedAt:now()});f.streak=0;break;}}}f.streak=(f.streak||0)+1;f.bestStreak=Math.max(f.bestStreak||0,f.streak);f.lastGoalDate=todayKey;data.profile.xp=(data.profile.xp||0)+25+Math.min(50,progress.questions);data.profile.level=Math.max(1,Math.floor(data.profile.xp/100)+1);f.coins=(f.coins||0)+10;f.pet.stage=f.streak>=30?'adult':f.streak>=10?'teen':f.streak>=3?'cub':'ember';save();notify('Hoàn thành mục tiêu! +XP, +10 Flame Coin và chuỗi '+f.streak+' ngày.');}}
 function renderSessionSummary(){
+ completeSessionRewards();
  const total=session.correct+session.wrong,pct=total?Math.round(session.correct/total*100):0;
  return '<div class="session-summary"><div class="summary-icon">🎉</div><div class="eyebrow">SESSION COMPLETED</div><h2>Hoàn thành phiên ôn tập!</h2><p>Bạn đã hoàn thành '+session.done+' thẻ.</p><div class="summary-stats"><div><b>'+session.correct+'</b><small>Đúng</small></div><div><b>'+session.wrong+'</b><small>Sai</small></div><div><b>'+pct+'%</b><small>Chính xác</small></div></div><button class="primary-btn" id="repeat-session">↻ Ôn tập lại</button> <button class="secondary-btn" data-go="overview">Về trang chủ</button></div>';
 }
@@ -353,7 +356,7 @@ function schedule(card,rating){
 function logAnswer(card,rating,correct){
  data.logs.push({id:uid(),cardId:card.id,rating,correct,reviewedAt:now()});
  if(correct===true)session.correct++;else if(correct===false)session.wrong++;
- session.done++;save();
+ session.done++;session.reviewed=(session.reviewed||0)+1;save();
 }
 function nextQuestion(){if(questionTimer){clearInterval(questionTimer);questionTimer=null;}session.index++;showAnswer=false;quizState=null;beginQuestionTimer();render()}
 function beginQuestionTimer(){if(questionTimer)clearInterval(questionTimer);secondsLeft=0;if(!session||session.index>=session.cards.length)return;const mode=actualMode(),key=(mode==='select-correct'||mode==='select-wrong')?'select':mode,limit=Number(data.studyPrefs.timeLimits[key]||0);secondsLeft=limit;if(!limit)return;questionTimer=setInterval(()=>{secondsLeft=Math.max(0,secondsLeft-1);const node=$('#question-timer');if(node)node.textContent='⏱ Còn '+secondsLeft+' giây';if(secondsLeft===0){clearInterval(questionTimer);questionTimer=null;if(!quizState){const card=getCurrentCard();if(card){schedule(card,'again');logAnswer(card,'again',false);}notify('Hết thời gian! Câu trả lời đã được khóa.');setTimeout(nextQuestion,700);}}},1000)}
@@ -369,7 +372,7 @@ function chooseQuizAnswer(answer){
 function normalizeNumeric(v){return String(v??'').trim().replace(/,/g,'.').replace(/−/g,'-').replace(/\s+/g,'');}
 function normalizeAnswer(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()}
 function recordFlashcardReview(rating){const card=getCurrentCard();if(!card)return;schedule(card,rating);logAnswer(card,rating,rating!=='again');nextQuestion()}
-function startAgain(){const ids=session.cards;const mode=session.mode;session={cards:ids.slice(),index:0,mode,correct:0,wrong:0,done:0};quizState=null;showAnswer=false;render()}
+function startAgain(){const ids=session.cards;const mode=session.mode;session={cards:ids.slice(),index:0,mode,correct:0,wrong:0,done:0,reviewed:0,startedAt:now(),rewarded:false};quizState=null;showAnswer=false;render()}
 
 /* ---------- CRUD, AI creation and persistence ---------- */
 function parseStructuredQuestions(raw,deckId){
@@ -527,7 +530,7 @@ function bindPage(){
   if(window.remindAPI.onOcrProgress)window.remindAPI.onOcrProgress(updateOcrProgress);
  }
  if(page==='profile'){on('save-profile','click',()=>{data.profile.name=$('#profile-name').value.trim()||'Người học ReMind';data.profile.avatar=$('#profile-avatar').value;save();notify('Đã lưu hồ sơ.')});}
- if(page==='pet'){document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{data.fireSpirit.goalPreset=b.dataset.goal;save();render()});document.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>{data.fireSpirit.pet.species=b.dataset.species;render()});on('save-pet','click',()=>{data.fireSpirit.pet.name=$('#pet-name').value.trim()||'Đốm lửa';save();render()});on('pet-shop','click',()=>notify('Cửa hàng Flame Coin đang được hoàn thiện.'));}
+ if(page==='pet'){document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{data.fireSpirit.goalPreset=b.dataset.goal;save();render()});document.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>{data.fireSpirit.pet.species=b.dataset.species;render()});on('save-pet','click',()=>{data.fireSpirit.pet.name=$('#pet-name').value.trim()||'Đốm lửa';save();render()});on('pet-shop','click',()=>{const f=data.fireSpirit,items=[{id:'fireCharm',name:'Hỏa phù bảo vệ',cost:20},{id:'phoenixFeather',name:'Lông phượng hoàng',cost:50},{id:'reviveHeart',name:'Trái tim lửa',cost:80}];const choice=prompt('CỬA HÀNG FLAME COIN\\n'+items.map((x,i)=>(i+1)+'. '+x.name+' – '+x.cost+' coin').join('\\n')+'\\nSố dư: '+f.coins+' coin\\nNhập số vật phẩm muốn mua:');const item=items[Number(choice)-1];if(!item)return;if(f.coins<item.cost){notify('Không đủ Flame Coin.');return;}f.coins-=item.cost;f.inventory[item.id]=(f.inventory[item.id]||0)+1;save();render();notify('Đã mua '+item.name+'.')});}
  if(page==='music'){on('add-music','click',async()=>{try{const t=await window.remindAPI.selectAudio();if(t){data.music.tracks.push(t);save();render();notify('Đã thêm '+t.name)}}catch(e){notify(e.message)}});on('music-volume','input',e=>{data.music.volume=Number(e.target.value);save()});on('music-mode','change',e=>{data.music.mode=e.target.value;save()});on('save-note','click',()=>{data.notes.unshift({id:uid(),text:$('#quick-note').value,updatedAt:now()});data.notes=data.notes.slice(0,100);save();notify('Đã lưu ghi chú.')});document.querySelectorAll('[data-play-track]').forEach(b=>b.onclick=async()=>{const t=data.music.tracks[Number(b.dataset.playTrack)],payload=await window.remindAPI.readAudio({id:t.id});const raw=atob(payload.base64),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);musicObjectUrl=URL.createObjectURL(new Blob([bytes],{type:payload.mimeType}));const a=$('#remind-audio');a.src=musicObjectUrl;a.volume=data.music.volume/100;a.play()});}
  if(page==='settings'){
   on('toggle-theme','click',()=>{data.theme=data.theme==='dark'?'light':'dark';save();render()});

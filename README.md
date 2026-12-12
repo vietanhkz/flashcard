@@ -17,6 +17,12 @@
 - Bổ sung thư viện nhạc cá nhân MP3/WAV/M4A/OGG và ghi chú nhanh.
 - Các hoạt ảnh 16 hình thái, giao dịch shop và quy trình hồi sinh đầy đủ tiếp tục là phần cần hoàn thiện trong các bản vá kế tiếp.
 
+## Điểm mới trong ReMind 3.5.0
+- Bổ sung nhập câu hỏi có cấu trúc: chọn ý đúng/sai, đúng/sai từng nhận định và trả lời ngắn.
+- Bổ sung hồ sơ người dùng, mục tiêu học tập và nền tảng Fire Spirit.
+- Bổ sung nhạc nền cá nhân và ghi chú nhanh.
+- Hoạt ảnh 16 hình thái, cửa hàng giao dịch đầy đủ và luồng hồi sinh tiếp tục cần hoàn thiện trong các bản vá tiếp theo.
+
 ## Điểm mới trong ReMind 3.2.2
 
 ### 1. Cây Tri Thức và hệ thống kinh tế
