@@ -42,9 +42,9 @@
         }
         card = {
           question: fields[0].slice(0, 1200),
-          answer: fields.slice(1, -1).join(' - ').slice(0, 4000),
-          chapter: fields.slice(-1)[0].slice(0, 100),
-          tags: [fields.slice(-1)[0].slice(0, 100)],
+          answer: fields[1].slice(0, 4000),
+          chapter: fields.slice(2).join(' - ').slice(0, 100),
+          tags: [fields.slice(2).join(' - ').slice(0, 100)],
           preferredMode: 'flashcard',
           difficulty: 'medium'
         };
@@ -55,7 +55,7 @@
           return;
         }
         card = {
-          question: statement.slice(0, 1200),
+          question: 'Nhận định sau đây đúng hay sai?',
           answer: '',
           tfStatement: statement.slice(0, 1200),
           tfAnswer: '',
@@ -95,7 +95,7 @@
         }
         const clozeText = line.slice(0, match.index) + '________' + line.slice(match.index + match[0].length);
         card = {
-          question: clozeText.slice(0, 1600),
+          question: 'Điền phần còn thiếu trong câu sau.',
           answer: answer.slice(0, 100),
           clozeText: clozeText.slice(0, 1600),
           preferredMode: 'cloze',
