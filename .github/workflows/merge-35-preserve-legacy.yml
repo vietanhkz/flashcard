@@ -27,4 +27,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin feature/remind-3.5.0
           git merge --no-edit -X ours FETCH_HEAD -m "merge: integrate ReMind 3.5 upgrades with full legacy features"
+          # The GitHub App cannot push workflow-file changes. Keep the known-good
+          # legacy build workflow; the source and package changes still merge.
+          git checkout --ours -- .github/workflows/build-windows.yml
+          git add .github/workflows/build-windows.yml
+          git commit --amend --no-edit
           git push origin HEAD:feature/remind-3.5.0-full-restore
