@@ -1,6 +1,12 @@
-# ReMind 3.1.0 | Smart Learning Desktop
+# ReMind 3.1.1 | Smart Learning Desktop
 
 Ứng dụng desktop flashcard, lặp lại ngắt quãng và tạo thẻ học tập trên máy tính. Dữ liệu bộ thẻ, tiến độ và ảnh được lưu cục bộ trên PC.
+
+## Bản vá 3.1.1
+
+- Tăng độ tương phản của khu vực Cây Tri Thức khi dùng giao diện tối.
+- Làm rõ chữ và số lượng thẻ trên các ô môn học, đồng thời nhấn mạnh môn đang được chọn.
+- Giữ nguyên bố cục và dữ liệu học tập.
 
 ## Nâng cấp trong 2.1.0
 
