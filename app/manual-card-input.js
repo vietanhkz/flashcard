@@ -1,7 +1,30 @@
 'use strict';
 
 (function attachReMindManualInput(root) {
-  function parseLineCards(input) {
+  const normalize = value => String(value || '').normalize('NFC').toLocaleLowerCase('vi')
+    .replace(/[−–—]/g, '-').replace(/đ/g, 'd').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+
+  function splitHyphenFields(line) {
+    const value = String(line || '').trim();
+    if (!value.startsWith('-')) return null;
+    const fields = [];
+    let start = 1;
+    for (let i = 1; i < value.length; i++) {
+      if (value[i] === '-') {
+        fields.push(value.slice(start, i).trim());
+        start = i + 1;
+      }
+    }
+    fields.push(value.slice(start).trim());
+    return fields;
+  }
+
+  function ignored(index, reason) {
+    return { line: index + 1, reason };
+  }
+
+  function parseLineCards(input, mode = 'legacy', options = {}) {
     const lines = String(input == null ? '' : input).replace(/\r/g, '').split('\n');
     const cards = [];
     const ignoredLines = [];
@@ -9,45 +32,108 @@
     lines.forEach((rawLine, index) => {
       const line = rawLine.trim();
       if (!line) return;
+      let card = null;
 
-      // The leading hyphen and the next two hyphens are the three field delimiters.
-      // Any later hyphen is ordinary text and is not treated as another field.
-      if (!line.startsWith('-')) {
-        ignoredLines.push({ line: index + 1, reason: 'Thiếu dấu gạch ngang mở đầu.' });
+      if (mode === 'legacy') {
+        const fields = splitHyphenFields(line);
+        if (!fields || fields.length < 3 || !fields[0] || !fields[1] || !fields[2]) {
+          ignoredLines.push(ignored(index, 'Dùng mẫu -Câu hỏi -Câu trả lời -Tên chương.'));
+          return;
+        }
+        card = {
+          question: fields[0].slice(0, 1200),
+          answer: fields.slice(1, -1).join(' - ').slice(0, 4000),
+          chapter: fields.slice(-1)[0].slice(0, 100),
+          tags: [fields.slice(-1)[0].slice(0, 100)],
+          preferredMode: 'flashcard',
+          difficulty: 'medium'
+        };
+      } else if (mode === 'tf_single') {
+        const statement = line.startsWith('-') ? line.slice(1).trim() : '';
+        if (statement.length < 3) {
+          ignoredLines.push(ignored(index, 'Dùng mẫu -Một nhận định cần đánh giá.'));
+          return;
+        }
+        card = {
+          question: statement.slice(0, 1200),
+          answer: '',
+          tfStatement: statement.slice(0, 1200),
+          tfAnswer: '',
+          preferredMode: 'tf',
+          difficulty: 'medium',
+          tags: ['Đúng / Sai']
+        };
+      } else if (mode === 'tf_multi') {
+        const fields = splitHyphenFields(line);
+        const statements = (fields || []).filter(Boolean);
+        if (!fields || statements.length !== 4) {
+          ignoredLines.push(ignored(index, 'Cần đúng 4 nhận định theo mẫu -Ý 1 -Ý 2 -Ý 3 -Ý 4.'));
+          return;
+        }
+        const target = options.target === 'incorrect' ? 'incorrect' : 'correct';
+        card = {
+          question: target === 'incorrect' ? 'Chọn tất cả các ý sai.' : 'Chọn tất cả các ý đúng.',
+          answer: '',
+          statements: statements.map(value => value.slice(0, 1000)),
+          statementTruth: statements.map(() => null),
+          tfTarget: target,
+          preferredMode: 'tf_multi',
+          difficulty: 'medium',
+          tags: ['Đúng / Sai nhiều ý']
+        };
+      } else if (mode === 'cloze') {
+        const match = line.match(/-\s*([^-]+?)\s*-/);
+        if (!match) {
+          ignoredLines.push(ignored(index, 'Cần đặt phần muốn ẩn giữa hai dấu gạch ngang.'));
+          return;
+        }
+        const answer = match[1].trim();
+        const words = answer.match(/[^\s]+/g) || [];
+        if (!answer || words.length > 3) {
+          ignoredLines.push(ignored(index, 'Phần bị ẩn phải có từ 1 đến 3 từ.'));
+          return;
+        }
+        const clozeText = line.slice(0, match.index) + '________' + line.slice(match.index + match[0].length);
+        card = {
+          question: clozeText.slice(0, 1600),
+          answer: answer.slice(0, 100),
+          clozeText: clozeText.slice(0, 1600),
+          preferredMode: 'cloze',
+          difficulty: 'medium',
+          tags: ['Điền khuyết']
+        };
+      } else if (mode === 'mcq') {
+        const fields = splitHyphenFields(line);
+        if (!fields || fields.length !== 5 || fields.some(value => !value)) {
+          ignoredLines.push(ignored(index, 'Cần câu hỏi và đúng 4 đáp án theo mẫu -Câu hỏi -Đáp án 1 -Đáp án 2 -Đáp án 3 -Đáp án 4.'));
+          return;
+        }
+        const [question, ...choices] = fields;
+        const unique = new Set(choices.map(normalize));
+        if (question.length < 3 || unique.size !== 4) {
+          ignoredLines.push(ignored(index, '4 lựa chọn phải khác nhau và không được để trống.'));
+          return;
+        }
+        card = {
+          question: question.slice(0, 1200),
+          answer: choices[0].slice(0, 500),
+          choices: choices.map(value => value.slice(0, 500)),
+          preferredMode: 'mcq',
+          difficulty: 'medium',
+          tags: ['Trắc nghiệm']
+        };
+      } else {
+        ignoredLines.push(ignored(index, 'Chưa chọn đúng chế độ nhập.'));
         return;
       }
 
-      const first = 0;
-      const second = line.indexOf('-', first + 1);
-      const third = second >= 0 ? line.indexOf('-', second + 1) : -1;
-      if (second < 0 || third < 0) {
-        ignoredLines.push({ line: index + 1, reason: 'Cần đủ 3 dấu gạch ngang để tách câu hỏi, câu trả lời và chương.' });
-        return;
-      }
-
-      const question = line.slice(first + 1, second).trim();
-      const answer = line.slice(second + 1, third).trim();
-      const chapter = line.slice(third + 1).trim();
-
-      if (question.length < 2 || !answer || !chapter) {
-        ignoredLines.push({ line: index + 1, reason: 'Thiếu câu hỏi, câu trả lời hoặc tên chương.' });
-        return;
-      }
-
-      cards.push({
-        question: question.slice(0, 1200),
-        answer: answer.slice(0, 4000),
-        chapter: chapter.slice(0, 100),
-        tags: [chapter.slice(0, 100)],
-        preferredMode: 'flashcard',
-        difficulty: 'medium'
-      });
+      if (card) cards.push(card);
     });
 
     return { cards, ignoredLines, totalLines: lines.length };
   }
 
-  const api = Object.freeze({ parseLineCards });
+  const api = Object.freeze({ parseLineCards, splitHyphenFields });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.ReMindManualInput = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
