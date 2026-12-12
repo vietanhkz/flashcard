@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+window.__remindBoot?.mark('renderer-script-entered');
 
 const KEY='remind-desktop-data-v1', DAY=86400000;
 const $=s=>document.querySelector(s);
@@ -40,7 +41,11 @@ const seed={
  studyPrefs:{selectedDeckIds:[],selectionConfigured:false,mode:'mixed',questionCount:20,order:'random',dueOnly:false,weakOnly:false}
 };
 let data;
-try{data=JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(seed))}catch{data=JSON.parse(JSON.stringify(seed))}
+try{
+ const stored=JSON.parse(localStorage.getItem(KEY));
+ data=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:JSON.parse(JSON.stringify(seed));
+}catch{data=JSON.parse(JSON.stringify(seed))}
+window.__remindBoot?.mark('local-data-loaded');
 data.decks=Array.isArray(data.decks)?data.decks:[];
 data.cards=Array.isArray(data.cards)?data.cards:[];
 data.logs=Array.isArray(data.logs)?data.logs:[];
@@ -83,7 +88,9 @@ data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='
 let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,pendingDeckIconImage=null,session=null,activeQuiz=null,quizState=null,sessionTimerHandle=null;
 let selectedCardIds=new Set();
 const expansion=window.ReMindGamification.create({data,save,notify,esc,shuffle,now,normalizeAnswer,dayStart,navigate:go,render});
-try{expansion.onStartup()}catch(error){
+window.__remindBoot?.mark('gamification-module-created');
+try{expansion.onStartup();window.__remindBoot?.mark('startup-migration-complete')}catch(error){
+ window.__remindBoot?.mark('startup-migration-failed');
  console.error('ReMind startup migration failed:',error);
  // Keep the user's flashcards and show the dashboard even if optional garden data is damaged.
  data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});
@@ -1270,6 +1277,7 @@ function render(){
   $('#content').innerHTML=(map[page]||overview)();
   bindPage();
   expansion.bindPage(page);
+  if(window.__remindBoot){window.__remindBoot.rendererReady=true;window.__remindBoot.mark('first-render-complete')}
  }catch(error){
   console.error('ReMind render failed:',error);
   const content=$('#content');

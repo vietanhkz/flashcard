@@ -185,3 +185,11 @@ Giới hạn này áp dụng cho tất cả mặt hàng trong Cửa hàng: hạt
 - Chuẩn hóa các mảng dữ liệu nhiệm vụ và hồ sơ cây cũ trước khi dựng giao diện, tránh lỗi khi dữ liệu localStorage từ phiên bản trước thiếu trường hoặc có bản ghi không hợp lệ.
 - Bổ sung vùng hiển thị lỗi khi render trang thất bại, thay vì để nội dung chính trắng hoàn toàn.
 - Không xóa flashcard, bộ thẻ hoặc lịch sử học tập khi chuẩn hóa dữ liệu tùy chọn.
+
+
+## ReMind 3.2.4 · Chẩn đoán khởi động
+
+- Nạp bộ chẩn đoán trước các module ứng dụng. Nếu một script lỗi, Promise bị từ chối hoặc renderer không hoàn tất lần dựng giao diện đầu tiên, vùng nội dung hiển thị giai đoạn và chi tiết lỗi thay vì để trắng.
+- Ghi nhận các mốc khởi động: renderer, đọc localStorage, tạo module Gamification, migration và render đầu tiên.
+- Bảo vệ trường hợp dữ liệu localStorage không phải object JSON hợp lệ; tránh lỗi khi gán thuộc tính vào chuỗi, số hoặc mảng.
+- Thêm smoke test cho khởi tạo Gamification và các khối giao diện được dùng trên màn hình Tổng quan.

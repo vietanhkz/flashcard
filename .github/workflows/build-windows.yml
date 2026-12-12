@@ -38,6 +38,7 @@ jobs:
           node --check electron/flashcard-engine.cjs
           node --check electron/excel-import.cjs
           node --check electron/card-metadata.cjs
+          node --check app/boot-diagnostics.js
           node --check app/study-utils.js
           node --check app/manual-card-input.js
           node --check app/gamification-data.js
@@ -58,11 +59,11 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-integration'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.3
-          name: ReMind 3.2.3
+          tag_name: v3.2.4
+          name: ReMind 3.2.4
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.2.3 for Windows x64.
+            ReMind 3.2.4 for Windows x64.
 
             Includes startup migration guards, first-render error handling, advanced study, FSRS-7, Challenge Mode with item loadouts, daily missions, a 70-species Knowledge Garden with individual tree prices, double-price maturity rewards, random tree sales with permanent tree effects, shop price cap, seed-effect odds table and seed shop, collection, inventory and rewards.
 
