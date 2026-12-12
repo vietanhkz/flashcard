@@ -33,3 +33,19 @@ test('Gamification startup and first-page markup smoke test',()=>{
  assert.match(extension.collectionPage(),/world-collection/);
  assert.match(extension.inventoryPage(),/world-inventory/);
 });
+
+test('all 15 Special trees render five distinct evolutionary stages',()=>{
+ const special=sandbox.window.ReMindExpansionData.trees.filter(tree=>tree.rarity==='Đặc biệt');
+ assert.equal(special.length,15);
+ let rendered=0;
+ for(const tree of special){
+  assert.equal(tree.stages,5,tree.name+' must retain five stages');
+  for(let stage=1;stage<=5;stage++){
+   data.activeTree={speciesId:tree.id,stage,exp:0,plantedAt:Date.now(),effectId:'normal',completionRewardClaimed:false};
+   const markup=extension.knowledgeTreeMarkup();
+   assert.ok(markup.includes('special-tree-'+Number(tree.id.split('-')[1])+' stage-'+stage),tree.name+' stage '+stage+' should use its dedicated artwork');
+   rendered++;
+  }
+ }
+ assert.equal(rendered,75);
+});

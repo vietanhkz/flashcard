@@ -1,4 +1,11 @@
-# ReMind 3.2.5 | Smart Learning Desktop
+# ReMind 3.2.6 | Smart Learning Desktop
+
+## Bản cập nhật 3.2.6
+
+- Thay bộ minh họa 5 giai đoạn phát triển cho toàn bộ 15 cây cấp Đặc biệt (75 trạng thái hình ảnh riêng theo loài và giai đoạn).
+- Mỗi loài có dáng tán, màu lá, màu hoa và kiểu phát triển riêng; các cấp Thường, Hiếm, Sử thi và Huyền thoại giữ nguyên cách minh họa trước đó.
+- Giữ nguyên tên cây, cấp hiếm, số giai đoạn, tổng EXP, giá hạt giống và dữ liệu tiến trình cây.
+
 
 ## Bản cập nhật 3.2.5
 
