@@ -40,6 +40,8 @@ jobs:
           node --check electron/card-metadata.cjs
           node --check app/study-utils.js
           node --check app/manual-card-input.js
+          node --check app/gamification-data.js
+          node --check app/gamification.js
           node --check app/renderer.js
       - name: Test offline flashcard generator
         run: npm test
@@ -56,13 +58,13 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-integration'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.1.1
-          name: ReMind 3.1.1
+          tag_name: v3.2.0
+          name: ReMind 3.2.0
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.1.1 for Windows x64.
+            ReMind 3.2.0 for Windows x64.
 
-            Includes the advanced study experience, FSRS-7 scheduling, multi-deck practice, offline card creation, Knowledge Tree progression, XP rewards and the item shop.
+            Includes advanced study, FSRS-7, Challenge Mode with item loadouts, daily missions, a 70-species Knowledge Garden, seed shop, collection, inventory and rewards.
 
             This patch improves text contrast and selected-subject readability in the dashboard's dark theme.
 

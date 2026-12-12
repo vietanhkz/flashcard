@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142c3b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>ReMind 3.1.1 - Smart Learning</title>
-<link rel="stylesheet" href="./styles.css?v=3.1.1">
+<title>ReMind 3.2.0 - Smart Learning</title>
+<link rel="stylesheet" href="./styles.css?v=3.2.0">
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brandmark">📘</div><div><b>ReMind</b><small>SMART LEARNING · V3.1.1</small></div></div>
+  <div class="brand"><div class="brandmark">📘</div><div><b>ReMind</b><small>SMART LEARNING · V3.2.0</small></div></div>
   <div class="navcaption">KHÔNG GIAN HỌC TẬP</div>
   <nav id="nav">
     <button data-page="overview" class="active"><span class="navicon">⌂</span>Tổng quan</button>
@@ -19,6 +19,10 @@
     <button data-page="cards"><span class="navicon">▤</span>Flashcards</button>
     <button data-page="ai"><span class="navicon">✦</span>AI tạo thẻ</button>
     <button data-page="stats"><span class="navicon">▥</span>Thống kê</button>
+    <button data-page="challenge"><span class="navicon">⚔</span>Challenge Mode</button>
+    <button data-page="garden"><span class="navicon">🌳</span>Vườn cây</button>
+    <button data-page="collection"><span class="navicon">🌸</span>Bộ sưu tập cây</button>
+    <button data-page="inventory"><span class="navicon">🎒</span>Túi đồ</button>
     <button data-page="shop"><span class="navicon">🛒</span>Cửa hàng</button>
     <button data-page="settings"><span class="navicon">⚙</span>Cài đặt</button>
   </nav>
@@ -33,6 +37,8 @@
 <div id="toast" class="toast hidden"></div>
 <script defer src="./study-utils.js"></script>
 <script defer src="./manual-card-input.js"></script>
+<script defer src="./gamification-data.js"></script>
+<script defer src="./gamification.js"></script>
   <script defer src="./renderer.js"></script>
 </body>
 </html>

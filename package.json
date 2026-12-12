@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.1.1",
-  "description": "ReMind 3.1.1 - Smart Learning, Flashcards, FSRS-7, Knowledge Tree and Rewards",
+  "version": "3.2.0",
+  "description": "ReMind 3.2.0 - Smart Learning, Challenge Mode, Knowledge Garden, FSRS-7 and Rewards",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",
