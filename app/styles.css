@@ -1007,3 +1007,59 @@ body:not(.page-overview) .content{max-width:1500px;padding:25px 30px 34px}
  .quick-entry-panel{padding:13px}
  .quick-entry-actions>*{flex:1}
 }
+
+
+/* ReMind 2.9 — polished quick-entry, quiz feedback and bulk management */
+.quick-entry-panel{padding:20px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),var(--panel2));box-shadow:var(--card-shadow)}
+.quick-entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick-entry-grid label{display:grid;gap:7px;font-size:11px;font-weight:700;color:var(--muted)}
+.quick-mode-guide{margin:12px 0 7px;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:11px;line-height:1.6;color:var(--muted)}
+.quick-line-input{font:13px/1.7 ui-monospace,Consolas,monospace;padding:14px;min-height:155px;border-radius:11px}
+.quick-entry-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 7px}
+.quick-entry-actions .primary-btn{min-width:190px}
+.draft-review-panel{padding:19px}
+.draft-review-panel>.panel-title{align-items:center;gap:14px}
+.draft-review-panel>.panel-title .sub{margin:5px 0 0}
+.draft-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.draft-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--panel);box-shadow:var(--card-shadow);display:grid;gap:10px}
+.draft-card-top{display:flex;align-items:center;justify-content:space-between}
+.draft-index{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:800}
+.draft-type{font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.draft-card>label{display:grid;gap:6px;font-size:10px;font-weight:700;color:var(--muted)}
+.draft-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:9px;color:var(--muted)}
+.draft-meta span{padding:4px 7px;border-radius:7px;background:var(--panel2)}
+.draft-key-box,.draft-options-box{display:grid;gap:8px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.draft-key-box>b,.draft-options-box>b{font-size:10px}
+.draft-key-box>label{display:grid;gap:5px;font-size:10px;color:var(--muted)}
+.draft-statement{display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:10px;line-height:1.5}
+.draft-statement select{width:100%;min-width:0}
+.draft-options-box small,.draft-key-box small{font-size:9px;color:var(--muted);line-height:1.5}
+.draft-option{display:flex;align-items:flex-start;gap:9px;font-size:10px;line-height:1.5}
+.draft-option span{width:19px;height:19px;display:grid;place-items:center;flex:none;border-radius:6px;background:var(--panel);color:var(--muted);font-size:9px;font-weight:800}
+.quiz-instruction{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.tf-multi-list{display:grid;gap:9px;margin:13px 0}
+.tf-multi-option{display:grid;grid-template-columns:20px 28px minmax(0,1fr) 20px;align-items:center;gap:10px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer;font-size:13px;line-height:1.55;transition:border-color .15s,background .15s}
+.tf-multi-option:hover{border-color:var(--accent)}
+.tf-multi-option input{width:17px;height:17px;accent-color:var(--accent)}
+.tf-multi-letter{width:27px;height:27px;display:grid;place-items:center;background:var(--panel);border-radius:8px;font-size:10px;font-weight:800;color:var(--muted)}
+.tf-multi-option.correct{border-color:#70c7a3;background:var(--green-soft)}
+.tf-multi-option.incorrect{border-color:#e7a1a1;background:rgba(210,80,80,.07)}
+.tf-multi-mark{font-weight:900;color:var(--green);text-align:center}
+.check-multi-answer{width:100%;margin-top:5px}
+.card-bulk-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.card-bulk-toolbar label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--text)}
+.card-bulk-toolbar input{width:16px;height:16px;accent-color:var(--accent)}
+.card-bulk-toolbar span{font-size:10px;color:var(--muted);margin-right:auto}
+.card-bulk-toolbar .danger-btn:disabled{opacity:.45;cursor:not-allowed}
+.card-select-wrap{width:19px;min-width:19px;height:24px;display:flex;align-items:center;justify-content:center;margin-top:16px}
+.card-select-wrap input{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
+.flash-row.selected{border-color:var(--accent);background:var(--accent-soft)}
+.flash-row{transition:border-color .15s,background .15s}
+@media(max-width:760px){
+ .draft-card-grid,.quick-entry-grid{grid-template-columns:1fr}
+ .draft-review-panel>.panel-title{align-items:flex-start;flex-wrap:wrap}
+ .draft-review-panel>.panel-title .primary-btn{width:100%}
+ .card-bulk-toolbar{align-items:flex-start}
+ .card-bulk-toolbar span{width:100%;order:3}
+ .tf-multi-option{font-size:12px;padding:11px;gap:8px}
+}
