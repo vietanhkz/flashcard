@@ -47,6 +47,12 @@ data.logs=Array.isArray(data.logs)?data.logs:[];
 data.occlusionAssets=data.occlusionAssets&&typeof data.occlusionAssets==='object'?data.occlusionAssets:{};
 data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});
 if(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.selectionConfigured=false;
+data.xp=Math.max(0,Number(data.xp)||0);
+data.coins=Math.max(0,Number(data.coins)||0);
+data.shopPrices=Object.assign({doubleGold:60,xp15:80,xp3:150,streakShield:100},data.shopPrices||{});
+data.inventory=Object.assign({doubleGold:0,xp15:0,xp3:0,streakShield:0},data.inventory||{});
+data.activeBoost=Object.assign({gold:1,xp:1},data.activeBoost||{});
+data.streakProtectedDays=Array.isArray(data.streakProtectedDays)?data.streakProtectedDays:[];
 data.decks.forEach((d,i)=>{
  if(!d.subject)d.subject=inferSubject(d.name);
  const s=subjectInfo(d.subject);
@@ -85,13 +91,14 @@ function notify(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classL
 function due(){return data.cards.filter(c=>Number(c.dueAt||0)<=now()).sort((a,b)=>(a.dueAt||0)-(b.dueAt||0))}
 function today(){return data.logs.filter(l=>l.reviewedAt>=dayStart())}
 function deckName(id){return data.decks.find(d=>d.id===id)?.name||'Bộ thẻ'}
-function streak(){let n=0,d=new Date(),days=new Set(data.logs.map(x=>new Date(x.reviewedAt).toDateString()));while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){let n=0,d=new Date(),days=new Set(data.logs.map(x=>new Date(x.reviewedAt).toDateString()));(data.streakProtectedDays||[]).forEach(x=>days.add(x));if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function applyStreakShield(){const inv=Number(data.inventory?.streakShield)||0;if(inv<1)return;const today=new Date();if(data.logs.some(x=>new Date(x.reviewedAt).toDateString()===today.toDateString()))return;const latest=data.logs.reduce((m,x)=>Math.max(m,Number(x.reviewedAt)||0),0);if(!latest)return;const last=new Date(latest);last.setHours(0,0,0,0);const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);const dayBefore=new Date(today);dayBefore.setDate(dayBefore.getDate()-2);if(last.toDateString()===dayBefore.toDateString()){data.inventory.streakShield--;if(!data.streakProtectedDays.includes(yesterday.toDateString()))data.streakProtectedDays.push(yesterday.toDateString());}}
 function accuracy(){return today().length?Math.round(today().filter(x=>x.rating!=='again'&&x.correct!==false).length/today().length*100):0}
 function getSelectedDeckIds(){const ids=(data.studyPrefs.selectedDeckIds||[]).filter(id=>data.decks.some(d=>d.id===id));return ids.length?ids:(data.studyPrefs.selectionConfigured?[]:data.decks.map(d=>d.id))}
 function deckCards(ids){return data.cards.filter(c=>ids.includes(c.deckId))}
 function updateHeader(){
  document.body.classList.toggle('page-overview',page==='overview');
- const names={overview:'Trang chủ',cards:'Bộ thẻ của tôi',study:'Ôn tập',ai:'Tạo flashcard tự động',stats:'Thống kê',settings:'Cài đặt'};
+ const names={overview:'Trang chủ',cards:'Bộ thẻ của tôi',study:'Ôn tập',ai:'Tạo flashcard tự động',stats:'Thống kê',shop:'Cửa hàng',settings:'Cài đặt'};
  $('#page-title').textContent=names[page]||'ReMind';
  $('#date-label').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
  $('#due-count').textContent=due().length;
@@ -144,11 +151,14 @@ function selectedDeckPanel(){
  if(!d)return '<div class="panel"><h3>Tùy chỉnh bộ thẻ</h3><p class="sub">Chọn một bộ thẻ để thiết lập.</p></div>';
  return '<div class="panel deck-custom-panel"><div class="panel-title"><span>☷</span><h3>Tùy chỉnh bộ thẻ</h3></div><div class="selected-deck-mini"><span class="deck-art small">'+deckIconMarkup(d)+'</span><div><b>'+esc(d.name)+'</b><small>'+data.cards.filter(c=>c.deckId===d.id).length+' thẻ · '+esc(d.subject)+'</small></div><button class="icon-btn" data-edit-deck="'+d.id+'">✎</button></div><button class="setting-link" data-edit-deck="'+d.id+'">✎ Chỉnh sửa thông tin, màu, biểu tượng, ảnh bìa</button><button class="setting-link" data-go="cards">▤ Quản lý thẻ (thêm, sửa, xóa, chèn ảnh)</button><button class="setting-link" data-edit-deck="'+d.id+'">⚙ Thiết lập ôn tập riêng</button><button class="setting-link" data-go="cards">◇ Gắn thẻ tag và phân nhóm</button><button class="setting-link" id="merge-selected">⤨ Trộn với bộ thẻ khác</button></div>';
 }
+function treeStage(){return Math.min(20,Math.floor((Number(data.xp)||0)/10)+1)}
+function treeSvg(stage){const leaves=Math.min(18,Math.max(2,stage));let dots='';for(let i=0;i<leaves;i++){const x=28+(i%6)*21,y=42+Math.floor(i/6)*22;dots+='<circle cx="'+x+'" cy="'+y+'" r="'+(7+Math.min(4,stage/4))+'" fill="'+(i%2?'#3b9b70':'#55b985')+'"/>';}return '<svg viewBox="0 0 160 160" role="img" aria-label="Cây Tri Thức giai đoạn '+stage+'"><ellipse cx="80" cy="145" rx="57" ry="8" fill="#c5dfd0"/><path d="M80 142 Q75 100 80 48 M80 105 Q48 88 35 68 M80 91 Q112 73 127 55" stroke="#805638" stroke-width="8" stroke-linecap="round" fill="none"/>'+dots+'</svg>';}
+function knowledgeTree(){const stage=treeStage(),xp=Number(data.xp)||0,progress=stage>=20?100:(xp%10)*10;return '<section class="knowledge-tree panel"><div><div class="eyebrow">YOUR KNOWLEDGE GARDEN</div><h3>Cây Tri Thức</h3><p>Mỗi câu trả lời đúng giúp cây lớn thêm.</p><b>Giai đoạn '+stage+' / 20 · '+xp+' XP</b><div class="tree-progress"><i style="width:'+progress+'%"></i></div><small>'+(stage>=20?'Đã đạt cấp tối đa':'Còn '+(10-(xp%10))+' XP đến giai đoạn tiếp theo')+'</small></div><div class="tree-art">'+treeSvg(stage)+'</div></section>';}
 function overview(){
  const filtered=data.decks.filter(d=>activeSubject==='Tất cả'||d.subject===activeSubject);
  const recent=[...filtered].sort((a,b)=>(b.lastOpened||b.createdAt||0)-(a.lastOpened||a.createdAt||0)).slice(0,4);
  return '<div class="dashboard-layout"><div class="dash-main">'+
- '<section class="hero-banner"><div><div class="eyebrow">REMIND SMART LEARNING</div><h2>Ôn tập thông minh cùng ReMind</h2><p>Flashcard · Trắc nghiệm · Điền khuyết · Đúng / Sai · Trộn bộ thẻ</p></div><div class="hero-spark">✦</div></section>'+
+ '<section class="hero-banner"><div><div class="eyebrow">REMIND SMART LEARNING</div><h2>Ôn tập thông minh cùng ReMind</h2><p>Flashcard · Trắc nghiệm · Điền khuyết · Đúng / Sai · Trộn bộ thẻ</p></div><div class="hero-spark">✦</div></section>'+knowledgeTree()+
  subjectTiles()+
  '<div class="section-head"><div><h3>▤ Bộ thẻ của tôi</h3><p>'+(activeSubject==='Tất cả'?'Tất cả môn học':esc(activeSubject))+' · '+filtered.length+' bộ thẻ</p></div><button class="text-btn" data-go="cards">Xem tất cả →</button></div>'+
  '<div class="deck-grid-v2">'+(recent.map(deckCard).join('')||'<div class="empty">Chưa có bộ thẻ cho môn học này.</div>')+'</div>'+
@@ -315,6 +325,9 @@ function statsPage(){
  weaknessPanel()+gamificationPanel()+
  '<div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{const cards=data.cards.filter(c=>c.deckId===d.id),k=cards.filter(c=>c.reps>=2).length;return '<div class="deck-progress-row"><div class="meta"><span class="deck-stat-icon">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><span>'+k+'/'+cards.length+' thẻ</span></div><div class="track"><div class="fill" style="width:'+(cards.length?k/cards.length*100:0)+'%;background:'+d.color+'"></div></div></div>'}).join('')+'</div>';
 }
+function shopPage(){const items=[{id:'doubleGold',name:'Nhân đôi vàng',desc:'Nhân đôi xu ở buổi ôn tập hoàn thành tiếp theo.',base:60,icon:'double-gold.svg'},{id:'xp15',name:'Tăng 1,5× XP',desc:'Tăng XP mỗi câu đúng trong buổi tiếp theo.',base:80,icon:'xp-potion.svg'},{id:'xp3',name:'Tăng 3× XP',desc:'Nhân 3 XP mỗi câu đúng trong buổi tiếp theo.',base:150,icon:'xp-boost.svg'},{id:'streakShield',name:'Khiên bảo vệ streak',desc:'Tự bảo vệ một ngày lỡ nhịp học.',base:100,icon:'streak-shield.svg'}];const owned=items.filter(x=>(Number(data.inventory[x.id])||0)>0);return '<div class="page-head"><div><div class="eyebrow">YOUR LEARNING SPACE</div><h2>Cửa hàng</h2><p>Dùng xu nhận được sau mỗi phiên ôn tập để mua vật phẩm.</p></div></div><div class="shop-wallet panel"><b>Số dư: 🪙 '+data.coins+' xu</b><small>Giá sau mỗi phiên hoàn thành dao động từ giá gốc đến giá gốc +30 xu.</small></div><section class="panel shop-owned"><h3>Vật phẩm đã mua</h3>'+(owned.length?owned.map(x=>'<span class="owned-item"><img src="./assets/items/'+x.icon+'"> '+x.name+' × '+data.inventory[x.id]+'</span>').join(''):'<p class="sub">Chưa có vật phẩm nào.</p>')+'</section><div class="shop-grid">'+items.map(x=>{const price=Number(data.shopPrices[x.id]??x.base);return '<article class="shop-item panel"><img src="./assets/items/'+x.icon+'" alt=""><h3>'+x.name+'</h3><p>'+x.desc+'</p><small>Giá gốc '+x.base+' xu · Đang có '+(data.inventory[x.id]||0)+'</small><button class="primary-btn" data-buy="'+x.id+'" '+(data.coins<price?'disabled':'')+'>Mua · '+price+' xu</button></article>';}).join('')+'</div>';}
+function buyItem(id){const base={doubleGold:60,xp15:80,xp3:150,streakShield:100};if(!Object.prototype.hasOwnProperty.call(base,id))return;const price=Number(data.shopPrices[id]??base[id]);if(!Number.isFinite(price)||price<base[id]||price>base[id]+30||data.coins<price){notify('Không đủ xu hoặc giá vật phẩm không hợp lệ.');return;}data.coins-=price;data.inventory[id]=(Number(data.inventory[id])||0)+1;save();render();notify('Đã mua vật phẩm.');}
+function activateSessionBoosts(){const inv=data.inventory;data.activeBoost={gold:1,xp:1};if(inv.doubleGold>0){data.activeBoost.gold=2;inv.doubleGold--;}if(inv.xp3>0){data.activeBoost.xp=3;inv.xp3--;}else if(inv.xp15>0){data.activeBoost.xp=1.5;inv.xp15--;}save();}
 function settingsPage(){
  return pageHead('Cài đặt','Tùy chỉnh trải nghiệm và sao lưu dữ liệu.')+
  '<div class="settings"><div class="panel form-panel"><h3>Trải nghiệm</h3><div class="setting"><div class="copy"><b>Giao diện tối</b><small>Giảm độ sáng khi học buổi tối</small></div><button class="secondary-btn" id="toggle-theme">'+(data.theme==='dark'?'Đang bật':'Đang tắt')+'</button></div><div class="setting"><div class="copy"><b>Mục tiêu ôn tập mỗi ngày</b><small>Số lượt đánh giá flashcard</small></div><select id="daily-goal">'+[10,15,20,30,40,50,75,100].map(n=>'<option '+(data.dailyGoal===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
@@ -667,7 +680,7 @@ function startSession(preferredDeckId){
  if(deck)deck.lastOpened=now();
  const goalMinutes=Math.max(0,Math.min(240,Number(p.goalMinutes)||0));
  const sessionStart=now();
- session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:sessionStart,startedAt:sessionStart,goalCount:count,goalMinutes,deadline:goalMinutes?sessionStart+goalMinutes*60000:0,pomodoroMode:p.pomodoroMode||'off',pomodoroPhase:'work',pomodoroRound:0,phaseDeadline:(p.pomodoroMode&&p.pomodoroMode!=='off')?sessionStart+pomodoroSettings(p.pomodoroMode).work*60000:0};
+ activateSessionBoosts();session={cards:list.map(c=>c.id),deckIds:ids.slice(),mixDecks:ids.length>1,index:0,mode:p.mode||'mixed',correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:sessionStart,startedAt:sessionStart,goalCount:count,goalMinutes,deadline:goalMinutes?sessionStart+goalMinutes*60000:0,pomodoroMode:p.pomodoroMode||'off',pomodoroPhase:'work',pomodoroRound:0,phaseDeadline:(p.pomodoroMode&&p.pomodoroMode!=='off')?sessionStart+pomodoroSettings(p.pomodoroMode).work*60000:0};
  studyIndex=0;showAnswer=false;activeQuiz=null;quizState=null;save();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
@@ -797,9 +810,10 @@ function renderStudy(){
 }
 function renderSessionSummary(){
  clearSessionCountdown();
+ if(!session.rewardGranted){const gold=Math.max(1,Number(data.activeBoost?.gold)||1);const coins=10*gold;data.coins=(Number(data.coins)||0)+coins;const base={doubleGold:60,xp15:80,xp3:150,streakShield:100};Object.keys(base).forEach(id=>{data.shopPrices[id]=base[id]+Math.floor(Math.random()*31)});session.rewardGranted=true;data.activeBoost={gold:1,xp:1};save();session.rewardCoins=coins;}
  const total=session.correct+session.wrong,pct=total?Math.round(session.correct/total*100):0;
  const points=Number(session.points||0),maxPoints=Number(session.maxPoints||0),scorePct=window.ReMindStudyUtils.getSessionPercent(points,maxPoints);
- return '<div class="session-summary"><div class="summary-icon">🎉</div><div class="eyebrow">SESSION COMPLETED</div><h2>Hoàn thành phiên ôn tập!</h2><p>Bạn đã hoàn thành '+session.done+' thẻ.</p><div class="summary-stats"><div><b>'+points+'/'+maxPoints+'</b><small>Điểm tự đánh giá</small></div><div><b>'+scorePct+'%</b><small>Điểm quy đổi</small></div><div><b>'+pct+'%</b><small>Độ chính xác</small></div></div><div class="score-note">Mỗi câu tối đa 3 điểm. Flashcard được tính theo mức tự đánh giá; câu trắc nghiệm, điền khuyết và đúng/sai được chấm theo kết quả trả lời.</div><button class="primary-btn" id="repeat-session">↻ Ôn tập lại</button> <button class="secondary-btn" data-go="overview">Về trang chủ</button></div>';
+ return '<div class="session-summary"><div class="summary-icon">🎉</div><div class="eyebrow">SESSION COMPLETED</div><h2>Hoàn thành phiên ôn tập!</h2><p>Bạn đã hoàn thành '+session.done+' thẻ.</p><div class="summary-stats"><div><b>'+points+'/'+maxPoints+'</b><small>Điểm tự đánh giá</small></div><div><b>'+scorePct+'%</b><small>Điểm quy đổi</small></div><div><b>'+pct+'%</b><small>Độ chính xác</small></div></div><div class="score-note">Mỗi câu tối đa 3 điểm. Flashcard được tính theo mức tự đánh giá; câu trắc nghiệm, điền khuyết và đúng/sai được chấm theo kết quả trả lời.</div><div class="reward-note">+🪙 '+(session.rewardCoins||10)+' xu · +XP được cộng theo từng câu đúng</div><button class="primary-btn" id="repeat-session">↻ Ôn tập lại</button> <button class="secondary-btn" data-go="overview">Về trang chủ</button></div>';
 }
 async function scheduleSmart(card,rating){
  const level=window.ReMindStudyUtils.getReviewLevel(rating);
@@ -841,9 +855,11 @@ function schedule(card,rating){
  card.ease=ease;card.dueAt=now()+card.interval*DAY;card.lastReviewed=now();
 }
 function logAnswer(card,rating,correct,points){
+ applyStreakShield();
  const earned=Math.max(0,Math.min(3,Number(points??(correct?3:0))||0));
  session.points=(Number(session.points)||0)+earned;
  session.maxPoints=(Number(session.maxPoints)||0)+3;
+ if(correct===true){data.xp=(Number(data.xp)||0)+Math.max(1,Number(data.activeBoost?.xp)||1);}
  const elapsed=Math.max(0,now()-Number(session.questionStartedAt||now()));
  data.logs.push({
   id:uid(),cardId:card.id,rating,correct,points:earned,maxPoints:3,
@@ -911,7 +927,7 @@ function normalizeAnswer(s){
   .replace(/[^a-z0-9+\-./=*]/g,'');
 }
 
-function startAgain(){const ids=session.cards,deckIds=session.deckIds||[],mode=session.mode,goalMinutes=Number(session.goalMinutes||0),pomodoroMode=session.pomodoroMode||'off';const startedAt=now();session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:startedAt,startedAt,goalMinutes,deadline:goalMinutes?startedAt+goalMinutes*60000:0,pomodoroMode,pomodoroPhase:'work',pomodoroRound:0,phaseDeadline:pomodoroMode!=='off'?startedAt+pomodoroSettings(pomodoroMode).work*60000:0};activeQuiz=null;quizState=null;showAnswer=false;startSessionCountdown();render()}
+function startAgain(){const ids=session.cards,deckIds=session.deckIds||[],mode=session.mode,goalMinutes=Number(session.goalMinutes||0),pomodoroMode=session.pomodoroMode||'off';const startedAt=now();activateSessionBoosts();session={cards:ids.slice(),deckIds:deckIds.slice(),mixDecks:deckIds.length>1,index:0,mode,correct:0,wrong:0,done:0,points:0,maxPoints:0,questionStartedAt:startedAt,startedAt,goalMinutes,deadline:goalMinutes?startedAt+goalMinutes*60000:0,pomodoroMode,pomodoroPhase:'work',pomodoroRound:0,phaseDeadline:pomodoroMode!=='off'?startedAt+pomodoroSettings(pomodoroMode).work*60000:0};activeQuiz=null;quizState=null;showAnswer=false;startSessionCountdown();render()}
 
 /* ---------- CRUD, AI creation and persistence ---------- */
 function addCard(q,a,deckId,tags,image=null,answerImage=null){
@@ -1221,7 +1237,7 @@ function updateOcrProgress(p){
 /* ---------- Event wiring ---------- */
 function render(){
  updateHeader();
- const map={overview,cards:cardsPage,study:renderStudy,ai:aiPage,stats:statsPage,settings:settingsPage};
+ const map={overview,cards:cardsPage,study:renderStudy,ai:aiPage,stats:statsPage,shop:shopPage,settings:settingsPage};
  $('#content').innerHTML=(map[page]||overview)();
  bindPage();
 }
@@ -1233,6 +1249,7 @@ function bindPage(){
  document.querySelectorAll('[data-edit-deck]').forEach(b=>b.onclick=e=>{e.stopPropagation();openDeckModal(b.dataset.editDeck)});
  document.querySelectorAll('[data-use-deck]').forEach(b=>b.onclick=()=>{data.studyPrefs.selectedDeckIds=[b.dataset.useDeck];data.studyPrefs.selectionConfigured=true;save();startSession(b.dataset.useDeck)});
  document.querySelectorAll('[data-action="add-deck"]').forEach(b=>b.onclick=()=>openDeckModal(null));
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy));
 
  if(page==='overview'){
   on('select-all-decks','click',()=>{data.studyPrefs.selectedDeckIds=data.decks.map(d=>d.id);data.studyPrefs.selectionConfigured=true;save();render()});
