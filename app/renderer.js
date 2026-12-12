@@ -89,6 +89,7 @@ function accuracy(){return today().length?Math.round(today().filter(x=>x.rating!
 function getSelectedDeckIds(){const ids=(data.studyPrefs.selectedDeckIds||[]).filter(id=>data.decks.some(d=>d.id===id));return ids.length?ids:(data.studyPrefs.selectionConfigured?[]:data.decks.map(d=>d.id))}
 function deckCards(ids){return data.cards.filter(c=>ids.includes(c.deckId))}
 function updateHeader(){
+ document.body.classList.toggle('page-overview',page==='overview');
  const names={overview:'Trang chủ',cards:'Bộ thẻ của tôi',study:'Ôn tập',ai:'Tạo flashcard tự động',stats:'Thống kê',settings:'Cài đặt'};
  $('#page-title').textContent=names[page]||'ReMind';
  $('#date-label').textContent=new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
