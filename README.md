@@ -1,4 +1,13 @@
-# ReMind 3.3.1 | Smart Learning Desktop
+# ReMind 3.3.2 | Smart Learning Desktop
+
+## Bản cập nhật 3.3.2
+
+- Thiết kế lại Cửa hàng theo ba nhóm: hạt giống, trang bị Challenge và vật phẩm học tập; bổ sung số dư, hệ số giá, số lượng sở hữu và thẻ mua hàng rõ ràng hơn.
+- Thiết kế lại Túi đồ theo nhóm tài nguyên; thẻ hạt giống hiển thị hình riêng, độ hiếm, số lượng và nút gieo trồng; vật phẩm Challenge và học tập có ghi rõ nơi/cách sử dụng.
+- Thay icon dạng ký tự bằng SVG đồng bộ cho Tổng quan, Ôn tập, Flashcards, AI, Thống kê và Challenge Mode.
+- Bổ sung biểu đồ đa giác tương tác từ tam giác đến lục giác trong Thống kê. Các trục dùng log ôn tập, ngày học, số thẻ đã vững, độ phủ FSRS, khối lượng ôn và điểm tự đánh giá.
+- Giữ nguyên hành vi mua vật phẩm, gieo hạt, dùng vật phẩm Challenge, kích hoạt boost, giá cả và dữ liệu người chơi.
+
 
 ## Bản cập nhật 3.3.1
 

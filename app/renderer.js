@@ -86,7 +86,7 @@ data.decks.forEach((d,i)=>{
 });
 data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='string')c.image=null;if(typeof c.answerImage!=='string')c.answerImage=null});
 let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,pendingDeckIconImage=null,session=null,activeQuiz=null,quizState=null,sessionTimerHandle=null;
-let selectedCardIds=new Set();
+let selectedCardIds=new Set(),radarSides=6;
 const expansion=window.ReMindGamification.create({data,save,notify,esc,shuffle,now,normalizeAnswer,dayStart,navigate:go,render});
 window.__remindBoot?.mark('gamification-module-created');
 try{expansion.onStartup();window.__remindBoot?.mark('startup-migration-complete')}catch(error){
@@ -153,6 +153,41 @@ function chart(){
  const a=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));d.setHours(0,0,0,0);return{day:d.toLocaleDateString('vi-VN',{weekday:'short'}),v:data.logs.filter(l=>l.reviewedAt>=d.getTime()&&l.reviewedAt<d.getTime()+DAY).length}});
  const max=Math.max(1,...a.map(x=>x.v));
  return '<div class="bars">'+a.map(x=>'<div class="barwrap"><div class="bar" title="'+x.v+' lượt" style="height:'+Math.max(3,x.v/max*100)+'%"></div><small>'+x.day+'</small></div>').join('')+'</div>';
+}
+function radarChart(){
+ const all=data.logs.filter(l=>Number.isFinite(Number(l.reviewedAt))&&Number(l.reviewedAt)>0);
+ const recent=all.filter(l=>l.reviewedAt>=dayStart()-6*DAY);
+ const activeDays=new Set(recent.map(l=>new Date(l.reviewedAt).toDateString())).size;
+ const cards=data.cards,totalCards=cards.length;
+ const mastered=cards.filter(c=>Number(c.reps)>=2).length;
+ const fsrs=cards.filter(c=>c.srsEngine==='FSRS-7').length;
+ const correct=all.filter(l=>l.rating!=='again'&&l.correct!==false).length;
+ const maxPoints=all.reduce((sum,l)=>sum+Math.max(0,Number(l.maxPoints)||0),0);
+ const earnedPoints=all.reduce((sum,l)=>sum+Math.max(0,Number(l.points)||0),0);
+ const target=Math.max(1,Number(data.dailyGoal)||20)*7;
+ const metrics=[
+  {label:'Chính xác',short:'Chính xác',value:all.length?correct/all.length*100:0,detail:all.length+' lượt đánh giá'},
+  {label:'Đều đặn',short:'Đều đặn',value:activeDays/7*100,detail:activeDays+'/7 ngày có học'},
+  {label:'Học vững',short:'Học vững',value:totalCards?mastered/totalCards*100:0,detail:mastered+'/'+totalCards+' thẻ'},
+  {label:'FSRS-7',short:'FSRS-7',value:totalCards?fsrs/totalCards*100:0,detail:fsrs+'/'+totalCards+' thẻ có lịch FSRS'},
+  {label:'Khối lượng',short:'Khối lượng',value:Math.min(100,recent.length/target*100),detail:recent.length+' lượt / mục tiêu '+target},
+  {label:'Tự đánh giá',short:'Tự đánh giá',value:maxPoints?earnedPoints/maxPoints*100:0,detail:maxPoints?Math.round(earnedPoints/maxPoints*100)+'% điểm đánh giá':'Chưa có điểm đánh giá'}
+ ];
+ const count=Math.min(6,Math.max(3,Number(radarSides)||6)),active=metrics.slice(0,count);
+ const cx=280,cy=174,r=112,labelR=153;
+ const point=(index,value,radius=r)=>{const angle=(-Math.PI/2)+(Math.PI*2*index/count),distance=radius*Math.max(0,Math.min(100,value))/100;return{x:cx+Math.cos(angle)*distance,y:cy+Math.sin(angle)*distance}};
+ const polygon=(value)=>active.map((m,i)=>{const p=point(i,value);return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ');
+ const valuePoints=active.map((m,i)=>{const p=point(i,m.value);return p.x.toFixed(1)+','+p.y.toFixed(1)}).join(' ');
+ const grid=[25,50,75,100].map(v=>'<polygon class="radar-grid-line" points="'+polygon(v)+'"></polygon>').join('');
+ const axes=active.map((m,i)=>{const p=point(i,100);return '<line class="radar-axis-line" x1="'+cx+'" y1="'+cy+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)+'"></line>'}).join('');
+ const labels=active.map((m,i)=>{
+  const angle=(-Math.PI/2)+(Math.PI*2*i/count),x=cx+Math.cos(angle)*labelR,y=cy+Math.sin(angle)*labelR;
+  const anchor=Math.cos(angle)>.25?'start':Math.cos(angle)<-.25?'end':'middle';
+  return '<text class="radar-axis-label" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+anchor+'" dominant-baseline="middle">'+m.short+'</text>';
+ }).join('');
+ const buttons=[3,4,5,6].map(n=>'<button type="button" class="radar-side-btn '+(count===n?'active':'')+'" data-radar-sides="'+n+'" aria-pressed="'+(count===n?'true':'false')+'">'+({3:'Tam giác',4:'Tứ giác',5:'Ngũ giác',6:'Lục giác'}[n])+'</button>').join('');
+ const legend=active.map(m=>'<div class="radar-metric"><span><i></i>'+m.label+'</span><b>'+Math.round(m.value)+'%</b><small>'+m.detail+'</small></div>').join('');
+ return '<section class="panel radar-panel"><div class="radar-panel-head"><div><span class="eyebrow">LEARNING PROFILE</span><h3>Biểu đồ đa giác năng lực</h3><p class="sub">Chọn số cạnh để xem hồ sơ học tập theo các chỉ số thực tế.</p></div><span class="radar-scale-pill">Thang điểm 0–100</span></div><div class="radar-side-controls" role="group" aria-label="Chọn hình đa giác">'+buttons+'</div><div class="radar-layout"><div class="radar-visual"><svg class="radar-svg" viewBox="0 0 560 350" role="img" aria-label="Biểu đồ radar '+count+' cạnh"><defs><linearGradient id="radarFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5c9cff" stop-opacity=".4"/><stop offset="1" stop-color="#2bc393" stop-opacity=".22"/></linearGradient></defs>'+grid+axes+'<polygon class="radar-data-area" points="'+valuePoints+'"></polygon>'+active.map((m,i)=>{const p=point(i,m.value);return '<circle class="radar-data-point" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.5"><title>'+m.label+': '+Math.round(m.value)+'%</title></circle>'}).join('')+labels+'</svg><div class="radar-chart-foot"><span><i class="radar-legend-dot"></i> Chỉ số hiện tại</span><span>Đa giác '+count+' cạnh</span></div></div><div class="radar-metric-list">'+legend+'</div></div><p class="radar-note">Các trục được thêm dần khi chuyển từ tam giác đến lục giác. Chưa có dữ liệu sẽ hiển thị 0%, không tự sinh điểm.</p></section>';
 }
 function subjectTiles(){
  return '<div class="subject-tiles">'+SUBJECTS.filter(s=>s.name!=='Khác'||data.decks.some(d=>d.subject==='Khác')).map(s=>{
@@ -360,7 +395,7 @@ function statsPage(){
  const learned=data.cards.filter(c=>c.reps>=2).length,pct=Math.round(learned/Math.max(1,data.cards.length)*100);
  return pageHead('Thống kê học tập','Theo dõi tiến bộ, chương yếu, thời gian trả lời và lịch ôn FSRS.')+statCards()+
  '<div class="panel"><h3>Hoạt động 7 ngày</h3><p class="sub">Số lượt ôn tập theo ngày</p>'+chart()+'</div>'+
- '<div class="analytics-grid"><div class="panel"><h3>Thời gian và tiến độ</h3><p class="sub">Đã học vững '+learned+'/'+data.cards.length+' thẻ ('+pct+'%).</p><div class="track"><div class="fill" style="width:'+pct+'%"></div></div><p class="notice">Các thẻ có trạng thái FSRS lưu riêng độ khó và độ ổn định; lịch tiếp theo không còn chỉ dựa vào phần trăm tổng.</p></div><div class="panel"><h3>Trạng thái ôn tập</h3><p class="sub">'+data.cards.filter(c=>Number(c.dueAt||0)<=now()).length+' thẻ đến hạn · '+data.cards.filter(c=>c.srsEngine==='FSRS-7').length+' thẻ đã có lịch FSRS.</p><p class="notice">Thẻ cũ được chuyển sang FSRS dần khi được đánh giá lại, không tự bịa lịch sử ôn trước đó.</p></div></div>'+
+ radarChart()+'<div class="analytics-grid"><div class="panel"><h3>Thời gian và tiến độ</h3><p class="sub">Đã học vững '+learned+'/'+data.cards.length+' thẻ ('+pct+'%).</p><div class="track"><div class="fill" style="width:'+pct+'%"></div></div><p class="notice">Các thẻ có trạng thái FSRS lưu riêng độ khó và độ ổn định; lịch tiếp theo không còn chỉ dựa vào phần trăm tổng.</p></div><div class="panel"><h3>Trạng thái ôn tập</h3><p class="sub">'+data.cards.filter(c=>Number(c.dueAt||0)<=now()).length+' thẻ đến hạn · '+data.cards.filter(c=>c.srsEngine==='FSRS-7').length+' thẻ đã có lịch FSRS.</p><p class="notice">Thẻ cũ được chuyển sang FSRS dần khi được đánh giá lại, không tự bịa lịch sử ôn trước đó.</p></div></div>'+
  weaknessPanel()+gamificationPanel()+
  '<div class="panel form-panel"><h3>Tiến độ theo bộ thẻ</h3>'+data.decks.map(d=>{const cards=data.cards.filter(c=>c.deckId===d.id),k=cards.filter(c=>c.reps>=2).length;return '<div class="deck-progress-row"><div class="meta"><span class="deck-stat-icon">'+deckIconMarkup(d)+'</span><b>'+esc(d.name)+'</b><span>'+k+'/'+cards.length+' thẻ</span></div><div class="track"><div class="fill" style="width:'+(cards.length?k/cards.length*100:0)+'%;background:'+d.color+'"></div></div></div>'}).join('')+'</div>';
 }
@@ -1291,6 +1326,7 @@ function render(){
 }
 function bindPage(){
  const on=(id,event,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener(event,fn)};
+ if(page==='stats')document.querySelectorAll('[data-radar-sides]').forEach(button=>button.onclick=()=>{const next=Number(button.dataset.radarSides);if(next>=3&&next<=6){radarSides=next;render()}});
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  document.querySelectorAll('[data-subject]').forEach(b=>b.onclick=()=>{activeSubject=b.dataset.subject===activeSubject?'Tất cả':b.dataset.subject;render()});
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{data.studyPrefs.mode=b.dataset.mode;save();render()});
