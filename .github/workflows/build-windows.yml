@@ -56,26 +56,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/feature/remind-integration'
+        if: github.ref == 'refs/heads/feature/remind-3.5.0-full-restore'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.5.0
           name: ReMind 3.5.0
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.3.2 for Windows x64.
+            ReMind 3.5.0 for Windows x64.
 
-            Includes startup migration guards, first-render error handling, advanced study, FSRS-7, Challenge Mode with item loadouts, daily missions, a 70-species Knowledge Garden with individual tree prices, double-price maturity rewards, random tree sales with permanent tree effects, shop price cap, seed-effect odds table and seed shop, collection, inventory and rewards.
+            This release contains the restored ReMind learning experience, including flashcard study, multi-deck review, FSRS-7 with SM-2+ fallback, quiz modes, offline flashcard generation, document import, study statistics, XP and level progression, challenges, daily missions, Garden, collection, inventory and shop.
 
-            This patch redesigns the Store and Inventory layouts with clearer category groupings, ownership counts and item cards; replaces core navigation glyphs with consistent inline SVG icons; and adds an interactive polygon learning profile with triangle, quadrilateral, pentagon and hexagon modes. The chart uses actual learning logs, study consistency, mastery, FSRS coverage, review volume and self-assessment data.
+            New 3.5.0 additions include Fire Spirit integrated into the Garden page, background music controls and quick Notes integrated into Settings, plus storage migrations for the new profile, music, notes and study preferences.
 
-            Existing shop purchase handlers, seed planting, Challenge loadouts, automatic study boosts, player balances, progress, and all tree growth stages remain intact.
-
-            Includes:
-            - Selectable line-based flashcard, true/false, multi-statement true/false, cloze, and multiple-choice input.
-            - Manual entry for Flashcard, Multiple Choice, Cloze, True/False, and multi-statement True/False cards.
-            - Answer key setup and validation before saving cards; answer keys are hidden until the learner submits an answer.
-            - Shuffle of the four multiple-choice options on each quiz display.
-            - Multi-select bulk flashcard deletion.
+            The Windows installer is attached below as a standalone .exe file. The GitHub Actions ZIP artifact is also retained separately for diagnostics.
           files: release/*.exe
           make_latest: true
