@@ -69,7 +69,7 @@
         let statementTruth = [];
         if (line.includes('|')) {
           const fields = line.split('|').map(value => value.trim());
-          const marked = fields.map(value => value.match(/^([+-])\\s*(.+)$/));
+          const marked = fields.map(value => value.match(/^([+-])\s*(.+)$/));
           if (fields.length !== 4 || marked.some(match => !match || !match[2].trim())) {
             ignoredLines.push(ignored(index, 'Dùng đúng 4 nhận định trên một dòng: +Ý đúng | -Ý sai | +Ý đúng | -Ý sai.'));
             return;
