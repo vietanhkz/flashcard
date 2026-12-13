@@ -502,7 +502,7 @@ function openDeckModal(deckId){
   e.preventDefault();
   const name=modal.querySelector('#deck-edit-name').value.trim(),sub=modal.querySelector('#deck-edit-subject').value;
   const obj={id:d.id||uid(),name,subject:sub,icon:selectedIcon,iconImage:pendingDeckIconImage,color:modal.querySelector('#deck-edit-color').value,description:modal.querySelector('#deck-edit-description').value.trim(),settings:{dailyGoal:Math.max(1,Number(modal.querySelector('#deck-daily-goal').value)||20),sessionLimit:Math.max(1,Number(modal.querySelector('#deck-session-limit').value)||20),mode:modal.querySelector('#deck-practice-mode').value,order:modal.querySelector('#deck-practice-order').value,dueOnly:modal.querySelector('#deck-due-only').checked,weakOnly:modal.querySelector('#deck-weak-only').checked},createdAt:d.createdAt||now()};
-  if(existing){Object.assign(existing,obj)}else{data.decks.push(obj);data.studyPrefs.selectedDeckIds.push(obj.id);data.studyPrefs.selectionConfigured=true}
+  if(existing){Object.assign(existing,obj)}else{data.decks.push(obj);data.studyPrefs.selectedDeckIds=[...new Set([...(data.studyPrefs.selectedDeckIds||[]),obj.id])];data.studyPrefs.selectionConfigured=true;selectedDeck=obj.id;selectedCardType='all';search='';}
   save();modal.remove();pendingDeckIconImage=null;render();notify(existing?'Đã cập nhật bộ thẻ.':'Đã tạo bộ thẻ mới.');
  };
 }
@@ -1312,7 +1312,8 @@ function importAnkiTsv(file){
    if(!rows.length){notify('Không tìm thấy hai trường Front/Back hoặc Câu hỏi/Đáp án.');return}
    let deckId=selectedDeck!=='all'&&data.decks.some(deck=>deck.id===selectedDeck)?selectedDeck:data.decks[0]?.id;
    if(!deckId){notify('Hãy tạo bộ thẻ trước khi nhập Anki.');return}
-   rows.forEach(item=>addCard(item.question,item.answer,deckId,item.tags));
+   const imported=rows.map(item=>({question:item.question,answer:item.answer,tags:item.tags||[],preferredMode:'flashcard',difficulty:'medium'}));
+   if(!persistCardsToDeck(imported,deckId))return;
    render();notify('Đã nhập '+rows.length+' thẻ Anki vào '+deckName(deckId)+'.');
   }catch(error){notify('File Anki không hợp lệ: '+error.message)}
  };
