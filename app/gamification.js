@@ -527,7 +527,8 @@ function claimMission(id){
  treeXp(Math.max(0,Number(m.xp)||0));
  save();render();notify('Nhiệm vụ hoàn thành! Nhận +'+m.xp+' EXP và +'+m.coins+' xu.');
 }
-function buyItem(id){const cost=price(id);if(data.coins<cost){notify('Không đủ xu để mua vật phẩm.');return}if(String(id).startsWith('seed:')){const sid=String(id).slice(5);if(!tree(sid))return;data.seedInventory[sid]=(Number(data.seedInventory[sid])||0)+1;discover(sid)}else{if(!(id in data.inventory))return;data.inventory[id]=(Number(data.inventory[id])||0)+1}data.coins-=cost;save();render();notify('Đã mua vật phẩm.')}\nfunction buySpiritRelic(id){
+function buyItem(id){const cost=price(id);if(data.coins<cost){notify('Không đủ xu để mua vật phẩm.');return}if(String(id).startsWith('seed:')){const sid=String(id).slice(5);if(!tree(sid))return;data.seedInventory[sid]=(Number(data.seedInventory[sid])||0)+1;discover(sid)}else{if(!(id in data.inventory))return;data.inventory[id]=(Number(data.inventory[id])||0)+1}data.coins-=cost;save();render();notify('Đã mua vật phẩm.')}
+function buySpiritRelic(id){
  const item=SPIRIT_RELICS.find(entry=>entry.id===id),f=data.fireSpirit;
  if(!item||!f)return;
  f.inventory=f.inventory&&typeof f.inventory==='object'?f.inventory:{};
