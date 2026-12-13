@@ -380,7 +380,7 @@ function parseQuickLines(){
  status.innerHTML='<div class="quick-line-result"><b>Đã nhận '+draft.length+' thẻ.</b> '+(parsed.ignoredLines.length?'Bỏ qua '+parsed.ignoredLines.length+' dòng không hợp lệ.':'Không có dòng lỗi.')+'</div>'+
  (parsed.ignoredLines.length?'<ul class="quick-line-errors">'+parsed.ignoredLines.map(item=>'<li>Dòng '+item.line+': '+esc(item.reason)+'</li>').join('')+'</ul>':'');
  $('#ai-results').scrollIntoView({behavior:'smooth',block:'start'});
- notify('Đã phân tích '+draft.length+' thẻ. Hoàn tất bước đánh dấu Đúng/Sai rồi mới lưu.');
+ notify('Đã phân tích '+draft.length+' thẻ. Kiểm tra đáp án đã nhận diện rồi bấm Lưu tất cả.');
 }
 function aiPage(){
  const targetDeckId=preferredDeckId();
@@ -1615,18 +1615,18 @@ function bindPage(){
   on('quick-line-mode','change',e=>{
    const guides={
     legacy:'Mỗi dòng: -Câu hỏi -Câu trả lời -Tên chương',
-    tf_single:'Mỗi dòng: -Một nhận định cần chọn Đúng hoặc Sai',
-    tf_multi_correct:'Mỗi dòng: -Ý 1 -Ý 2 -Ý 3 -Ý 4. Đánh dấu Đúng/Sai từng ý khi xem trước.',
-    tf_multi_incorrect:'Mỗi dòng: -Ý 1 -Ý 2 -Ý 3 -Ý 4. Chọn các ý sai.',
+    tf_single:'Mỗi dòng một nhận định: +Nhận định đúng hoặc -Nhận định sai. Dấu + / - được lưu làm đáp án.',
+    tf_multi_correct:'Mỗi nhận định một dòng: + là Đúng, - là Sai. Cứ 4 dòng sẽ ghép thành một câu 4 ý.',
+    tf_multi_incorrect:'Mỗi nhận định một dòng: + là Đúng, - là Sai. Cứ 4 dòng sẽ ghép thành một câu 4 ý; đề yêu cầu chọn ý sai.',
     cloze:'Mỗi dòng là câu hoàn chỉnh có một đoạn -được ẩn-. Đoạn ẩn tối đa 3 từ.',
     mcq:'Mỗi dòng: -Câu hỏi -Đáp án đúng -Đáp án sai 2 -Đáp án sai 3 -Đáp án sai 4.'
    };
    $('#quick-mode-guide').textContent=guides[e.target.value]||guides.legacy;
    const placeholders={
     legacy:'-Câu hỏi -Câu trả lời -Chương',
-    tf_single:'-Nhận định cần đánh giá đúng hay sai',
-    tf_multi_correct:'-Nhận định 1 -Nhận định 2 -Nhận định 3 -Nhận định 4',
-    tf_multi_incorrect:'-Nhận định 1 -Nhận định 2 -Nhận định 3 -Nhận định 4',
+    tf_single:'+Nhận định đúng\\n-Nhận định sai',
+    tf_multi_correct:'+Nhận định 1\\n-Nhận định 2\\n+Nhận định 3\\n-Nhận định 4',
+    tf_multi_incorrect:'+Nhận định 1\\n-Nhận định 2\\n+Nhận định 3\\n-Nhận định 4',
     cloze:'Trong pin điện hóa, electron đi từ -anode- đến cathode.',
     mcq:'-Khí nào thoát ra khi Na phản ứng với nước? -H2 -O2 -Cl2 -N2'
    };
