@@ -211,7 +211,7 @@ function radarChart(){
 function subjectTiles(){
  return '<div class="subject-tiles">'+SUBJECTS.filter(s=>s.name!=='Khác'||data.decks.some(d=>d.subject==='Khác')).map(s=>{
   const count=data.decks.filter(d=>d.subject===s.name).length,active=activeSubject===s.name;
-  return '<button class="subject-tile '+(active?'selected':'')+'" data-subject="'+esc(s.name)+'" style="--tile-bg:'+s.color+';--tile-ink:'+s.ink+'"><span class="subject-symbol">'+logoHtml(s.name)+'</span><b>'+esc(s.name)+'</b><small>'+count+' bộ thẻ</small></button>';
+  return '<button class="subject-tile '+(active?'selected':'')+'" data-subject="'+esc(s.name)+'" style="--tile-bg:'+s.color+';--tile-ink:'+s.ink+'"><span class="subject-symbol">'+esc(s.icon)+'</span><b>'+esc(s.name)+'</b><small>'+count+' bộ thẻ</small></button>';
  }).join('')+'<button class="subject-tile add-subject" data-action="add-deck"><span class="subject-symbol">＋</span><b>Thêm bộ thẻ</b><small>Tạo môn học mới</small></button></div>';
 }
 function deckCard(d){
