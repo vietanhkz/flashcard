@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.5.2",
-  "description": "ReMind 3.5.2 - Flashcard save and type filtering fixes",
+  "version": "3.5.3",
+  "description": "ReMind 3.5.3 - Fantasy shop polish and signed true/false import",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",
