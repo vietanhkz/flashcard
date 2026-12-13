@@ -20,6 +20,12 @@
     return fields;
   }
 
+  function signedStatement(line) {
+    const match = String(line || '').trim().match(/^([+-])\s*(.+)$/);
+    if (!match || match[2].trim().length < 3) return null;
+    return { text: match[2].trim(), truth: match[1] === '+' };
+  }
+
   function ignored(index, reason) {
     return { line: index + 1, reason };
   }
@@ -28,6 +34,7 @@
     const lines = String(input == null ? '' : input).replace(/\r/g, '').split('\n');
     const cards = [];
     const ignoredLines = [];
+    const signedMulti = [];
 
     lines.forEach((rawLine, index) => {
       const line = rawLine.trim();
@@ -49,25 +56,31 @@
           difficulty: 'medium'
         };
       } else if (mode === 'tf_single') {
-        const statement = line.startsWith('-') ? line.slice(1).trim() : '';
+        const marked = signedStatement(line);
+        const statement = marked ? marked.text : (line.startsWith('-') ? line.slice(1).trim() : '');
         if (statement.length < 3) {
-          ignoredLines.push(ignored(index, 'Dùng mẫu -Một nhận định cần đánh giá.'));
+          ignoredLines.push(ignored(index, 'Dùng mẫu +Nhận định đúng hoặc -Nhận định sai.'));
           return;
         }
         card = {
           question: 'Nhận định sau đây đúng hay sai?',
           answer: '',
           tfStatement: statement.slice(0, 1200),
-          tfAnswer: '',
+          tfAnswer: marked ? (marked.truth ? 'Đúng' : 'Sai') : '',
           preferredMode: 'tf',
           difficulty: 'medium',
           tags: ['Đúng / Sai']
         };
       } else if (mode === 'tf_multi') {
+        const marked = signedStatement(line);
+        if (marked) {
+          signedMulti.push({ ...marked, line: index });
+          return;
+        }
         const fields = splitHyphenFields(line);
         const statements = (fields || []).filter(Boolean);
         if (!fields || statements.length !== 4) {
-          ignoredLines.push(ignored(index, 'Cần đúng 4 nhận định theo mẫu -Ý 1 -Ý 2 -Ý 3 -Ý 4.'));
+          ignoredLines.push(ignored(index, 'Mỗi nhận định có một dòng, bắt đầu bằng + (đúng) hoặc - (sai). Cứ 4 dòng tạo thành một câu 4 ý.'));
           return;
         }
         const target = options.target === 'incorrect' ? 'incorrect' : 'correct';
@@ -130,10 +143,30 @@
       if (card) cards.push(card);
     });
 
+    if (mode === 'tf_multi' && signedMulti.length) {
+      for (let start = 0; start < signedMulti.length; start += 4) {
+        const group = signedMulti.slice(start, start + 4);
+        if (group.length !== 4) {
+          group.forEach(item => ignoredLines.push(ignored(item.line, 'Thiếu ý để đủ một nhóm 4 nhận định.')));
+          continue;
+        }
+        cards.push({
+          question: options.target === 'incorrect' ? 'Chọn tất cả các ý sai.' : 'Chọn tất cả các ý đúng.',
+          answer: '',
+          statements: group.map(item => item.text.slice(0, 1000)),
+          statementTruth: group.map(item => item.truth),
+          tfTarget: options.target === 'incorrect' ? 'incorrect' : 'correct',
+          preferredMode: 'tf_multi',
+          difficulty: 'medium',
+          tags: ['Đúng / Sai nhiều ý']
+        });
+      }
+    }
+
     return { cards, ignoredLines, totalLines: lines.length };
   }
 
-  const api = Object.freeze({ parseLineCards, splitHyphenFields });
+  const api = Object.freeze({ parseLineCards, splitHyphenFields, signedStatement });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.ReMindManualInput = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
