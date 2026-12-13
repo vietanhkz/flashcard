@@ -1,4 +1,14 @@
-# ReMind 3.5.2 | Smart Learning Desktop
+# ReMind 3.5.3 | Smart Learning Desktop
+
+## Bản cập nhật 3.5.3 · Fantasy Store & Đúng/Sai
+
+- Làm mới giao diện cửa hàng Fantasy: banner, ví xu, tab danh mục, thẻ vật phẩm, vùng minh họa, giá và nút mua; bổ sung hiệu ứng hover và khung hiếm.
+- Giữ nguyên danh mục, ID, giá gốc, hệ số giá, số lượng sở hữu, cơ chế mua hàng và dữ liệu người chơi.
+- Nhập nhanh Đúng/Sai hỗ trợ dấu `+` cho nhận định đúng và `-` cho nhận định sai.
+- Ở chế độ Đúng/Sai nhiều ý, mỗi nhận định có một dòng; cứ 4 dòng được ghép thành một thẻ 4 ý, đáp án từng ý được lưu sẵn và hiển thị để kiểm tra trước khi lưu.
+- Giữ tương thích định dạng cũ không đánh dấu, flashcard, trắc nghiệm, điền khuyết và các chế độ nhập khác.
+
+## Bản vá 3.5.2 · Flashcards & lưu bộ thẻ
 
 ## Bản vá 3.5.2 · Flashcards & lưu bộ thẻ
 
