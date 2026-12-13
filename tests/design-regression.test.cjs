@@ -16,6 +16,7 @@ test('Store keeps existing buying flow while grouping seed, Challenge and study 
  assert.match(gamification,/data-shop-tab=/);
  assert.match(gamification,/\[\[\x27seeds\x27,\x27Hạt giống\x27/);
  assert.match(gamification,/\[\x27arena\x27,\x27REMIND ARENA\x27/);
+ assert.match(gamification,/\[\x27study\x27,\x27STUDY BOOSTS\x27/);
  assert.match(gamification,/data-shop-panel="seeds"/);
  assert.match(gamification,/data-shop-panel="arena"/);
  assert.match(gamification,/data-shop-panel="study"/);
