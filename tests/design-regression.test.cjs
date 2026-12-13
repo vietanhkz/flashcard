@@ -76,6 +76,7 @@ test('Cards are saved atomically to a validated custom deck and the list follows
 
 test('The released Store page uses the Fantasy Vườn Lửa implementation',()=>{
  assert.match(gamification,/shop-vuon-lua/);
- assert.match(gamification,/data-shop-tab="spirit"/);
+ assert.match(gamification,/\['spirit','Linh thú','🔥'\]/);
+ assert.match(gamification,/data-shop-panel="spirit"/);
  assert.match(gamification,/FANTASY REALM \/ VƯỜN LỬA/);
 });
