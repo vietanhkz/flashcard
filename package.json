@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.5.1",
-  "description": "ReMind 3.5.1 - Fantasy Vườn Lửa Store and Fire Spirit",
+  "version": "3.5.2",
+  "description": "ReMind 3.5.2 - Flashcard save and type filtering fixes",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",
