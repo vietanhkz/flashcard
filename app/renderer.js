@@ -589,21 +589,21 @@ function openCardModal(cardId){
  '<label>Mặt sau – Đáp án<textarea class="field" id="edit-card-answer" rows="4">'+esc(c.answer)+'</textarea></label>'+
  '<label>Chương<input class="field" id="edit-card-chapter" maxlength="100" value="'+esc(c.chapter||'')+'" placeholder="Ví dụ: Chương 2 – Nhiệt học"></label>'+
  '<label>Tags (ngăn cách bằng dấu phẩy)<input class="field" id="edit-card-tags" value="'+esc((c.tags||[]).join(', '))+'"></label>'+
- '<label>Kiểu thẻ<select class="field" id="edit-card-mode"><option value="flashcard">Flashcard thông thường</option><option value="mcq">Trắc nghiệm nhiều lựa chọn</option><option value="cloze">Điền khuyết</option><option value="tf">Đúng / Sai</option><option value="tf_multi">Đúng / Sai nhiều ý</option></select></label>'+
+ '<label>Kiểu thẻ<select class="field" id="edit-card-mode"><option value="flashcard">Flashcard thông thường</option><option value="mcq">Trắc nghiệm nhiều lựa chọn</option><option value="cloze">Điền khuyết</option><option value="tf">Đúng / Sai</option><option value="tf_multi">Đúng / Sai nhiều ý</option><option value="select-correct">Chọn các ý đúng</option><option value="select-wrong">Chọn các ý sai</option><option value="tf-matrix">Đúng / Sai từng ý</option><option value="short-answer">Trả lời ngắn</option></select></label>'+
  '<div id="manual-mode-fields"></div>'+
  '<div class="form-grid">'+imageField('question-image','Ảnh ở mặt trước')+imageField('answer-image','Ảnh ở mặt sau')+'</div>'+
  '<div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal">Hủy</button><button class="primary-btn">Lưu flashcard</button></div></form></div>';
  document.body.appendChild(modal);
  const modeSelect=modal.querySelector('#edit-card-mode');
  const modeFields=modal.querySelector('#manual-mode-fields');
- modeSelect.value=['flashcard','mcq','cloze','tf','tf_multi'].includes(c.preferredMode)?c.preferredMode:'flashcard';
+ modeSelect.value=['flashcard','mcq','cloze','tf','tf_multi','select-correct','select-wrong','tf-matrix','short-answer'].includes(c.preferredMode)?c.preferredMode:'flashcard';
  const modeValues={
   mcq:(Array.isArray(c.choices)?c.choices:[]).join('\n'),
   cloze:c.clozeText||'',
   tfStatement:c.tfStatement||'',
-  tfAnswer:c.tfAnswer||'Đúng',
-  statements:(Array.isArray(c.statements)?c.statements:[]).join('\n'),
-  statementTruth:Array.isArray(c.statementTruth)?c.statementTruth.slice(0,4):[],
+  tfAnswer:c.tfAnswer||'',
+  statements:(Array.isArray(c.statements)?c.statements.map(value=>typeof value==='string'?value:String(value?.text||'')):[]).join('\n'),
+  statementTruth:Array.isArray(c.statementTruth)?c.statementTruth.slice(0,12):[],
   tfTarget:c.tfTarget||'correct'
  };
  function rememberModeFields(){
@@ -628,14 +628,17 @@ function openCardModal(cardId){
    modeFields.innerHTML='<div class="manual-type-box"><b>Các lựa chọn trắc nghiệm</b><p class="sub">Mỗi dòng là một lựa chọn. Phải có từ 2 đến 5 lựa chọn và một lựa chọn phải trùng chính xác với đáp án ở Mặt sau.</p><textarea class="field" id="edit-card-choices" rows="5" placeholder="A. ...&#10;B. ...&#10;C. ...&#10;D. ...">'+esc(modeValues.mcq)+'</textarea></div>';
   }else if(mode==='cloze'){
    modeFields.innerHTML='<div class="manual-type-box"><b>Câu có chỗ trống</b><p class="sub">Nhập câu đầy đủ và đặt vị trí cần điền bằng ít nhất 3 dấu gạch dưới hoặc {{blank}}. Đáp án ở Mặt sau là phần còn thiếu.</p><textarea class="field" id="edit-card-cloze" rows="3" placeholder="Ví dụ: Định luật Boyle: pV = ______">'+esc(modeValues.cloze)+'</textarea></div>';
-  }else if(mode==='tf_multi'){
-   const truthFields=Array.from({length:4},(_,index)=>{
+  }else if(['tf_multi','select-correct','select-wrong','tf-matrix'].includes(mode)){
+   const statementCount=Math.max(4,Math.min(12,modeValues.statements.split(/\r?\n/).filter(value=>value.trim()).length));
+   const truthFields=Array.from({length:statementCount},(_,index)=>{
     const truth=modeValues.statementTruth[index];
     return '<label class="draft-statement"><span>Ý '+(index+1)+' là</span><select class="field" data-manual-truth="'+index+'"><option value="">Chưa đánh dấu</option><option value="true" '+(truth===true?'selected':'')+'>Đúng</option><option value="false" '+(truth===false?'selected':'')+'>Sai</option></select></label>';
    }).join('');
-   modeFields.innerHTML='<div class="manual-type-box"><b>Bốn nhận định cần đánh giá</b><p class="sub">Nhập đúng 4 nhận định, mỗi nhận định một dòng, sau đó đánh dấu đúng/sai để ReMind chấm khi ôn tập.</p><textarea class="field" id="edit-card-statements" rows="5" placeholder="Ý 1...&#10;Ý 2...&#10;Ý 3...&#10;Ý 4...">'+esc(modeValues.statements)+'</textarea><label>Đề yêu cầu<select class="field" id="edit-card-tf-target"><option value="correct" '+(modeValues.tfTarget==='correct'?'selected':'')+'>Chọn các ý đúng</option><option value="incorrect" '+(modeValues.tfTarget==='incorrect'?'selected':'')+'>Chọn các ý sai</option></select></label>'+truthFields+'</div>';
+   modeFields.innerHTML='<div class="manual-type-box"><b>Nhận định cần đánh giá</b><p class="sub">Nhập từ 2 đến 12 nhận định, mỗi dòng một ý. Đánh dấu chính xác Đúng/Sai cho từng ý.</p><textarea class="field" id="edit-card-statements" rows="6" placeholder="Ý 1...&#10;Ý 2...&#10;Ý 3...&#10;Ý 4...">'+esc(modeValues.statements)+'</textarea>'+(mode==='tf-matrix'?'<p class="sub">Người học sẽ đánh giá Đúng/Sai riêng cho từng nhận định.</p>':'<label>Đề yêu cầu<select class="field" id="edit-card-tf-target"><option value="correct" '+(mode==='select-correct'||modeValues.tfTarget==='correct'?'selected':'')+'>Chọn các ý đúng</option><option value="incorrect" '+(mode==='select-wrong'||modeValues.tfTarget==='incorrect'?'selected':'')+'>Chọn các ý sai</option></select></label>')+truthFields+'</div>';
   }else if(mode==='tf'){
    modeFields.innerHTML='<div class="manual-type-box"><b>Mệnh đề cần đánh giá</b><textarea class="field" id="edit-card-statement" rows="3" placeholder="Nhập một nhận định để người học chọn Đúng hoặc Sai">'+esc(modeValues.tfStatement)+'</textarea><label>Đáp án đúng<select class="field" id="edit-card-tf-answer"><option value="Đúng" '+(modeValues.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(modeValues.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label><p class="sub">Mặt sau vẫn dùng làm phần giải thích / kiến thức đúng.</p></div>';
+  }else if(mode==='short-answer'){
+   modeFields.innerHTML='<div class="manual-type-box"><b>Đáp án ngắn / đáp số</b><p class="sub">Dùng cho số, công thức ngắn hoặc kết quả tính toán. Dấu phẩy và dấu chấm thập phân được chuẩn hóa khi chấm.</p></div>';
   }else{
    modeFields.innerHTML='<p class="notice manual-type-hint">Flashcard thông thường: người học đọc câu hỏi, tự trả lời rồi lật thẻ để xem đáp án.</p>';
   }
@@ -657,7 +660,7 @@ function openCardModal(cardId){
   const question=modal.querySelector('#edit-card-question').value.trim();
   const answer=modal.querySelector('#edit-card-answer').value.trim();
   const preferredMode=modeSelect.value;
-  if(['flashcard','mcq','cloze'].includes(preferredMode)&&!answer){
+  if(['flashcard','mcq','cloze','short-answer'].includes(preferredMode)&&!answer){
    notify('Dạng thẻ này cần có đáp án ở Mặt sau.');return;
   }
   const special={choices:null,clozeText:'',tfStatement:'',tfAnswer:'',statements:[],statementTruth:[],tfTarget:'correct'};
@@ -682,14 +685,15 @@ function openCardModal(cardId){
    }
    special.tfStatement=modeValues.tfStatement.trim();
    special.tfAnswer=modeValues.tfAnswer;
-  }else if(preferredMode==='tf_multi'){
+  }else if(['tf_multi','select-correct','select-wrong','tf-matrix'].includes(preferredMode)){
    const statements=modeValues.statements.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
-   if(statements.length!==4||modeValues.statementTruth.length!==4||modeValues.statementTruth.some(value=>value===null||value===undefined)){
-    notify('Đúng/Sai nhiều ý cần đúng 4 nhận định và đánh dấu đủ Đúng hoặc Sai cho từng ý.');return;
+   if(statements.length<2||statements.length>12||modeValues.statementTruth.length<statements.length||statements.some((_,index)=>modeValues.statementTruth[index]!==true&&modeValues.statementTruth[index]!==false)){
+    notify('Cần từ 2 đến 12 nhận định và đánh dấu đủ Đúng/Sai cho từng ý.');return;
    }
    special.statements=statements;
-   special.statementTruth=modeValues.statementTruth;
-   special.tfTarget=modeValues.tfTarget;
+   special.statementTruth=modeValues.statementTruth.slice(0,statements.length);
+   special.tfTarget=preferredMode==='select-wrong'?'incorrect':preferredMode==='select-correct'?'correct':modeValues.tfTarget;
+   if(!answer)answer=statements.map((value,index)=>String.fromCharCode(65+index)+'. '+(special.statementTruth[index]?'Đúng':'Sai')).join(' · ');
   }
   const obj={id:c.id||uid(),deckId:modal.querySelector('#edit-card-deck').value,question,answer,chapter:modal.querySelector('#edit-card-chapter').value.trim(),tags:modal.querySelector('#edit-card-tags').value.split(',').map(x=>x.trim()).filter(Boolean),preferredMode,choices:special.choices,clozeText:special.clozeText,tfStatement:special.tfStatement,tfAnswer:special.tfAnswer,statements:special.statements,statementTruth:special.statementTruth,tfTarget:special.tfTarget,image:pendingImage,answerImage:pendingAnswerImage,createdAt:c.createdAt||now(),dueAt:c.dueAt||now(),interval:c.interval||0,ease:c.ease||2.5,reps:c.reps||0,lapses:c.lapses||0};
   if(existing)Object.assign(existing,obj);else data.cards.unshift(obj);
@@ -1086,8 +1090,8 @@ function exportSharedDeck(deckId){
   clozeText:String(card.clozeText||'').slice(0,1200),
   tfStatement:String(card.tfStatement||'').slice(0,1200),
   tfAnswer:['Đúng','Sai'].includes(card.tfAnswer)?card.tfAnswer:'',
-  statements:Array.isArray(card.statements)?card.statements.slice(0,4):[],
-  statementTruth:Array.isArray(card.statementTruth)?card.statementTruth.slice(0,4):[],
+  statements:Array.isArray(card.statements)?card.statements.slice(0,12):[],
+  statementTruth:Array.isArray(card.statementTruth)?card.statementTruth.slice(0,12):[],
   tfTarget:card.tfTarget==='incorrect'?'incorrect':'correct',
   image:card.image||null,answerImage:card.answerImage||null,
   occlusion:card.occlusion?{
