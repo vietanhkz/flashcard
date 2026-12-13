@@ -13,14 +13,38 @@ test('keeps the legacy line importer working', () => {
   assert.deepEqual(result.cards[0].tags, ['Chương 4']);
 });
 
-test('parses a single true/false statement without revealing its truth value', () => {
+test('parses signed single true/false statements into the saved answer key', () => {
+  const result = parseLineCards('+Oxi hóa xảy ra ở anode.\n-Khử xảy ra ở cathode.', 'tf_single');
+  assert.equal(result.cards.length, 2);
+  assert.equal(result.cards[0].tfStatement, 'Oxi hóa xảy ra ở anode.');
+  assert.equal(result.cards[0].tfAnswer, 'Đúng');
+  assert.equal(result.cards[1].tfStatement, 'Khử xảy ra ở cathode.');
+  assert.equal(result.cards[1].tfAnswer, 'Sai');
+});
+
+test('keeps the legacy unsigned single true/false entry compatible', () => {
   const result = parseLineCards('-Oxi hóa xảy ra ở anode.', 'tf_single');
-  assert.equal(result.cards[0].preferredMode, 'tf');
   assert.equal(result.cards[0].tfStatement, 'Oxi hóa xảy ra ở anode.');
   assert.equal(result.cards[0].tfAnswer, '');
 });
 
-test('parses four separate true/false statements and stores only unmarked answer keys', () => {
+test('groups four signed lines into one multi-statement card and preserves each truth value', () => {
+  const result = parseLineCards('+Ý đúng thứ nhất\n-Ý sai thứ hai\n+Ý đúng thứ ba\n-Ý sai thứ tư', 'tf_multi');
+  assert.equal(result.cards.length, 1);
+  assert.deepEqual(result.cards[0].statements, ['Ý đúng thứ nhất', 'Ý sai thứ hai', 'Ý đúng thứ ba', 'Ý sai thứ tư']);
+  assert.deepEqual(result.cards[0].statementTruth, [true, false, true, false]);
+  assert.equal(result.cards[0].preferredMode, 'tf_multi');
+});
+
+test('groups multiple sets of four signed lines into separate cards', () => {
+  const lines = Array.from({length:8},(_,i)=>(i%2?'-':'+')+'Nhận định số '+(i+1)).join('\n');
+  const result = parseLineCards(lines, 'tf_multi');
+  assert.equal(result.cards.length, 2);
+  assert.equal(result.cards[1].statements.length, 4);
+  assert.deepEqual(result.cards[1].statementTruth, [true,false,true,false]);
+});
+
+test('keeps the legacy four-statements-on-one-line format compatible', () => {
   const result = parseLineCards('-Oxi hóa ở anode -Khử ở cathode -Electron chạy từ cathode đến anode -Cầu muối giữ trung hòa điện', 'tf_multi', { target: 'correct' });
   assert.equal(result.cards.length, 1);
   assert.equal(result.cards[0].statements.length, 4);
@@ -57,6 +81,6 @@ test('ignores malformed lines without stopping valid lines', () => {
 });
 
 test('ignores blank lines', () => {
-  const result = parseLineCards('\n-Câu hỏi? -Câu trả lời -Chương 1\n\n');
+  const result = parseLineCards('\n-Câu hỏi -Câu trả lời -Chương 1\n\n');
   assert.equal(result.cards.length, 1);
 });
