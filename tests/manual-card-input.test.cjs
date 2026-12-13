@@ -22,10 +22,10 @@ test('parses signed single true/false statements into the saved answer key', () 
   assert.equal(result.cards[1].tfAnswer, 'Sai');
 });
 
-test('keeps the legacy unsigned single true/false entry compatible', () => {
+test('treats a leading minus as a false answer in single true/false mode', () => {
   const result = parseLineCards('-Oxi hóa xảy ra ở anode.', 'tf_single');
   assert.equal(result.cards[0].tfStatement, 'Oxi hóa xảy ra ở anode.');
-  assert.equal(result.cards[0].tfAnswer, '');
+  assert.equal(result.cards[0].tfAnswer, 'Sai');
 });
 
 test('groups four signed lines into one multi-statement card and preserves each truth value', () => {
