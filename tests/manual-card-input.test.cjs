@@ -28,6 +28,14 @@ test('treats a leading minus as a false answer in single true/false mode', () =>
   assert.equal(result.cards[0].tfAnswer, 'Sai');
 });
 
+test('auto-detects signed four-statement imports when the mode is left on legacy', () => {
+  const result = parseLineCards('+Ý đúng thứ nhất\\n-Ý sai thứ hai\\n+Ý đúng thứ ba\\n-Ý sai thứ tư');
+  assert.equal(result.cards.length, 1);
+  assert.equal(result.cards[0].preferredMode, 'tf_multi');
+  assert.deepEqual(result.cards[0].statementTruth, [true, false, true, false]);
+  assert.deepEqual(result.ignoredLines, []);
+});
+
 test('groups four signed lines into one multi-statement card and preserves each truth value', () => {
   const result = parseLineCards('+Ý đúng thứ nhất\n-Ý sai thứ hai\n+Ý đúng thứ ba\n-Ý sai thứ tư', 'tf_multi');
   assert.equal(result.cards.length, 1);
