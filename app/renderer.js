@@ -915,7 +915,7 @@ function renderStudy(){
  '<div class="study-focus"><div class="study-focus-main">'+body+
  (questionMode!=='flashcard'&&quizState?.assessed?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
  (questionMode!=='flashcard'&&quizState?quizReviewControls():'')+
- '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai',tf_multi:'Đúng / Sai nhiều ý'}[questionMode])+'</small></div></div>'+
+ '<div class="controls"><button class="secondary-btn" id="skip-question">Bỏ qua câu này →</button><small>Dạng: '+({flashcard:'Flashcard',mcq:'Nhiều lựa chọn',cloze:'Điền khuyết',tf:'Đúng / Sai',tf_multi:'Chọn nhiều ý',tf_matrix:'Đúng / Sai từng ý','short-answer':'Trả lời ngắn'}[questionMode])+'</small></div></div>'+
  '<aside class="panel study-side"><h3>Tiến độ phiên học</h3><div class="study-score"><b>'+session.correct+'</b><small>Đúng</small><b>'+session.wrong+'</b><small>Sai</small></div><div class="guide-row"><b>'+esc(deckName(card.deckId))+'</b><small>'+esc(card.tags.join(' · '))+'</small></div><button class="text-btn" id="shuffle-remaining">⤨ Trộn phần còn lại</button></aside></div>';
 }
 function completeSessionRewards(){if(!session||session.rewarded)return;session.rewarded=true;const f=data.fireSpirit,preset={light:{minutes:15,questions:10},medium:{minutes:30,questions:20},hard:{minutes:60,questions:40},deep:{minutes:90,questions:60}}[f.goalPreset]||{minutes:30,questions:20};const todayKey=new Date().toLocaleDateString('en-CA');let progress=f.dailyProgress;if(!progress||progress.date!==todayKey)progress={date:todayKey,questions:0,seconds:0};progress.questions+=Number(session.reviewed||0);progress.seconds+=Math.max(0,Math.floor((now()-session.startedAt)/1000));f.dailyProgress=progress;const achieved=progress.questions>=preset.questions||progress.seconds>=preset.minutes*60;if(achieved&&f.lastGoalDate!==todayKey){if(f.lastGoalDate){const prev=new Date(f.lastGoalDate+'T00:00:00'),cur=new Date(todayKey+'T00:00:00');let missedDays=Math.max(0,Math.round((cur-prev)/DAY)-1);if(missedDays>0&&f.protectedNext){f.protectedNext=false;missedDays--;}if(missedDays>0){f.memorials.push({name:f.pet.name,species:f.pet.species,streak:f.streak,endedAt:now()});f.streak=0;}}f.streak=(f.streak||0)+1;f.bestStreak=Math.max(f.bestStreak||0,f.streak);f.lastGoalDate=todayKey;const bonusXp=25+Math.min(50,progress.questions);data.xp=(Number(data.xp)||0)+bonusXp;data.profile.xp=data.xp;data.profile.level=Math.max(1,Math.floor(data.xp/100)+1);expansion.onXpEarned(bonusXp);f.coins=(f.coins||0)+10;f.pet.stage=f.streak>=30?'adult':f.streak>=10?'teen':f.streak>=3?'cub':'ember';save();notify('Hoàn thành mục tiêu! +'+bonusXp+' XP, +10 Flame Coin và chuỗi '+f.streak+' ngày.');}}
@@ -1120,6 +1120,9 @@ function importSharedDeckPayload(payload){
   const question=String(item?.question||'').trim().slice(0,1200),answer=String(item?.answer||'').trim().slice(0,4000);
   const preferredMode=['flashcard','mcq','cloze','tf','tf_multi','select-correct','select-wrong','tf-matrix','short-answer'].includes(item.preferredMode)?item.preferredMode:'flashcard';
   if(question.length<2||(!['tf','tf_multi','select-correct','select-wrong','tf-matrix'].includes(preferredMode)&&!answer))continue;
+  if(preferredMode==='tf'&&!['Đúng','Sai'].includes(item.tfAnswer))continue;
+  if(['tf_multi','select-correct','select-wrong','tf-matrix'].includes(preferredMode)&&(!Array.isArray(item.statements)||item.statements.length<2))continue;
+  if(preferredMode==='tf-matrix'&&(!Array.isArray(item.statementTruth)||item.statementTruth.length<item.statements.length||item.statementTruth.some(value=>value!==true&&value!==false)))continue;
   let occlusion=null;
   if(safeDeckImage(item.occlusion?.imageData)&&Array.isArray(item.occlusion.masks)){
    const assetId='occlusion-'+uid();data.occlusionAssets[assetId]=String(item.occlusion.imageData);
@@ -1137,7 +1140,7 @@ function importSharedDeckPayload(payload){
    tfStatement:String(item.tfStatement||'').slice(0,1200),
    tfAnswer:['Đúng','Sai'].includes(item.tfAnswer)?item.tfAnswer:'',
    statements:Array.isArray(item.statements)?item.statements.slice(0,12).map(value=>typeof value==='string'?String(value).slice(0,1000):({text:String(value?.text||'').slice(0,1000),correct:value?.correct===true})):[],
-   statementTruth:Array.isArray(item.statementTruth)?item.statementTruth.slice(0,4).map(value=>value===true?true:value===false?false:null):[],
+   statementTruth:Array.isArray(item.statementTruth)?item.statementTruth.slice(0,12).map(value=>value===true?true:value===false?false:null):[],
    tfTarget:item.tfTarget==='incorrect'?'incorrect':'correct',
    image:safeDeckImage(item.image)||null,answerImage:safeDeckImage(item.answerImage)||null,
    occlusion,createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0
