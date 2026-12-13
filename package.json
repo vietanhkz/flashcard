@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.5.0",
-  "description": "ReMind 3.5.0 - restored learning, Fire Spirit and background music",
+  "version": "3.5.1",
+  "description": "ReMind 3.5.1 - Fantasy Vườn Lửa Store and Fire Spirit",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",

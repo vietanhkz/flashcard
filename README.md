@@ -1,3 +1,12 @@
+# ReMind 3.5.1 | Smart Learning Desktop
+
+## ReMind 3.5.1 · Fantasy / Vườn Lửa
+- Thiết kế lại riêng trang Cửa hàng theo chủ đề Fantasy / Vườn Lửa với nền minh họa, banner linh thú, ví xu và bốn tab danh mục.
+- Giữ nguyên danh mục, ID, giá, số dư và số lượng vật phẩm; không thêm sản phẩm demo.
+- Làm mới 13 biểu tượng vật phẩm hiện có và thiết kế 16 hình thái linh thú Fantasy.
+- Hoàn thiện thư viện hình thái, bia tưởng niệm, hồi sinh không xóa lịch sử.
+- Challenge phân biệt lượt thuần kỹ năng và lượt mang/sử dụng vật phẩm hỗ trợ.
+
 # ReMind 3.3.2 | Smart Learning Desktop
 
 ## Bản cập nhật 3.3.2

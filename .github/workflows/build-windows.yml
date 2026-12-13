@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore]
+    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy]
     paths:
       - "app/**"
       - "electron/**"
@@ -43,6 +43,7 @@ jobs:
           node --check app/question-types.js
           node --check app/manual-card-input.js
           node --check app/gamification-data.js
+          node --check app/spirit-system.js
           node --check app/gamification.js
           node --check app/renderer.js
       - name: Test offline flashcard generator
@@ -57,11 +58,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/feature/remind-3.5.0-full-restore'
+        if: github.ref == 'refs/heads/feature/remind-vuon-lua-fantasy'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.5.0
-          name: ReMind 3.5.0
+          tag_name: v3.5.1
+          name: ReMind 3.5.1
           target_commitish: ${{ github.sha }}
           body: |
             ReMind 3.5.0 for Windows x64.
