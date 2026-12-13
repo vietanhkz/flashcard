@@ -162,3 +162,73 @@ test('Rare and Epic collection cards keep their rarity-specific frames',()=>{
  assert.ok(markup.includes('rarity-frame-rare'));
  assert.ok(markup.includes('rarity-frame-epic'));
 });
+
+
+test('Fire Spirit relics render in the Store and Inventory and apply distinct effects',()=>{
+ data.fireSpirit={
+  coins:200,
+  inventory:{fireCharm:0,phoenixFeather:0,reviveHeart:0},
+  pet:{name:'Đốm lửa',species:'Mèo lửa'},
+  memorials:[{name:'Đốm lửa',species:'Mèo lửa',streak:4}],
+  streak:0,bestStreak:4,dailyProgress:{date:'',questions:0,seconds:0}
+ };
+ const store=extension.shopPage();
+ for(const asset of ['fire-charm.svg','phoenix-feather.svg','fire-heart.svg'])assert.ok(store.includes(asset),'missing '+asset);
+ for(const name of ['Hỏa phù bảo vệ','Lông phượng hoàng','Trái tim lửa'])assert.ok(store.includes(name),'missing '+name);
+ assert.match(store,/Flame Coin/);
+
+ extension.buySpiritRelic('fireCharm');
+ assert.equal(data.fireSpirit.coins,180);
+ assert.equal(data.fireSpirit.inventory.fireCharm,1);
+ extension.useSpiritRelic('fireCharm');
+ assert.equal(data.fireSpirit.inventory.fireCharm,0);
+ assert.equal(data.fireSpirit.protectedNext,true);
+
+ extension.buySpiritRelic('phoenixFeather');
+ extension.useSpiritRelic('phoenixFeather');
+ assert.equal(data.fireSpirit.xpBoostNext,true);
+
+ extension.buySpiritRelic('reviveHeart');
+ assert.equal(data.fireSpirit.inventory.reviveHeart,1);
+ extension.useSpiritRelic('reviveHeart');
+ assert.equal(data.fireSpirit.memorials.length,0);
+ assert.equal(data.fireSpirit.streak,0);
+ assert.equal(data.fireSpirit.inventory.reviveHeart,0);
+
+ extension.buySpiritRelic('fireCharm');
+ const inventory=extension.inventoryPage();
+ assert.ok(inventory.includes('fire-charm.svg'));
+ assert.ok(inventory.includes('data-use-spirit-item="fireCharm"'));
+});
+
+test('Daily mission rewards stay locked until persisted activity reaches the exact target',()=>{
+ data.xp=0;data.coins=0;data.logs=[];data.cards=[];
+ data.dailyMissions={date:'',ids:[],claimed:[],manualDone:[]};
+ const markup=extension.dailyMissionsMarkup();
+ const missions=sandbox.window.ReMindExpansionData.missions;
+ const questionId=data.dailyMissions.ids.find(id=>missions.find(m=>m.id===id)?.kind==='questions');
+ assert.ok(questionId,'daily rotation should include at least one measurable study mission');
+ const mission=missions.find(item=>item.id===questionId);
+ assert.match(markup,/Còn \d+ lượt ôn tập để mở khóa thưởng/);
+ assert.doesNotMatch(markup,/data-mission-manual/);
+ extension.claimMission(questionId);
+ assert.equal(data.xp,0,'must not award XP before target');
+ assert.equal(data.coins,0,'must not award coins before target');
+ assert.equal(data.dailyMissions.claimed.includes(questionId),false);
+ const start=new Date();start.setHours(0,0,0,0);
+ data.logs=Array.from({length:mission.target-1},(_,index)=>({
+  id:'early-'+index,cardId:'card-'+index,reviewedAt:Date.now(),durationMs:250,correct:true
+ }));
+ assert.equal(extension.missionProgress(mission),mission.target-1);
+ extension.claimMission(questionId);
+ assert.equal(data.dailyMissions.claimed.includes(questionId),false,'one short must remain locked');
+ data.logs.push({id:'last',cardId:'last-card',reviewedAt:Date.now(),durationMs:250,correct:true});
+ assert.equal(extension.missionReady(mission),true);
+ extension.claimMission(questionId);
+ assert.equal(data.dailyMissions.claimed.includes(questionId),true);
+ assert.equal(data.xp,mission.xp);
+ assert.equal(data.coins,mission.coins);
+ extension.claimMission(questionId);
+ assert.equal(data.xp,mission.xp,'duplicate claim must not pay twice');
+ assert.equal(data.coins,mission.coins,'duplicate claim must not pay twice');
+});
