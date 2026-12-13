@@ -72,14 +72,30 @@
           tags: ['Đúng / Sai']
         };
       } else if (mode === 'tf_multi') {
-        const marked = signedStatement(line);
-        if (marked) {
-          signedMulti.push({ ...marked, line: index });
+        const legacyFields = splitHyphenFields(line);
+        if (legacyFields && legacyFields.length === 4 && legacyFields.every(Boolean)) {
+          const target = options.target === 'incorrect' ? 'incorrect' : 'correct';
+          card = {
+            question: target === 'incorrect' ? 'Chọn tất cả các ý sai.' : 'Chọn tất cả các ý đúng.',
+            answer: '',
+            statements: legacyFields.map(value => value.slice(0, 1000)),
+            statementTruth: legacyFields.map(() => null),
+            tfTarget: target,
+            preferredMode: 'tf_multi',
+            difficulty: 'medium',
+            tags: ['Đúng / Sai nhiều ý']
+          };
+        } else {
+          const marked = signedStatement(line);
+          if (marked) {
+            signedMulti.push({ ...marked, line: index });
+            return;
+          }
+          ignoredLines.push(ignored(index, 'Mỗi nhận định có một dòng, bắt đầu bằng + (đúng) hoặc - (sai). Cứ 4 dòng tạo thành một câu 4 ý.'));
           return;
         }
-        const fields = splitHyphenFields(line);
-        const statements = (fields || []).filter(Boolean);
-        if (!fields || statements.length !== 4) {
+        /* Legacy four-idea rows remain supported; signed lines are grouped below. */
+        if (!card) {
           ignoredLines.push(ignored(index, 'Mỗi nhận định có một dòng, bắt đầu bằng + (đúng) hoặc - (sai). Cứ 4 dòng tạo thành một câu 4 ý.'));
           return;
         }
