@@ -1359,6 +1359,8 @@ function render(){
   expansion.bindPage(page);
   if(window.__remindBoot){window.__remindBoot.rendererReady=true;window.__remindBoot.mark('first-render-complete')}
  }catch(error){
+  // Preserve the caught renderer error panel instead of letting the boot watchdog replace it with a generic timeout.
+  if(window.__remindBoot){window.__remindBoot.mark('renderer-render-caught-error');window.__remindBoot.rendererReady=true;}
   console.error('ReMind render failed:',error);
   const content=$('#content');
   if(content)content.innerHTML='<section class="panel render-error-panel"><h2>ReMind chưa tải được nội dung trang</h2><p>Ứng dụng đã giữ nguyên dữ liệu flashcard. Lỗi đã được ghi vào console để kiểm tra.</p><pre>'+esc(error&& (error.stack||error.message)||String(error))+'</pre><button class="primary-btn" id="retry-render">Thử tải lại trang</button></section>';
