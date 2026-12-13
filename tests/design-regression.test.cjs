@@ -13,9 +13,12 @@ test('Store keeps existing buying flow while grouping seed, Challenge and study 
  assert.match(gamification,/function shopPage\(\)/);
  assert.match(gamification,/data-buy=/);
  assert.match(gamification,/data\.seedShop\.offers\.map\(tree\)/);
- assert.match(gamification,/shop-category-seeds/);
- assert.match(gamification,/shop-category-challenge/);
- assert.match(gamification,/shop-category-study/);
+ assert.match(gamification,/data-shop-tab="seeds"/);
+ assert.match(gamification,/data-shop-tab="arena"/);
+ assert.match(gamification,/data-shop-tab="study"/);
+ assert.match(gamification,/data-shop-panel="seeds"/);
+ assert.match(gamification,/data-shop-panel="arena"/);
+ assert.match(gamification,/data-shop-panel="study"/);
  assert.match(gamification,/shop-owned-count/);
 });
 
