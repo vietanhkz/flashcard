@@ -1,4 +1,10 @@
-# ReMind 3.5.2 | Smart Learning Desktop
+# ReMind 3.5.3 | Smart Learning Desktop
+
+## Bản vá 3.5.3 · Nhập nhanh Đúng/Sai một dòng
+
+- Mỗi dòng có đúng một câu gồm bốn nhận định, dùng `+` cho ý đúng và `-` cho ý sai, phân tách bằng ` | `.
+- Ví dụ: `+Ý đúng | -Ý sai | +Ý đúng | -Ý sai`.
+- Bộ nhập nhanh lưu sẵn đáp án của từng nhận định; vẫn tương thích cú pháp bốn ý cũ không đánh dấu.
 
 ## Bản vá 3.5.2 · Flashcards & lưu bộ thẻ
 
