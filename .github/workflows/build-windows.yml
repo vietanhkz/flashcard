@@ -61,14 +61,14 @@ jobs:
         if: github.ref == 'refs/heads/feature/remind-vuon-lua-fantasy'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.5.2
-          name: ReMind 3.5.2
+          tag_name: v3.5.3
+          name: ReMind 3.5.3
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.5.2 for Windows x64.
+            ReMind 3.5.3 for Windows x64.
 
-            Fixes in 3.5.2:
-            - True/false cards now show their statement and saved answer in the Flashcards library.
+            Fixes in 3.5.3:
+            - Quick entry accepts one question per line with four signed statements: +correct | -incorrect | +correct | -incorrect. The signs are retained as answer keys automatically.
             - Flashcards can be searched by question, statement, answer, choices, chapter and tags.
             - Added question-type filters for flashcards, multiple choice, cloze, true/false, multi-statement true/false, short answer and Image Occlusion.
             - New cards default to the currently selected user-created deck. Manual cards, AI drafts, quick-entry cards and structured imports save to the chosen deck, validate the destination, and roll back if local storage fails.
