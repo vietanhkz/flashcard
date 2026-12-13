@@ -894,6 +894,11 @@ function renderStudy(){
   (showAnswer?'<div class="rating-instruction">Tự đánh giá mức độ ghi nhớ. FSRS sẽ tự tính khoảng cách ôn tiếp theo dựa trên lịch sử của từng thẻ.</div><div class="rating-grid"><button class="rate again" data-review="again" '+(session.pendingReview?'disabled':'')+'>Chưa nhớ<small>0 điểm · Ôn lại sớm</small></button><button class="rate hard" data-review="hard" '+(session.pendingReview?'disabled':'')+'>Còn khó<small>1 điểm · Tăng nhẹ khoảng ôn</small></button><button class="rate good" data-review="good" '+(session.pendingReview?'disabled':'')+'>Đã nhớ<small>2 điểm · Khoảng ôn tiêu chuẩn</small></button><button class="rate easy" data-review="easy" '+(session.pendingReview?'disabled':'')+'>Rất dễ<small>3 điểm · Dãn khoảng ôn</small></button></div>':'');
  }else if(questionMode==='mcq'){
   body='<div class="quiz-card">'+photo+'<span class="card-label">TRẮC NGHIỆM · CHỌN 1 ĐÁP ÁN</span><h2>'+esc(q.question)+'</h2><div class="choice-list">'+q.choices.map((x,i)=>'<button class="choice '+(quizState?(x===q.correct?'correct':x===quizState.selected?'incorrect':''):'')+'" data-choice="'+i+'" '+(quizState?'disabled':'')+'><span>'+String.fromCharCode(65+i)+'</span>'+esc(x)+'</button>').join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+' <small>Đáp án: '+esc(q.correct)+'</small></div>':'')+'</div>';
+ }else if(questionMode==='tf_matrix'){
+  const selected=Array.isArray(quizState?.selected)?quizState.selected:[];
+  body='<div class="quiz-card matrix-quiz">'+photo+'<span class="card-label">ĐÚNG / SAI TỪNG Ý</span><h2>'+esc(q.question)+'</h2><p class="quiz-instruction">Đánh dấu Đúng hoặc Sai cho từng nhận định.</p><div class="matrix-list">'+q.items.map((item,i)=>{const value=selected[item.id];return '<div class="matrix-row '+(quizState?(value===item.correct?'correct':'incorrect'):'')+'"><span class="matrix-letter">'+String.fromCharCode(65+i)+'.</span><span class="matrix-statement">'+esc(item.text)+'</span><label><input type="radio" name="matrix-'+item.id+'" data-matrix-id="'+item.id+'" data-matrix-value="true" '+(value===true?'checked':'')+' '+(quizState?'disabled':'')+'> Đúng</label><label><input type="radio" name="matrix-'+item.id+'" data-matrix-id="'+item.id+'" data-matrix-value="false" '+(value===false?'checked':'')+' '+(quizState?'disabled':'')+'> Sai</label>'+(quizState?'<b class="matrix-mark">'+(value===item.correct?'✓':'✕')+' · '+(item.correct?'Đúng':'Sai')+'</b>':'')+'</div>'}).join('')+'</div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Có nhận định chưa đúng')+'</div>':'<button class="primary-btn" id="check-matrix-answer">Kiểm tra tất cả</button>')+'</div>';
+ }else if(questionMode==='short-answer'){
+  body='<div class="quiz-card short-answer-quiz">'+photo+'<span class="card-label">TRẢ LỜI NGẮN</span><h2>'+esc(q.question)+'</h2><input class="field short-answer-input" id="short-answer-input" inputmode="decimal" autocomplete="off" placeholder="Nhập đáp số của bạn..." '+(quizState?'disabled':'')+'>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+'<small>Đáp án: '+esc(q.correct)+'</small></div>':'<button class="primary-btn" id="check-short-answer">Kiểm tra đáp án</button>')+'</div>';
  }else if(questionMode==='tf_multi'){
   const selected=Array.isArray(quizState?.selected)?quizState.selected:[];
   body='<div class="quiz-card multi-select-quiz">'+photo+'<span class="card-label">ĐÚNG / SAI · CHỌN NHIỀU Ý</span><h2>'+esc(q.question)+'</h2><p class="quiz-instruction">Chọn tất cả các nhận định phù hợp. Có thể chọn nhiều đáp án.</p><div class="tf-multi-list">'+q.items.map((item,i)=>{
@@ -906,7 +911,7 @@ function renderStudy(){
   body='<div class="quiz-card">'+photo+'<span class="card-label">ĐÚNG / SAI · LÍ THUYẾT</span><h2>'+esc(q.question)+'</h2><div class="statement-box">'+esc(q.statement)+'</div><div class="tf-actions"><button class="tf-btn true" data-tf="Đúng" '+(quizState?'disabled':'')+'>✓ Đúng</button><button class="tf-btn false" data-tf="Sai" '+(quizState?'disabled':'')+'>✕ Sai</button></div>'+(quizState?'<div class="answer-feedback '+(quizState.isCorrect?'right':'wrong')+'">'+(quizState.isCorrect?'✓ Chính xác':'✕ Chưa chính xác')+'<small>Đáp án: '+esc(q.correct)+' · Kiến thức đúng: '+esc(card.answer)+'</small></div>':'')+'</div>';
  }
  return pageHead('Phiên ôn tập',(session.mixDecks?(session.deckIds.length+' bộ thẻ trộn chung'): 'Bộ thẻ đã chọn')+' · '+(session.index+1)+' / '+session.cards.length,'<button class="secondary-btn" id="end-session">Kết thúc</button>')+
- '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span>'+((session.deadline||session.phaseDeadline)?'<b id="session-countdown">'+sessionTimerText()+'</b>':'')+'</div>'+
+ '<div class="session-progress"><div class="progress-track"><i style="width:'+progress+'%"></i></div><span>'+session.correct+' đúng · '+session.wrong+' sai · '+(session.points||0)+' điểm</span>'+(questionDeadline?'<b id="question-countdown" class="question-countdown">'+Math.max(0,Math.ceil((questionDeadline-now())/1000))+'s</b>':'')+((session.deadline||session.phaseDeadline)?'<b id="session-countdown">'+sessionTimerText()+'</b>':'')+'</div>'+
  '<div class="study-focus"><div class="study-focus-main">'+body+
  (questionMode!=='flashcard'&&quizState?.assessed?'<button class="primary-btn next-question" id="next-question">Câu tiếp theo →</button>':'')+
  (questionMode!=='flashcard'&&quizState?quizReviewControls():'')+
@@ -963,6 +968,7 @@ function schedule(card,rating){
 }
 function logAnswer(card,rating,correct,points){
  applyStreakShield();
+ session.reviewed=(Number(session.reviewed)||0)+1;
  const earned=Math.max(0,Math.min(3,Number(points??(correct?3:0))||0));
  session.points=(Number(session.points)||0)+earned;
  session.maxPoints=(Number(session.maxPoints)||0)+3;
@@ -990,9 +996,16 @@ function submitMultiTfAnswer(){
  const selected=[...document.querySelectorAll('[data-tf-multi]:checked')].map(input=>Number(input.dataset.tfMulti));
  chooseQuizAnswer(selected);
 }
+function submitMatrixAnswer(){
+ if(quizState)return;
+ const selected=activeQuiz.items.map(item=>{const checked=document.querySelector('[data-matrix-id="'+item.id+'"]:checked');return checked?checked.dataset.matrixValue==='true':null;});
+ chooseQuizAnswer(selected);
+}
 function chooseQuizAnswer(answer){
  if(quizState)return;
+ clearQuestionTimer();
  const card=getCurrentCard(),q=activeQuiz||makeQuiz(card,actualMode());activeQuiz=q;
+ if(answer==='__TIMEOUT__'){quizState={...q,selected:null,isCorrect:false,checked:true,timedOut:true};notify('Hết giờ! Câu này được tính là sai.');render();return;}
  let isCorrect=false;
  if(q.mode==='mcq')isCorrect=answer===q.correct;
  else if(q.mode==='tf')isCorrect=answer===q.correct;
@@ -1001,7 +1014,13 @@ function chooseQuizAnswer(answer){
   const expected=(q.correctIds||[]).slice().sort((a,b)=>a-b);
   isCorrect=selected.length===expected.length&&selected.every((value,index)=>value===expected[index]);
   answer=selected;
- }else if(q.mode==='cloze')isCorrect=normalizeAnswer(answer)===normalizeAnswer(q.correct);
+ }else if(q.mode==='tf_matrix'){
+  const selected=Array.isArray(answer)?answer:[];
+  const expected=q.items.map(item=>!!item.correct);
+  isCorrect=selected.length===expected.length&&selected.every((value,index)=>value===expected[index]);
+  answer=selected;
+ }else if(q.mode==='short-answer')isCorrect=window.ReMindQuestionTypes.shortAnswerCorrect(answer,q.correct);
+ else if(q.mode==='cloze')isCorrect=normalizeAnswer(answer)===normalizeAnswer(q.correct);
  quizState={...q,selected:answer,isCorrect,checked:true};
  render();
 }
@@ -1444,7 +1463,7 @@ function bindPage(){
  }
  if(page==='study'){
   on('flip-card','click',()=>{showAnswer=!showAnswer;render()});
-  on('end-session','click',()=>{if(!session.pendingReview&&!quizState?.pendingAssessment){session.index=session.cards.length;render()}});
+  on('end-session','click',()=>{if(!session.pendingReview&&!quizState?.pendingAssessment){clearQuestionTimer();session.index=session.cards.length;render()}});
   on('skip-question','click',()=>{if(session&&!session.pendingReview&&!quizState?.pendingAssessment){session.done++;session.maxPoints=(Number(session.maxPoints)||0)+3;nextQuestion()}});
   on('next-question','click',()=>{if(quizState?.assessed)nextQuestion()});
   document.querySelectorAll('[data-quiz-review]').forEach(b=>b.onclick=()=>recordQuizAssessment(b.dataset.quizReview));
@@ -1454,6 +1473,9 @@ function bindPage(){
   document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>chooseQuizAnswer(qChoiceValue(b.dataset.choice)));
   document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>chooseQuizAnswer(b.dataset.tf));
   on('check-tf-multi','click',submitMultiTfAnswer);
+  on('check-matrix-answer','click',submitMatrixAnswer);
+  on('check-short-answer','click',()=>chooseQuizAnswer($('#short-answer-input').value));
+  on('short-answer-input','keydown',e=>{if(e.key==='Enter')chooseQuizAnswer(e.target.value)});
   on('check-cloze','click',()=>chooseQuizAnswer($('#cloze-answer').value));
   on('cloze-answer','keydown',e=>{if(e.key==='Enter')chooseQuizAnswer(e.target.value)});
  }
