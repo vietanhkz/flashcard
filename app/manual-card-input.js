@@ -64,18 +64,32 @@
           tags: ['Đúng / Sai']
         };
       } else if (mode === 'tf_multi') {
-        const fields = splitHyphenFields(line);
-        const statements = (fields || []).filter(Boolean);
-        if (!fields || statements.length !== 4) {
-          ignoredLines.push(ignored(index, 'Cần đúng 4 nhận định theo mẫu -Ý 1 -Ý 2 -Ý 3 -Ý 4.'));
-          return;
-        }
         const target = options.target === 'incorrect' ? 'incorrect' : 'correct';
+        let statements = [];
+        let statementTruth = [];
+        if (line.includes('|')) {
+          const fields = line.split('|').map(value => value.trim());
+          const marked = fields.map(value => value.match(/^([+-])\\s*(.+)$/));
+          if (fields.length !== 4 || marked.some(match => !match || !match[2].trim())) {
+            ignoredLines.push(ignored(index, 'Dùng đúng 4 nhận định trên một dòng: +Ý đúng | -Ý sai | +Ý đúng | -Ý sai.'));
+            return;
+          }
+          statements = marked.map(match => match[2].trim());
+          statementTruth = marked.map(match => match[1] === '+');
+        } else {
+          const fields = splitHyphenFields(line);
+          statements = (fields || []).filter(Boolean);
+          if (!fields || statements.length !== 4) {
+            ignoredLines.push(ignored(index, 'Cần đúng 4 nhận định theo mẫu -Ý 1 -Ý 2 -Ý 3 -Ý 4, hoặc +Ý đúng | -Ý sai | +Ý đúng | -Ý sai.'));
+            return;
+          }
+          statementTruth = statements.map(() => null);
+        }
         card = {
           question: target === 'incorrect' ? 'Chọn tất cả các ý sai.' : 'Chọn tất cả các ý đúng.',
           answer: '',
           statements: statements.map(value => value.slice(0, 1000)),
-          statementTruth: statements.map(() => null),
+          statementTruth,
           tfTarget: target,
           preferredMode: 'tf_multi',
           difficulty: 'medium',
