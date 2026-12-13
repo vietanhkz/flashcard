@@ -1616,8 +1616,8 @@ function bindPage(){
    const guides={
     legacy:'Mỗi dòng: -Câu hỏi -Câu trả lời -Tên chương',
     tf_single:'Mỗi dòng: -Một nhận định cần chọn Đúng hoặc Sai',
-    tf_multi_correct:'Mỗi dòng: -Ý 1 -Ý 2 -Ý 3 -Ý 4. Đánh dấu Đúng/Sai từng ý khi xem trước.',
-    tf_multi_incorrect:'Mỗi dòng: -Ý 1 -Ý 2 -Ý 3 -Ý 4. Chọn các ý sai.',
+    tf_multi_correct:'Mỗi dòng là 1 câu gồm đúng 4 ý: +Ý đúng | -Ý sai | +Ý đúng | -Ý sai. Dấu + / - lưu sẵn đáp án cho từng ý.',
+    tf_multi_incorrect:'Mỗi dòng là 1 câu gồm đúng 4 ý: +Ý đúng | -Ý sai | +Ý đúng | -Ý sai. Dấu + / - lưu sẵn đáp án cho từng ý.',
     cloze:'Mỗi dòng là câu hoàn chỉnh có một đoạn -được ẩn-. Đoạn ẩn tối đa 3 từ.',
     mcq:'Mỗi dòng: -Câu hỏi -Đáp án đúng -Đáp án sai 2 -Đáp án sai 3 -Đáp án sai 4.'
    };
@@ -1625,8 +1625,8 @@ function bindPage(){
    const placeholders={
     legacy:'-Câu hỏi -Câu trả lời -Chương',
     tf_single:'-Nhận định cần đánh giá đúng hay sai',
-    tf_multi_correct:'-Nhận định 1 -Nhận định 2 -Nhận định 3 -Nhận định 4',
-    tf_multi_incorrect:'-Nhận định 1 -Nhận định 2 -Nhận định 3 -Nhận định 4',
+    tf_multi_correct:'+Nhận định đúng | -Nhận định sai | +Nhận định đúng | -Nhận định sai',
+    tf_multi_incorrect:'+Nhận định đúng | -Nhận định sai | +Nhận định đúng | -Nhận định sai',
     cloze:'Trong pin điện hóa, electron đi từ -anode- đến cathode.',
     mcq:'-Khí nào thoát ra khi Na phản ứng với nước? -H2 -O2 -Cl2 -N2'
    };
