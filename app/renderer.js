@@ -1287,13 +1287,15 @@ function importData(file){
  const reader=new FileReader();
  reader.onerror=()=>notify('Không đọc được bản sao lưu.');
  reader.onload=()=>{
+  let previous=null,mutated=false;
   try{
    const backup=JSON.parse(reader.result);
    if(!Array.isArray(backup.cards)||!Array.isArray(backup.decks))throw new Error('Cấu trúc bản sao lưu không hợp lệ.');
+   previous=JSON.parse(JSON.stringify(data));
    const restored=Object.assign(JSON.parse(JSON.stringify(seed)),backup);
    // Keep the same data object: gamification closures and save() share this reference.
    Object.keys(data).forEach(key=>delete data[key]);
-   Object.assign(data,restored);
+   Object.assign(data,restored);mutated=true;
    data.decks=Array.isArray(data.decks)?data.decks.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
    data.cards=Array.isArray(data.cards)?data.cards.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
    data.logs=Array.isArray(data.logs)?data.logs.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
@@ -1320,6 +1322,8 @@ function importData(file){
    if(!['sequential','random','repeat','repeat-one'].includes(data.music.mode))data.music.mode='sequential';
    data.notes=Array.isArray(data.notes)?data.notes.filter(note=>note&&typeof note.text==='string').slice(0,100):[];
    data.inventory=Object.assign({doubleGold:0,xp15:0,xp3:0,streakShield:0,heart:0,help:0,skip:0,time30:0,time60:0,time300:0},data.inventory||{});
+   data.shopPrices=Object.assign({doubleGold:60,xp15:80,xp3:150,streakShield:100},data.shopPrices||{});
+   data.activeTree=data.activeTree&&typeof data.activeTree==='object'&&!Array.isArray(data.activeTree)?data.activeTree:null;
    data.activeBoost=Object.assign({gold:1,xp:1},data.activeBoost||{});
    data.streakProtectedDays=Array.isArray(data.streakProtectedDays)?data.streakProtectedDays:[];
    data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});
@@ -1334,10 +1338,15 @@ function importData(file){
    // Re-run gamification migrations on the restored object before the dashboard is rendered.
    expansion.onStartup();
    if(!save())throw new Error('Không thể lưu bản sao lưu vào bộ nhớ hiện tại.');
+   const importedAudio=$('#remind-global-audio');if(importedAudio){importedAudio.pause();importedAudio.removeAttribute('src');}
+   if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);musicObjectUrl=null;currentTrackIndex=-1;updateMusicDock();
    selectedCardIds.clear();selectedDeck='all';search='';page='overview';session=null;activeQuiz=null;quizState=null;showAnswer=false;
    clearQuestionTimer();clearSessionCountdown();
    render();notify('Đã nhập bản sao lưu và cập nhật dữ liệu ReMind.');
-  }catch(error){console.error('ReMind backup import failed:',error);notify(error.message==='Cấu trúc bản sao lưu không hợp lệ.'?error.message:'Tệp sao lưu không hợp lệ hoặc không đủ bộ nhớ để lưu.');}
+  }catch(error){
+   if(mutated&&previous){Object.keys(data).forEach(key=>delete data[key]);Object.assign(data,previous);try{save()}catch(restoreError){console.error('ReMind backup rollback failed:',restoreError)}render();}
+   console.error('ReMind backup import failed:',error);notify(error.message==='Cấu trúc bản sao lưu không hợp lệ.'?error.message:'Không thể nhập bản sao lưu; dữ liệu hiện tại đã được khôi phục.');
+  }
  };
  reader.readAsText(file,'UTF-8');
 }
