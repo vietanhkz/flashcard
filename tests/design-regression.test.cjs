@@ -56,3 +56,26 @@ test('New pages and radar chart have responsive layouts and visual states',()=>{
   assert.ok(css.includes(selector),'Missing CSS: '+selector);
  }
 });
+
+
+test('Flashcard library displays structured true-false details and supports question type filters',()=>{
+ assert.match(renderer,/function cardQuestionDetailsMarkup\(card\)/);
+ assert.match(renderer,/Mệnh đề:/);
+ assert.match(renderer,/Đúng \/ Sai từng ý/);
+ assert.match(renderer,/id="card-type-filter"/);
+ assert.match(renderer,/filterCards\(data\.cards,\{deckId:selectedDeck,type:selectedCardType,query:search\}\)/);
+});
+
+test('Cards are saved atomically to a validated custom deck and the list follows that deck',()=>{
+ assert.match(renderer,/function persistCardsToDeck\(cards,deckId\)/);
+ assert.match(renderer,/const deck=data\.decks\.find\(item=>item\.id===deckId\)/);
+ assert.match(renderer,/selectedDeck=deck\.id;selectedCardType='all'/);
+ assert.match(renderer,/Đã lưu flashcard vào /);
+ assert.match(renderer,/const defaultDeckId=preferredDeckId\(\)/);
+});
+
+test('The released Store page uses the Fantasy Vườn Lửa implementation',()=>{
+ assert.match(gamification,/shop-vuon-lua/);
+ assert.match(gamification,/data-shop-tab="spirit"/);
+ assert.match(gamification,/FANTASY REALM \/ VƯỜN LỬA/);
+});
