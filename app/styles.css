@@ -1719,3 +1719,74 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
  .toolbar #card-type-filter,.toolbar #card-filter{width:100%;min-width:0}
  .card-filter-summary{margin-top:2px}
 }
+
+
+/* ReMind 3.5.3 · Fantasy shop visual refinement (presentation only; catalogue and economy unchanged). */
+.shop-vuon-lua .fire-shop-hero{
+  min-height:248px;padding:clamp(22px,3vw,38px);border-radius:26px;
+  border-color:#f3bd7a99;
+  background:
+    radial-gradient(ellipse at 78% 12%,#f8b45b30,transparent 34%),
+    linear-gradient(105deg,#100d1cf7 0%,#241426ed 48%,#321c27b8 100%),
+    url("./assets/shops/vuon-lua-bg.svg") center/cover;
+  box-shadow:inset 0 1px 0 #fff2,0 22px 54px #02030b80;
+}
+.shop-vuon-lua .fire-shop-hero:after{
+  content:"";position:absolute;inset:10px;border:1px solid #eab77936;border-radius:19px;pointer-events:none;
+}
+.shop-vuon-lua .fire-shop-hero-copy{max-width:560px}
+.shop-vuon-lua .fire-shop-kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #e6a45d66;border-radius:99px;background:#1b111ac9;color:#ffd18c}
+.shop-vuon-lua .fire-shop-hero h2{letter-spacing:-.035em;text-shadow:0 3px 0 #24101c,0 8px 24px #000}
+.shop-vuon-lua .fire-shop-wallet{border-color:#ffd18d99;background:linear-gradient(145deg,#46242df2,#1a1424f5);box-shadow:inset 0 1px 0 #fff3,0 0 0 4px #f7b45b12,0 12px 30px #0007}
+.shop-vuon-lua .fire-shop-wallet b{font-size:clamp(25px,3vw,34px);text-shadow:0 0 18px #ffbf6b55}
+.shop-vuon-lua .fire-shop-overview{border-color:#dca36c66;background:linear-gradient(100deg,#17111eeF,#241522ed);box-shadow:inset 0 1px 0 #fff1,0 8px 24px #0003}
+.shop-vuon-lua .fire-shop-overview-icon{width:42px;height:42px;border:1px solid #eab36a66;background:radial-gradient(circle,#ffca7a42,#9d4e3222);box-shadow:0 0 18px #f6a64a24}
+.shop-vuon-lua .fire-shop-tabs{padding:8px;border-color:#d99a5c66;background:#100e19f2;box-shadow:0 10px 28px #0005}
+.shop-vuon-lua .fire-shop-tab{min-height:46px;border-radius:12px;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.shop-vuon-lua .fire-shop-tab:hover{transform:translateY(-1px);color:#fff0d4;background:#ffffff0a}
+.shop-vuon-lua .fire-shop-tab.active{border-color:#ffd18da8;background:linear-gradient(135deg,#8b3d38d9,#4b2946e8 58%,#25324be8);box-shadow:inset 0 1px 0 #fff3,0 0 22px #ee9b4a24}
+.shop-vuon-lua .fire-shop-panel{padding:clamp(15px,2vw,24px);border-color:#d99a5c66;border-radius:22px;background:linear-gradient(145deg,#171321f7,#211523f7 58%,#171625f7);box-shadow:inset 0 1px 0 #fff1,0 16px 40px #0005}
+.shop-vuon-lua .fire-shop-section-heading h3{font-size:clamp(21px,2.3vw,27px);letter-spacing:-.02em}
+.shop-vuon-lua .fire-shop-section-tag{background:linear-gradient(135deg,#462633,#211b2c);border-color:#d69a6377;color:#ffd18c}
+.shop-vuon-lua .shop-grid-tools,.shop-vuon-lua .shop-grid-seeds{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:17px}
+.shop-vuon-lua .shop-vuon-item{
+  min-height:100%;display:flex;flex-direction:column;padding:17px;border:1px solid #bd875d80!important;border-radius:21px;
+  background:linear-gradient(155deg,#302033 0%,#1b1929 52%,#171523 100%)!important;
+  box-shadow:inset 0 1px 0 #fff2,0 12px 28px #0005;transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.shop-vuon-lua .shop-vuon-item:before{content:"";position:absolute;inset:1px;border-radius:19px;background:linear-gradient(135deg,#fff1,transparent 34%,transparent 70%,#eaa95b0c);pointer-events:none}
+.shop-vuon-lua .shop-vuon-item:hover{transform:translateY(-5px);border-color:#ffd18dd9!important;box-shadow:inset 0 1px 0 #fff3,0 18px 38px #0008,0 0 24px #f2a64b18}
+.shop-vuon-lua .shop-kind{font-size:9px;letter-spacing:1.45px;color:#f5bd79}
+.shop-vuon-lua .shop-owned-count{border-color:#e8b87550;background:#110f1ccf;color:#f1d4b2;padding:5px 9px}
+.shop-vuon-lua .item-illustration{
+  position:relative;min-height:158px;margin:13px 0 12px;border:1px solid #dba96b38;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 48%,#ffbf6330 0%,#b95b2920 36%,transparent 72%),linear-gradient(145deg,#171525,#21182a);
+  box-shadow:inset 0 1px 0 #fff2,inset 0 -18px 35px #05050c55;
+}
+.shop-vuon-lua .item-illustration:after{content:"";position:absolute;inset:8px;border:1px solid #eac18a1c;border-radius:12px;pointer-events:none}
+.shop-vuon-lua .item-illustration img,.shop-vuon-lua .item-illustration .item-svg,.shop-vuon-lua .item-illustration .item-image{
+  position:relative;z-index:1;width:138px;height:138px;filter:drop-shadow(0 9px 13px #0008) drop-shadow(0 0 13px #f3a24b38);transition:transform .25s,filter .25s;
+}
+.shop-vuon-lua .shop-vuon-item:hover .item-illustration img{transform:translateY(-3px) scale(1.055);filter:drop-shadow(0 12px 17px #0009) drop-shadow(0 0 19px #ffc06b70)}
+.shop-vuon-lua .shop-vuon-item h3{min-height:42px;margin:7px 0 8px;color:#ffe6c3;font-size:17px;line-height:1.35;text-shadow:0 2px 12px #000;text-wrap:balance}
+.shop-vuon-lua .shop-vuon-item p{min-height:48px;color:#d4bdad;font-size:11px;line-height:1.65}
+.shop-vuon-lua .shop-price-row{margin-top:auto;padding:13px 0 11px;border-top:1px solid #e2ad6a30}
+.shop-vuon-lua .shop-price-row>small{color:#cbb19d;font-size:10px}
+.shop-vuon-lua .shop-price-row>b{color:#ffcf82;font-size:19px;text-shadow:0 0 14px #f6ad4b35}
+.shop-vuon-lua .shop-buy-btn{position:relative;overflow:hidden;min-height:43px;margin-top:7px;border:1px solid #ffd18d99;border-radius:12px;background:linear-gradient(110deg,#a84d35,#7d3b46 48%,#55406e);color:#fff3d8;box-shadow:inset 0 1px 0 #fff4,0 7px 18px #0004;transition:transform .18s,filter .18s,box-shadow .18s}
+.shop-vuon-lua .shop-buy-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.12);box-shadow:inset 0 1px 0 #fff5,0 10px 22px #0006,0 0 18px #f4a4512b}
+.shop-vuon-lua .shop-buy-btn:disabled{filter:saturate(.45);opacity:.52}
+.shop-vuon-lua .rarity-frame-rare{border-color:#ad8ae8!important;box-shadow:inset 0 1px 0 #fff2,0 12px 28px #7e55b82b}
+.shop-vuon-lua .rarity-frame-epic{border-color:#e0b76f!important;box-shadow:inset 0 1px 0 #fff2,0 12px 30px #d6a34d2b}
+.shop-vuon-lua .rarity-frame-legendary{border-color:#f4d18b!important;background:linear-gradient(145deg,#382b3e,#28203b 52%,#1b2d3b)!important;box-shadow:inset 0 1px 0 #fff3,0 0 0 1px #f5d48b38,0 14px 34px #d9a64c24}
+.shop-vuon-lua .shop-seed-offer .item-illustration{background:radial-gradient(ellipse,#b4d89a2b,transparent 70%),linear-gradient(145deg,#17241f,#1d1b2b)}
+.shop-vuon-lua .shop-tool-offer .item-illustration{background:radial-gradient(ellipse,#e5a35a2a,transparent 70%),linear-gradient(145deg,#1a1727,#26192a)}
+@media(max-width:760px){
+ .shop-vuon-lua .fire-shop-hero{align-items:flex-start;flex-direction:column;padding:22px;min-height:310px}
+ .shop-vuon-lua .fire-shop-mascot{right:-8px;bottom:-88px;width:62%;opacity:.62}
+ .shop-vuon-lua .fire-shop-wallet{align-self:flex-start}
+ .shop-vuon-lua .fire-shop-tabs{position:relative;top:auto;flex-wrap:wrap}
+ .shop-vuon-lua .fire-shop-tab{flex:1 1 calc(50% - 8px)}
+ .shop-vuon-lua .fire-shop-overview{align-items:flex-start;flex-direction:column}
+ .shop-vuon-lua .fire-shop-price-note{text-align:left}
+}
