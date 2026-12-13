@@ -849,13 +849,16 @@ function makeQuiz(card,mode){
  }
  if(mode==='tf_multi'){
   const rows=window.ReMindQuestionTypes.statementRows(card);
-  const target=(session?.mode==='select-wrong'||card.tfTarget==='incorrect'||card.questionType==='select-wrong')?false:true;
+  const target=(session?.mode==='select-wrong'||card.tfTarget==='incorrect'||card.questionType==='select-wrong'||card.preferredMode==='select-wrong')?false:true;
+  if(rows.length<2||rows.some(row=>row.truth!==true&&row.truth!==false))return {mode:'flashcard',question:card.question};
   const items=shuffle(rows.map(row=>({id:row.id,text:row.text,isTarget:row.truth===target})));
   const correctIds=items.filter(item=>item.isTarget).map(item=>item.id).sort((a,b)=>a-b);
+  if(!correctIds.length)return {mode:'flashcard',question:card.question};
   return {mode,question:card.question||'Chọn các ý '+(target?'đúng':'sai')+'.',items,correctIds,target};
  }
  if(mode==='tf_matrix'){
   const rows=window.ReMindQuestionTypes.statementRows(card);
+  if(rows.length<2||rows.some(row=>row.truth!==true&&row.truth!==false))return {mode:'flashcard',question:card.question};
   const items=rows.map(row=>({id:row.id,text:row.text,correct:row.truth}));
   return {mode,question:card.question||'Đánh giá từng nhận định.',items};
  }
