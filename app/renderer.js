@@ -299,7 +299,7 @@ function deleteSelectedCards(){
 }
 function cardsPage(){
  const list=data.cards.filter(c=>(selectedDeck==='all'||c.deckId===selectedDeck)&&((c.question+' '+c.answer+' '+(c.tags||[]).join(' ')).toLowerCase().includes(search.toLowerCase())));
- return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="secondary-btn" id="community-browser">Kho bộ thẻ</button><button class="secondary-btn" id="anki-import">Nhập Anki</button><button class="secondary-btn" id="anki-export">Xuất Anki</button><button class="secondary-btn" id="new-occlusion">▧ Image Occlusion</button><button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
+ return pageHead('Thư viện flashcards','Quản lý bộ thẻ, hình ảnh và kiến thức của bạn.','<button class="secondary-btn" id="community-browser">Kho bộ thẻ</button><button class="secondary-btn" id="structured-import">Nhập đề có cấu trúc</button><button class="secondary-btn" id="anki-import">Nhập Anki</button><button class="secondary-btn" id="anki-export">Xuất Anki</button><button class="secondary-btn" id="new-occlusion">▧ Image Occlusion</button><button class="primary-btn" id="new-card">＋ Thêm flashcard</button>')+
  '<input type="file" id="anki-file" class="hidden" accept=".txt,.tsv,text/plain">'+
  '<div class="toolbar"><input type="file" id="community-file" class="hidden" accept=".remind.json,.json"><input class="field search" id="card-search" placeholder="Tìm kiếm câu hỏi, đáp án, tag..." value="'+esc(search)+'"><select id="card-filter"><option value="all">Tất cả bộ thẻ</option>'+data.decks.map(d=>'<option value="'+d.id+'" '+(selectedDeck===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></div>'+
  '<div class="card-bulk-toolbar"><label><input type="checkbox" id="select-visible-cards"> Chọn tất cả thẻ đang hiển thị</label><span id="selected-card-count">0 thẻ đã chọn</span><button class="danger-btn" id="delete-selected-cards" disabled>Xóa thẻ đã chọn</button></div>'+
@@ -1438,7 +1438,7 @@ function bindPage(){
  }
  if(page==='cards'){
   on('new-card','click',()=>openCardModal(null));on('new-occlusion','click',openOcclusionModal);on('new-deck','click',()=>openDeckModal(null));
-  on('community-browser','click',openCommunityModal);on('community-file','change',event=>importSharedDeckFile(event.target.files[0]));
+  on('community-browser','click',openCommunityModal);on('community-file','change',event=>importSharedDeckFile(event.target.files[0]));on('structured-import','click',openStructuredImport);
   on('anki-export','click',exportAnkiTsv);on('anki-import','click',()=>$('#anki-file').click());on('anki-file','change',event=>importAnkiTsv(event.target.files[0]));
   on('card-filter','change',e=>{selectedDeck=e.target.value;render()});
   on('delete-selected-cards','click',deleteSelectedCards);
