@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Lông phượng hoàng">
+<defs>
+ <radialGradient id="a" cx="50%" cy="54%" r="55%"><stop stop-color="#ff9b3b" stop-opacity=".4"/><stop offset="1" stop-color="#db3c24" stop-opacity="0"/></radialGradient>
+ <linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ae"/><stop offset=".27" stop-color="#ffca54"/><stop offset=".55" stop-color="#f36b2b"/><stop offset=".83" stop-color="#be293e"/><stop offset="1" stop-color="#631d48"/></linearGradient>
+ <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff1b6"/><stop offset=".5" stop-color="#e7a33d"/><stop offset="1" stop-color="#7c3b2b"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="128" cy="128" r="112" fill="url(#a)"/>
+<circle cx="128" cy="128" r="93" fill="none" stroke="#e9a24d" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 9"/>
+<path d="M69 216c20-31 22-62 24-93 2-39 31-77 84-94-6 29-10 48-8 67 1 21 19 43 30 59-26-9-43-19-52-36 0 34 14 52 30 66-27-5-48-18-59-38-5 25-18 47-49 69z" fill="url(#f)" stroke="#ffdf8b" stroke-width="3" filter="url(#glow)"/>
+<path d="M72 214c30-38 47-78 56-119 8-34 23-51 49-66" fill="none" stroke="url(#s)" stroke-width="5" stroke-linecap="round"/>
+<g fill="none" stroke="#ffd88a" stroke-width="2.5" stroke-linecap="round" opacity=".9">
+ <path d="M97 179L74 155m37 5L88 128m33 6l-4-34m16 23l17-42m-24 69l34-37m-39 61l39-14m-49 34l41 2m-58 11l30 19"/>
+</g>
+<path d="M125 96c-9-20-5-38 7-58 9 18 11 30 6 44" fill="#fff0aa" opacity=".85" filter="url(#glow)"/>
+<g fill="#ffce69" filter="url(#glow)"><path d="M188 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><circle cx="57" cy="91" r="3"/><circle cx="197" cy="133" r="3"/><circle cx="88" cy="48" r="2.5"/><circle cx="208" cy="194" r="2"/></g>
+<path d="M48 128c-3-17 7-31 21-35-4 17-9 27-21 35zm160-70c10-10 23-10 32-2-13 7-23 8-32 2z" fill="#ff9b44" opacity=".8"/>
+</svg>
