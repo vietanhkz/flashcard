@@ -55,7 +55,7 @@ if(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.select
 data.xp=Math.max(0,Number(data.xp)||0);
 data.coins=Math.max(0,Number(data.coins)||0);
 data.shopPrices=Object.assign({doubleGold:60,xp15:80,xp3:150,streakShield:100},data.shopPrices||{});
-data.inventory=Object.assign({doubleGold:0,xp15:0,xp3:0,streakShield:0,heart:0,help:0,skip:0,time30:0,time60:0,time300:0},data.inventory||{});
+data.inventory=Object.assign({doubleGold:0,xp15:0,xp3:0,streakShield:0,streakRevive:0,wrongFilter:0,heart:0,help:0,skip:0,time30:0,time60:0,time300:0},data.inventory||{});
 data.seedInventory=data.seedInventory&&typeof data.seedInventory==='object'?data.seedInventory:{};
 data.treeCollection=data.treeCollection&&typeof data.treeCollection==='object'?data.treeCollection:{};
 data.treeGarden=Array.isArray(data.treeGarden)?data.treeGarden:[];
@@ -64,6 +64,8 @@ data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.
 data.challengeHistory=Array.isArray(data.challengeHistory)?data.challengeHistory:[];
 data.challengePrefs=Object.assign({loadout:{}},data.challengePrefs||{});
 data.activeBoost=Object.assign({gold:1,xp:1},data.activeBoost||{});
+data.studyPrefs.armedStudyItems=Object.assign({},data.studyPrefs.armedStudyItems||{});
+data.shopPurchaseLimits=Object.assign({date:'',xp3:0},data.shopPurchaseLimits||{});
 data.streakProtectedDays=Array.isArray(data.streakProtectedDays)?data.streakProtectedDays:[];
 // Sanitize legacy or partially written local data before the first render.
 data.decks=data.decks.filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
@@ -401,7 +403,7 @@ function statsPage(){
 }
 function shopPage(){return expansion.shopPage();}
 function buyItem(id){return expansion.buyItem(id);}
-function activateSessionBoosts(){const inv=data.inventory;data.activeBoost={gold:1,xp:1};if(inv.doubleGold>0){data.activeBoost.gold=2;inv.doubleGold--;}if(inv.xp3>0){data.activeBoost.xp=3;inv.xp3--;}else if(inv.xp15>0){data.activeBoost.xp=1.5;inv.xp15--;}save();}
+function activateSessionBoosts(){const inv=data.inventory,armed=data.studyPrefs.armedStudyItems||{};data.activeBoost={gold:1,xp:1};if(armed.doubleGold&&inv.doubleGold>0){data.activeBoost.gold=2;inv.doubleGold--;delete armed.doubleGold}if(armed.xp3&&inv.xp3>0){data.activeBoost.xp3Remaining=20;data.activeBoost.xp3Until=now()+5*60000;inv.xp3--;delete armed.xp3}else if(armed.xp15&&inv.xp15>0){data.activeBoost.xp15Until=now()+15*60000;inv.xp15--;delete armed.xp15}data.studyPrefs.armedStudyItems=armed;save();}
 function settingsPage(){
  return pageHead('Cài đặt','Tùy chỉnh trải nghiệm và sao lưu dữ liệu.')+
  '<div class="settings"><div class="panel form-panel"><h3>Trải nghiệm</h3><div class="setting"><div class="copy"><b>Giao diện tối</b><small>Giảm độ sáng khi học buổi tối</small></div><button class="secondary-btn" id="toggle-theme">'+(data.theme==='dark'?'Đang bật':'Đang tắt')+'</button></div><div class="setting"><div class="copy"><b>Mục tiêu ôn tập mỗi ngày</b><small>Số lượt đánh giá flashcard</small></div><select id="daily-goal">'+[10,15,20,30,40,50,75,100].map(n=>'<option '+(data.dailyGoal===n?'selected':'')+'>'+n+'</option>').join('')+'</select></div></div>'+
@@ -739,7 +741,7 @@ function startSession(preferredDeckId){
  const deck=preferredDeckId?data.decks.find(d=>d.id===preferredDeckId):(ids.length===1?data.decks.find(d=>d.id===ids[0]):null);
  const p=deck?Object.assign({},data.studyPrefs,deck.settings||{}):data.studyPrefs;
  let list=deckCards(ids);
- if(p.dueOnly){const dueCards=list.filter(c=>c.dueAt<=now());if(dueCards.length)list=dueCards;else notify('Không có thẻ đến hạn. Đang chuyển sang toàn bộ thẻ của bộ đã chọn.')}
+ if(data.studyPrefs.wrongOnlyNext){const wrongSet=new Set(data.studyPrefs.wrongOnlyCardIds||[]);list=list.filter(c=>wrongSet.has(c.id));data.studyPrefs.wrongOnlyNext=false;data.studyPrefs.wrongOnlyCardIds=[];if(!list.length){notify('Không còn thẻ sai phù hợp trong bộ đã chọn.');return}}if(p.dueOnly){const dueCards=list.filter(c=>c.dueAt<=now());if(dueCards.length)list=dueCards;else notify('Không có thẻ đến hạn. Đang chuyển sang toàn bộ thẻ của bộ đã chọn.')}
  if(p.weakOnly){
   const weak=list.filter(c=>Number(c.reps||0)===0||Number(c.lapses||0)>0||Number(c.ease||2.5)<2.3||Number(c.fsrs?.difficulty||0)>=7||Number(c.fsrs?.stability||99)<1);
   if(weak.length)list=weak;else notify('Chưa có thẻ yếu. Đang ôn toàn bộ bộ thẻ.');
@@ -933,7 +935,7 @@ function logAnswer(card,rating,correct,points){
  const earned=Math.max(0,Math.min(3,Number(points??(correct?3:0))||0));
  session.points=(Number(session.points)||0)+earned;
  session.maxPoints=(Number(session.maxPoints)||0)+3;
- if(correct===true){const xpGain=Math.max(1,Number(data.activeBoost?.xp)||1);data.xp=(Number(data.xp)||0)+xpGain;expansion.onXpEarned(xpGain);}
+ if(correct===true){let xpGain=Math.max(1,Number(data.activeBoost?.xp)||1);if(Number(data.activeBoost?.xp3Remaining)>0){xpGain=3;data.activeBoost.xp3Remaining--;if(data.activeBoost.xp3Remaining===0)data.activeBoost.xp3Until=now()+5*60000}else if(Number(data.activeBoost?.xp3Until)>now()){xpGain=2}else if(Number(data.activeBoost?.xp15Until)>now()){xpGain=1.5}data.xp=(Number(data.xp)||0)+xpGain;expansion.onXpEarned(xpGain);}
  const elapsed=Math.max(0,now()-Number(session.questionStartedAt||now()));
  data.logs.push({
   id:uid(),cardId:card.id,rating,correct,points:earned,maxPoints:3,
