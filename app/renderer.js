@@ -646,6 +646,8 @@ function openCardModal(cardId){
   }else{
    modeFields.innerHTML='<p class="notice manual-type-hint">Flashcard thông thường: người học đọc câu hỏi, tự trả lời rồi lật thẻ để xem đáp án.</p>';
   }
+  const statementInput=modeFields.querySelector('#edit-card-statements');
+  if(statementInput)statementInput.addEventListener('change',()=>{rememberModeFields();const count=modeValues.statements.split(/\r?\n/).filter(value=>value.trim()).length;if(count!==modeFields.querySelectorAll('[data-manual-truth]').length){modeValues.statementTruth=modeValues.statementTruth.slice(0,count);renderModeFields();}});
  }
  modeSelect.addEventListener('change',()=>{rememberModeFields();renderModeFields()});
  renderModeFields();
