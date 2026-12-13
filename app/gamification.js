@@ -549,7 +549,7 @@ function useSpiritRelic(id){
   f.xpBoostNext=true;
  }else if(id==='reviveHeart'){
   const last=f.memorials.pop();
-  f.pet=Object.assign({name:last.name||'Đốm lửa',species:last.species||'Mèo lửa'},f.pet||{});
+  f.pet=Object.assign({},f.pet||{},{name:last.name||f.pet?.name||'Đốm lửa',species:last.species||f.pet?.species||'Mèo lửa'});
   f.streak=0;f.dailyProgress={date:'',questions:0,seconds:0};f.lastGoalDate='';
  }
  save();render();notify('Đã sử dụng '+item.name+'.');
