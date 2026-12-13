@@ -94,22 +94,6 @@
           ignoredLines.push(ignored(index, 'Mỗi nhận định có một dòng, bắt đầu bằng + (đúng) hoặc - (sai). Cứ 4 dòng tạo thành một câu 4 ý.'));
           return;
         }
-        /* Legacy four-idea rows remain supported; signed lines are grouped below. */
-        if (!card) {
-          ignoredLines.push(ignored(index, 'Mỗi nhận định có một dòng, bắt đầu bằng + (đúng) hoặc - (sai). Cứ 4 dòng tạo thành một câu 4 ý.'));
-          return;
-        }
-        const target = options.target === 'incorrect' ? 'incorrect' : 'correct';
-        card = {
-          question: target === 'incorrect' ? 'Chọn tất cả các ý sai.' : 'Chọn tất cả các ý đúng.',
-          answer: '',
-          statements: statements.map(value => value.slice(0, 1000)),
-          statementTruth: statements.map(() => null),
-          tfTarget: target,
-          preferredMode: 'tf_multi',
-          difficulty: 'medium',
-          tags: ['Đúng / Sai nhiều ý']
-        };
       } else if (mode === 'cloze') {
         const match = line.match(/-\s*([^-]+?)\s*-/);
         if (!match) {
