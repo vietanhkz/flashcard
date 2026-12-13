@@ -8,9 +8,9 @@ const trees=()=>window.ReMindExpansionData?.trees||[],missions=()=>window.ReMind
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},dateText=t=>t?new Date(t).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
 const basePrices={doubleGold:60,xp15:80,xp3:150,streakShield:100,heart:150,help:80,skip:60,time30:40,time60:70,time300:250};
 const SPIRIT_RELICS=[
- {id:'fireCharm',name:'Hỏa phù bảo vệ',price:20,asset:'fire-charm.webp',desc:'Bảo vệ chuỗi học khỏi một ngày lỡ nhịp. Tự tiêu thụ khi bạn quay lại hoàn thành mục tiêu.'},
- {id:'phoenixFeather',name:'Lông phượng hoàng',price:50,asset:'phoenix-feather.webp',desc:'Nhân đôi XP Fire Spirit ở lần hoàn thành mục tiêu hằng ngày tiếp theo.'},
- {id:'reviveHeart',name:'Trái tim lửa',price:80,asset:'fire-heart.webp',desc:'Hồi sinh linh vật từ bia tưởng niệm và bắt đầu lại chuỗi học từ đầu.'}
+ {id:'fireCharm',name:'Hỏa phù bảo vệ',price:20,asset:'fire-charm.svg',desc:'Bảo vệ chuỗi học khỏi một ngày lỡ nhịp. Tự tiêu thụ khi bạn quay lại hoàn thành mục tiêu.'},
+ {id:'phoenixFeather',name:'Lông phượng hoàng',price:50,asset:'phoenix-feather.svg',desc:'Nhân đôi XP Fire Spirit ở lần hoàn thành mục tiêu hằng ngày tiếp theo.'},
+ {id:'reviveHeart',name:'Trái tim lửa',price:80,asset:'fire-heart.svg',desc:'Hồi sinh linh vật từ bia tưởng niệm và bắt đầu lại chuỗi học từ đầu.'}
 ];
 const factor=()=>Math.min(5,2**Math.floor(Math.max(0,Number(data.coins)||0)/1000)),basePrice=id=>String(id).startsWith('seed:')?(tree(String(id).slice(5))?.seedPrice||999999):(basePrices[id]||999999),price=id=>Math.ceil(basePrice(id)*factor());
 
