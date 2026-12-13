@@ -636,7 +636,7 @@ function openCardModal(cardId){
    }).join('');
    modeFields.innerHTML='<div class="manual-type-box"><b>Nhận định cần đánh giá</b><p class="sub">Nhập từ 2 đến 12 nhận định, mỗi dòng một ý. Đánh dấu chính xác Đúng/Sai cho từng ý.</p><textarea class="field" id="edit-card-statements" rows="6" placeholder="Ý 1...&#10;Ý 2...&#10;Ý 3...&#10;Ý 4...">'+esc(modeValues.statements)+'</textarea>'+(mode==='tf-matrix'?'<p class="sub">Người học sẽ đánh giá Đúng/Sai riêng cho từng nhận định.</p>':'<label>Đề yêu cầu<select class="field" id="edit-card-tf-target"><option value="correct" '+(mode==='select-correct'||modeValues.tfTarget==='correct'?'selected':'')+'>Chọn các ý đúng</option><option value="incorrect" '+(mode==='select-wrong'||modeValues.tfTarget==='incorrect'?'selected':'')+'>Chọn các ý sai</option></select></label>')+truthFields+'</div>';
   }else if(mode==='tf'){
-   modeFields.innerHTML='<div class="manual-type-box"><b>Mệnh đề cần đánh giá</b><textarea class="field" id="edit-card-statement" rows="3" placeholder="Nhập một nhận định để người học chọn Đúng hoặc Sai">'+esc(modeValues.tfStatement)+'</textarea><label>Đáp án đúng<select class="field" id="edit-card-tf-answer"><option value="Đúng" '+(modeValues.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(modeValues.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label><p class="sub">Mặt sau vẫn dùng làm phần giải thích / kiến thức đúng.</p></div>';
+   modeFields.innerHTML='<div class="manual-type-box"><b>Mệnh đề cần đánh giá</b><textarea class="field" id="edit-card-statement" rows="3" placeholder="Nhập một nhận định để người học chọn Đúng hoặc Sai">'+esc(modeValues.tfStatement)+'</textarea><label>Đáp án đúng<select class="field" id="edit-card-tf-answer"><option value="" '+(modeValues.tfAnswer===''?'selected':'')+'>Chọn đáp án</option><option value="Đúng" '+(modeValues.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(modeValues.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label><p class="sub">Mặt sau vẫn dùng làm phần giải thích / kiến thức đúng.</p></div>';
   }else if(mode==='short-answer'){
    modeFields.innerHTML='<div class="manual-type-box"><b>Đáp án ngắn / đáp số</b><p class="sub">Dùng cho số, công thức ngắn hoặc kết quả tính toán. Dấu phẩy và dấu chấm thập phân được chuẩn hóa khi chấm.</p></div>';
   }else{
@@ -658,7 +658,7 @@ function openCardModal(cardId){
   e.preventDefault();
   rememberModeFields();
   const question=modal.querySelector('#edit-card-question').value.trim();
-  const answer=modal.querySelector('#edit-card-answer').value.trim();
+  let answer=modal.querySelector('#edit-card-answer').value.trim();
   const preferredMode=modeSelect.value;
   if(['flashcard','mcq','cloze','short-answer'].includes(preferredMode)&&!answer){
    notify('Dạng thẻ này cần có đáp án ở Mặt sau.');return;
