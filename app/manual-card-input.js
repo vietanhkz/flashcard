@@ -32,6 +32,15 @@
 
   function parseLineCards(input, mode = 'legacy', options = {}) {
     const lines = String(input == null ? '' : input).replace(/\r/g, '').split('\n');
+    // Auto-detect signed four-statement imports even when the quick-entry mode
+    // was left on its default (legacy flashcard) setting.
+    if (mode === 'legacy') {
+      const nonEmptyLines = lines.map(line => line.trim()).filter(Boolean);
+      const signedLines = nonEmptyLines.map(signedStatement);
+      if (nonEmptyLines.length >= 1 && nonEmptyLines.some(line => line.startsWith('+')) && signedLines.every(Boolean)) {
+        return parseLineCards(input, 'tf_multi', options);
+      }
+    }
     const cards = [];
     const ignoredLines = [];
     const signedMulti = [];
