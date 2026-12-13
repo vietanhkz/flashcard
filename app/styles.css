@@ -1626,3 +1626,80 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 .spirit-species-choice{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:1px solid #dd975a40;border-radius:13px;background:#ffffff08;color:#eed3b8;font-size:10px;font-weight:850;cursor:pointer}.spirit-species-choice img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 3px 8px #ef8e4340)}.spirit-species-choice.active{border-color:#f2bd78;background:#c361392e}.spirit-name-field{display:block;max-width:350px;margin-top:12px;color:#d7b89e;font-size:10px}.spirit-name-field .field{margin-top:6px;background:#0b0a1199;border-color:#d9945d47;color:#fff0dc}.spirit-archive-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:20px}.spirit-archive-card{min-width:0;padding:13px}.spirit-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.spirit-form-card{display:grid;justify-items:center;gap:4px;padding:8px;border:1px solid #d9955d2e;border-radius:11px;background:#ffffff08;text-align:center}.spirit-form-card img{width:62px;height:62px;object-fit:contain}.spirit-form-card b{color:#f3d5b3;font-size:9px}.spirit-form-card small{color:#be9d86;font-size:8px}.spirit-memorial-list{display:grid;gap:8px}.spirit-memorial-card{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #d7955d2b;border-radius:10px;background:#0002}.spirit-memorial-card img{width:52px;height:52px;object-fit:contain}.spirit-memorial-card div{display:grid;gap:3px}.spirit-memorial-card b{color:#f5dbbd;font-size:10px}.spirit-memorial-card small{color:#b99b87;font-size:8px}.spirit-memorial-card.revived{opacity:.62}.spirit-revive-button{width:100%;margin-top:10px;background:linear-gradient(110deg,#f4c87b,#d97942)!important;color:#381e25!important;border-color:#efb86c!important}@keyframes spiritFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
 @media(max-width:1050px){.spirit-wallet-row{grid-template-columns:repeat(3,1fr)}.spirit-archive-grid{grid-template-columns:1fr 1fr}}@media(max-width:700px){.spirit-sanctuary{min-height:390px;padding:16px}.spirit-current-art{top:100px;right:4%;width:70%;height:220px}.spirit-profile{margin-top:220px}.spirit-wallet-row,.spirit-archive-grid{grid-template-columns:1fr}.spirit-form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.spirit-current-art img{animation:none}}
+
+
+/* ReMind Fantasy Inventory — relic-grade presentation */
+.inventory-category-seeds,
+.inventory-category-challenge,
+.inventory-category-study,
+.inventory-category-spirit{
+ position:relative;isolation:isolate;margin:18px 0;padding:18px;border:1px solid #9b855b55;border-radius:20px;
+ background:radial-gradient(ellipse at 8% 0%,#d7b66d14,transparent 42%),linear-gradient(145deg,#101a2b0d,#c69b4810);
+}
+.inventory-category-seeds::before,
+.inventory-category-challenge::before,
+.inventory-category-study::before,
+.inventory-category-spirit::before{
+ content:"";position:absolute;inset:7px;border:1px solid #d5b66a25;border-radius:14px;pointer-events:none;z-index:-1;
+}
+.inventory-category-seeds .shop-section-heading,
+.inventory-category-challenge .shop-section-heading,
+.inventory-category-study .shop-section-heading,
+.inventory-category-spirit .shop-section-heading{align-items:center;margin:0 0 15px;padding:0 2px 12px;border-bottom:1px solid #c5a15b40}
+.inventory-category-seeds .shop-section-kicker,
+.inventory-category-challenge .shop-section-kicker,
+.inventory-category-study .shop-section-kicker,
+.inventory-category-spirit .shop-section-kicker{color:#c49b50;letter-spacing:1.8px;font-size:9px;font-weight:950}
+.inventory-category-seeds .shop-section-heading h3,
+.inventory-category-challenge .shop-section-heading h3,
+.inventory-category-study .shop-section-heading h3,
+.inventory-category-spirit .shop-section-heading h3{font-family:Georgia,serif;letter-spacing:.2px}
+.inventory-category-seeds .shop-section-badge,
+.inventory-category-challenge .shop-section-badge,
+.inventory-category-study .shop-section-badge,
+.inventory-category-spirit .shop-section-badge{border:1px solid #c5a15b66;background:linear-gradient(135deg,#342b20,#1d2939);color:#f0d89d;box-shadow:inset 0 1px #fff2}
+.inventory-wallet{
+ position:relative;overflow:hidden;border:1px solid #c9a65d88!important;border-radius:18px!important;
+ background:radial-gradient(circle at 85% 15%,#f7d98a35,transparent 35%),linear-gradient(135deg,#101d32,#183e43 58%,#73532d)!important;
+ box-shadow:0 12px 28px #08152630,inset 0 1px #fff3!important;
+}
+.inventory-wallet::after{content:"✧";position:absolute;right:18px;top:8px;color:#f3d68c;font-size:42px;opacity:.35;text-shadow:0 0 18px #f7d98a}
+.inventory-count-card{
+ position:relative;overflow:hidden;border:1px solid #b9985b66!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#17243a,#202c3c 62%,#302b28)!important;
+ box-shadow:0 7px 18px #08152620,inset 0 1px #fff2!important;
+}
+.inventory-count-card::after{content:"";position:absolute;inset:4px;border:1px solid #e2c27a24;border-radius:12px;pointer-events:none}
+.inventory-count-card>span{filter:drop-shadow(0 2px 5px #e2bd6a66)}
+.inventory-count-card>b{color:#e7c77d!important;text-shadow:0 0 12px #d7a94b55}
+.inventory-item{
+ position:relative;isolation:isolate;overflow:hidden;padding:15px;border:1px solid #b99a6266!important;border-radius:18px!important;
+ background:radial-gradient(ellipse at 50% 0%,#d7b66d14,transparent 48%),linear-gradient(155deg,#18243a,#202b3b 58%,#292b32)!important;
+ box-shadow:0 9px 22px #07132230,inset 0 1px #fff2!important;
+ transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.inventory-item::before{content:"";position:absolute;inset:5px;border:1px solid #d8bb7930;border-radius:13px;pointer-events:none;z-index:-1}
+.inventory-item:hover{transform:translateY(-4px);border-color:#e2c27a!important;box-shadow:0 15px 28px #07132245,0 0 18px #d5ae5b22,inset 0 1px #fff3!important}
+.inventory-item h3{color:#f1dfb6!important;font-family:Georgia,serif;font-size:15px;letter-spacing:.15px}
+.inventory-item p{color:#c3cbd6!important}
+.inventory-type{color:#d5b875!important;letter-spacing:1.4px}
+.inventory-quantity{border-color:#c7a66377!important;background:linear-gradient(135deg,#342d24,#1b2b3d)!important;color:#f3d997!important;box-shadow:inset 0 1px #fff2}
+.inventory-item .item-illustration{position:relative;display:grid;place-items:center;border:1px solid #d3b36b55;background:radial-gradient(circle,#d4ae6430,transparent 70%),linear-gradient(145deg,#111d31,#29374a)!important;box-shadow:inset 0 0 22px #d9b86b16,0 5px 14px #050d1a55}
+.inventory-item .item-illustration svg{filter:drop-shadow(0 5px 8px #0008)}
+.inventory-item .rarity-tag{border:1px solid #c8a65e88;background:linear-gradient(135deg,#3a3024,#202b3c);color:#f0d38d}
+.inventory-seed-card.rarity-frame-rare{border-color:#9d85d8!important;box-shadow:0 0 0 1px #9d85d855,0 0 22px #9472d633,inset 0 1px #fff2!important}
+.inventory-seed-card.rarity-frame-epic{border-color:#d5ad65!important;box-shadow:0 0 0 1px #e0bd7566,0 0 24px #d5a84c44,inset 0 1px #fff2!important}
+.inventory-seed-card.rarity-frame-legendary{border:1px solid #f0d18a!important;background:radial-gradient(ellipse at 50% 0%,#f4d47b30,transparent 55%),linear-gradient(145deg,#171b37,#30233f 52%,#173b49)!important;box-shadow:0 0 0 1px #f0d18a55,0 0 28px #e4b95b44,inset 0 1px #fff4!important}
+.inventory-seed-card.rarity-frame-legendary::before{border-color:#f1d58a66}
+.inventory-seed-card.rarity-frame-legendary h3,.inventory-seed-card.rarity-frame-legendary p{color:#fff0c8!important}
+.inventory-tool-card .item-illustration{border-color:#7188aa88!important;background:radial-gradient(circle,#6b9bd02b,transparent 68%),linear-gradient(145deg,#101a30,#263b57)!important}
+.spirit-inventory-card{border-color:#d28c48aa!important;background:radial-gradient(ellipse at 50% 0%,#f59e0b20,transparent 52%),linear-gradient(155deg,#261d24,#302a32 60%,#182a3b)!important}
+.spirit-inventory-card .spirit-relic-art{background:radial-gradient(circle,#f5a62325,transparent 70%),linear-gradient(145deg,#251c25,#382d32)!important}
+.inventory-usage-note{border:1px solid #c2a15b33;background:linear-gradient(135deg,#2a2b34,#1a293a)!important;color:#d2c4a4!important}
+.inventory-plant-btn,.spirit-inventory-card button{border:1px solid #e5c77d!important;background:linear-gradient(135deg,#85602b,#c08b3b 55%,#6e4c2b)!important;color:#fff4d4!important;box-shadow:0 4px 12px #080f1d55,inset 0 1px #fff5!important}
+.inventory-empty{border:1px dashed #b99a6266!important;background:radial-gradient(ellipse,#d5b66d12,transparent 65%),#172338!important;color:#b8c2d0!important}
+.inventory-empty>b{color:#f0dcae!important}
+@media(max-width:720px){
+ .inventory-category-seeds,.inventory-category-challenge,.inventory-category-study,.inventory-category-spirit{padding:13px;border-radius:16px}
+ .inventory-item{padding:12px}
+}
