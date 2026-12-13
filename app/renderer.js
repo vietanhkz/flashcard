@@ -1282,7 +1282,64 @@ function exportData(){
  a.href=url;a.download='ReMind-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
 }
 function importData(file){
- if(!file)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.cards)||!Array.isArray(d.decks))throw Error();data=Object.assign({},seed,d);data.studyPrefs=Object.assign({},seed.studyPrefs,d.studyPrefs||{});if(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.selectionConfigured=Array.isArray(d.studyPrefs?.selectedDeckIds)&&d.studyPrefs.selectedDeckIds.length>0;save();render();notify('Đã nhập bản sao lưu.')}catch{notify('Tệp sao lưu không hợp lệ.')}};r.readAsText(file);
+ if(!file)return;
+ if(file.size>50*1024*1024){notify('Bản sao lưu vượt quá 50 MB.');return}
+ const reader=new FileReader();
+ reader.onerror=()=>notify('Không đọc được bản sao lưu.');
+ reader.onload=()=>{
+  try{
+   const backup=JSON.parse(reader.result);
+   if(!Array.isArray(backup.cards)||!Array.isArray(backup.decks))throw new Error('Cấu trúc bản sao lưu không hợp lệ.');
+   const restored=Object.assign(JSON.parse(JSON.stringify(seed)),backup);
+   // Keep the same data object: gamification closures and save() share this reference.
+   Object.keys(data).forEach(key=>delete data[key]);
+   Object.assign(data,restored);
+   data.decks=Array.isArray(data.decks)?data.decks.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+   data.cards=Array.isArray(data.cards)?data.cards.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+   data.logs=Array.isArray(data.logs)?data.logs.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+   data.occlusionAssets=data.occlusionAssets&&typeof data.occlusionAssets==='object'?data.occlusionAssets:{};
+   data.studyPrefs=Object.assign({},seed.studyPrefs,data.studyPrefs||{});
+   if(!Array.isArray(data.studyPrefs.selectedDeckIds))data.studyPrefs.selectedDeckIds=[];
+   if(typeof data.studyPrefs.selectionConfigured!=='boolean')data.studyPrefs.selectionConfigured=data.studyPrefs.selectedDeckIds.length>0;
+   data.studyPrefs.timeLimits=Object.assign({tf:0,select:0,'tf-matrix':0,'short-answer':0,mcq:0,cloze:0},data.studyPrefs.timeLimits||{});
+   data.studyPrefs.timeLimitEnabled=!!data.studyPrefs.timeLimitEnabled;
+   data.xp=Math.max(0,Number(data.xp)||0);
+   data.coins=Math.max(0,Number(data.coins)||0);
+   data.profile=Object.assign({name:'Người học ReMind',avatar:'🎓',level:1,xp:0},data.profile||{});
+   data.xp=Math.max(data.xp,Number(data.profile.xp)||0);
+   data.profile.xp=data.xp;data.profile.level=Math.max(1,Math.floor(data.xp/100)+1);
+   data.fireSpirit=Object.assign({pet:{name:'Đốm lửa',species:'Mèo lửa'},goalPreset:'medium',streak:0,bestStreak:0,coins:0,dailyProgress:{date:'',questions:0,seconds:0},inventory:{fireCharm:0,phoenixFeather:0,reviveHeart:0},collection:[],memorials:[]},data.fireSpirit||{});
+   data.fireSpirit.pet=Object.assign({name:'Đốm lửa',species:'Mèo lửa'},data.fireSpirit.pet||{});
+   data.fireSpirit.inventory=Object.assign({fireCharm:0,phoenixFeather:0,reviveHeart:0},data.fireSpirit.inventory||{});
+   data.fireSpirit.dailyProgress=Object.assign({date:'',questions:0,seconds:0},data.fireSpirit.dailyProgress||{});
+   data.fireSpirit.collection=Array.isArray(data.fireSpirit.collection)?data.fireSpirit.collection:[];
+   data.fireSpirit.memorials=Array.isArray(data.fireSpirit.memorials)?data.fireSpirit.memorials:[];
+   data.music=Object.assign({tracks:[],volume:65,mode:'sequential'},data.music||{});
+   data.music.tracks=Array.isArray(data.music.tracks)?data.music.tracks.filter(track=>track&&typeof track.id==='string'):[];
+   data.music.volume=Math.max(0,Math.min(100,Number(data.music.volume??65)||0));
+   if(!['sequential','random','repeat','repeat-one'].includes(data.music.mode))data.music.mode='sequential';
+   data.notes=Array.isArray(data.notes)?data.notes.filter(note=>note&&typeof note.text==='string').slice(0,100):[];
+   data.inventory=Object.assign({doubleGold:0,xp15:0,xp3:0,streakShield:0,heart:0,help:0,skip:0,time30:0,time60:0,time300:0},data.inventory||{});
+   data.activeBoost=Object.assign({gold:1,xp:1},data.activeBoost||{});
+   data.streakProtectedDays=Array.isArray(data.streakProtectedDays)?data.streakProtectedDays:[];
+   data.dailyMissions=Object.assign({date:'',ids:[],claimed:[],manualDone:[]},data.dailyMissions||{});
+   data.challengeHistory=Array.isArray(data.challengeHistory)?data.challengeHistory:[];
+   data.challengePrefs=Object.assign({loadout:{}},data.challengePrefs||{});
+   data.treeGarden=Array.isArray(data.treeGarden)?data.treeGarden.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+   data.treeCollection=data.treeCollection&&typeof data.treeCollection==='object'?data.treeCollection:{};
+   data.seedInventory=data.seedInventory&&typeof data.seedInventory==='object'?data.seedInventory:{};
+   data.seedShop=Object.assign({totalUniqueQuestions:0,lastRefreshCount:0,offers:[],seenQuestionKeys:[]},data.seedShop||{});
+   data.decks.forEach(deck=>{deck.settings=Object.assign({dailyGoal:20,sessionLimit:20,order:'random',mode:'mixed',dueOnly:false,weakOnly:false},deck.settings||{});if(!Array.isArray(deck.tags))deck.tags=[];});
+   data.cards.forEach(card=>{if(!Array.isArray(card.tags))card.tags=[];if(typeof card.image!=='string')card.image=null;if(typeof card.answerImage!=='string')card.answerImage=null;});
+   // Re-run gamification migrations on the restored object before the dashboard is rendered.
+   expansion.onStartup();
+   if(!save())throw new Error('Không thể lưu bản sao lưu vào bộ nhớ hiện tại.');
+   selectedCardIds.clear();selectedDeck='all';search='';page='overview';session=null;activeQuiz=null;quizState=null;showAnswer=false;
+   clearQuestionTimer();clearSessionCountdown();
+   render();notify('Đã nhập bản sao lưu và cập nhật dữ liệu ReMind.');
+  }catch(error){console.error('ReMind backup import failed:',error);notify(error.message==='Cấu trúc bản sao lưu không hợp lệ.'?error.message:'Tệp sao lưu không hợp lệ hoặc không đủ bộ nhớ để lưu.');}
+ };
+ reader.readAsText(file,'UTF-8');
 }
 async function makeAI(){
  const text=$('#ai-text').value.trim(),mode=$('#generator-mode').value,subject=$('#ai-subject').value,count=Number($('#ai-count').value);
