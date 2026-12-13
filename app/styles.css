@@ -1703,3 +1703,19 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
  .inventory-category-seeds,.inventory-category-challenge,.inventory-category-study,.inventory-category-spirit{padding:13px;border-radius:16px}
  .inventory-item{padding:12px}
 }
+
+
+/* Flashcard type discovery and richer special-card previews */
+.card-filter-summary{display:flex;align-items:center;gap:5px;margin:-3px 0 12px;color:var(--muted);font-size:10px}
+.card-filter-summary b{color:var(--accent);font-size:12px}
+.toolbar #card-type-filter{min-width:190px}
+.toolbar #card-filter{min-width:190px}
+.flash-row-detail{margin:7px 0 0!important;padding:8px 10px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--panel2);color:var(--text)!important;font-size:10px!important;line-height:1.55!important;overflow-wrap:anywhere}
+.flash-row-detail b{color:var(--accent)}
+.flash-row-detail-list{display:grid;gap:5px;margin:7px 0 0;padding:8px 10px 8px 28px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--panel2);color:var(--text);font-size:10px;line-height:1.5}
+.flash-row-detail-list li{padding-left:2px}
+.flash-row-detail-list b{color:var(--accent)}
+@media(max-width:720px){
+ .toolbar #card-type-filter,.toolbar #card-filter{width:100%;min-width:0}
+ .card-filter-summary{margin-top:2px}
+}
