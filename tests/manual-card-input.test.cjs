@@ -60,3 +60,24 @@ test('ignores blank lines', () => {
   const result = parseLineCards('\n-Câu hỏi? -Câu trả lời -Chương 1\n\n');
   assert.equal(result.cards.length, 1);
 });
+
+
+test('parses four marked true-false statements on one line', () => {
+  const input = '+Anode là nơi oxi hóa | -Cathode là nơi oxi hóa | +Cathode là nơi khử | -Electron chạy từ cathode đến anode';
+  const result = parseLineCards(input, 'tf_multi', { target: 'correct' });
+  assert.equal(result.cards.length, 1);
+  assert.equal(result.ignoredLines.length, 0);
+  assert.equal(result.cards[0].statements.length, 4);
+  assert.deepEqual(result.cards[0].statementTruth, [true, false, true, false]);
+  assert.equal(result.cards[0].tfTarget, 'correct');
+  assert.equal(result.cards[0].preferredMode, 'tf_multi');
+});
+
+test('rejects a one-line marked true-false question with missing or extra statements', () => {
+  const missing = parseLineCards('+Ý đúng | -Ý sai | +Ý đúng', 'tf_multi');
+  const extra = parseLineCards('+Ý đúng | -Ý sai | +Ý đúng | -Ý sai | +Ý thêm', 'tf_multi');
+  assert.equal(missing.cards.length, 0);
+  assert.equal(extra.cards.length, 0);
+  assert.equal(missing.ignoredLines.length, 1);
+  assert.equal(extra.ignoredLines.length, 1);
+});
