@@ -191,7 +191,9 @@ test('Fire Spirit relics render in the Store and Inventory and apply distinct ef
  extension.buySpiritRelic('reviveHeart');
  assert.equal(data.fireSpirit.inventory.reviveHeart,1);
  extension.useSpiritRelic('reviveHeart');
- assert.equal(data.fireSpirit.memorials.length,0);
+ assert.equal(data.fireSpirit.memorials.length,1,'revival keeps the memorial as history');
+ assert.equal(data.fireSpirit.memorials[0].status,'revived');
+ assert.ok(data.fireSpirit.memorials[0].revivedAt);
  assert.equal(data.fireSpirit.streak,0);
  assert.equal(data.fireSpirit.inventory.reviveHeart,0);
 
