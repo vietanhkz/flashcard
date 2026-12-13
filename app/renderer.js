@@ -1312,8 +1312,9 @@ function showDraft(){
   let extra='';
   if(c.preferredMode==='tf'){
    extra='<label>Mệnh đề<input class="field" data-tf-statement="'+i+'" value="'+esc(c.tfStatement||'')+'"></label><div class="draft-key-box"><b>Đánh dấu đáp án cho nhận định</b><label>Nhận định này là<select class="field" data-tf-key="'+i+'"><option value="">Chưa chọn</option><option value="Đúng" '+(c.tfAnswer==='Đúng'?'selected':'')+'>Đúng</option><option value="Sai" '+(c.tfAnswer==='Sai'?'selected':'')+'>Sai</option></select></label></div>';
-  }else if(c.preferredMode==='tf_multi'){
-   extra='<div class="draft-key-box"><b>Đánh dấu từng nhận định</b>'+c.statements.map((statement,j)=>'<div class="draft-statement"><span>'+String.fromCharCode(65+j)+'. '+esc(statement)+'</span><select class="field" data-tf-truth="'+i+'" data-statement-index="'+j+'"><option value="">Chưa đánh dấu</option><option value="true" '+(c.statementTruth?.[j]===true?'selected':'')+'>Đúng</option><option value="false" '+(c.statementTruth?.[j]===false?'selected':'')+'>Sai</option></select></div>').join('')+'<small>Đề sẽ yêu cầu: '+(c.tfTarget==='incorrect'?'chọn tất cả ý sai':'chọn tất cả ý đúng')+'.</small></div>';
+  }else if(['tf_multi','tf-matrix','select-correct','select-wrong'].includes(c.preferredMode)){
+   const statements=(Array.isArray(c.statements)?c.statements:[]).map(value=>typeof value==='string'?value:String(value?.text||''));
+   extra='<div class="draft-key-box"><b>Đánh dấu từng nhận định</b>'+statements.map((statement,j)=>'<div class="draft-statement"><span>'+String.fromCharCode(65+j)+'. '+esc(statement)+'</span><select class="field" data-tf-truth="'+i+'" data-statement-index="'+j+'"><option value="">Chưa đánh dấu</option><option value="true" '+(c.statementTruth?.[j]===true?'selected':'')+'>Đúng</option><option value="false" '+(c.statementTruth?.[j]===false?'selected':'')+'>Sai</option></select></div>').join('')+(c.preferredMode==='tf-matrix'?'<small>Người học phải đánh giá riêng từng ý.</small>':'<small>Đề sẽ yêu cầu: '+(c.preferredMode==='select-wrong'||c.tfTarget==='incorrect'?'chọn tất cả ý sai':'chọn tất cả ý đúng')+'.</small>')+'</div>';
   }else if(c.preferredMode==='mcq'){
    extra='<div class="draft-options-box"><b>4 lựa chọn (đã nhận)</b>'+c.choices.map((choice,j)=>'<div class="draft-option"><span>'+String.fromCharCode(65+j)+'</span>'+esc(choice)+'</div>').join('')+'<small>Thứ tự lựa chọn sẽ được xáo trộn ngẫu nhiên mỗi lần làm.</small></div>';
   }else if(c.preferredMode==='cloze'){
@@ -1343,12 +1344,12 @@ function showDraft(){
     if(!next.tfStatement)incomplete.push('Thẻ '+(i+1)+': thiếu mệnh đề.');
     if(!next.tfAnswer)incomplete.push('Thẻ '+(i+1)+': chưa đánh dấu Đúng/Sai.');
    }
-   if(c.preferredMode==='tf_multi'){
+   if(['tf_multi','tf-matrix','select-correct','select-wrong'].includes(c.preferredMode)){
     next.statementTruth=c.statements.map((_,j)=>{
      const value=$('[data-tf-truth="'+i+'"][data-statement-index="'+j+'"]')?.value;
      return value===''||value==null?null:value==='true';
     });
-    if(next.statementTruth.some(value=>value===null))incomplete.push('Thẻ '+(i+1)+': hãy đánh dấu đủ 4 nhận định.');
+    if(next.statementTruth.length<2||next.statementTruth.some(value=>value===null))incomplete.push('Thẻ '+(i+1)+': hãy đánh dấu Đúng/Sai cho từng nhận định.');
    }
    if(c.preferredMode==='cloze'){
     next.clozeText=$('[data-cloze="'+i+'"]')?.value.trim()||'';
@@ -1357,7 +1358,8 @@ function showDraft(){
     if(!/(?:_{3,}|\{\{blank\}\})/i.test(next.clozeText))incomplete.push('Thẻ '+(i+1)+': câu điền khuyết đang thiếu dấu chỗ trống.');
    }
    if(!next.question)incomplete.push('Thẻ '+(i+1)+': thiếu câu hỏi.');
-   if(c.preferredMode==='flashcard'&&!next.answer)incomplete.push('Thẻ '+(i+1)+': thiếu đáp án.');
+   if(['flashcard','short-answer'].includes(c.preferredMode)&&!next.answer)incomplete.push('Thẻ '+(i+1)+': thiếu đáp án.');
+   if(c.preferredMode==='tf'&&!['Đúng','Sai'].includes(next.tfAnswer))incomplete.push('Thẻ '+(i+1)+': chưa chọn đáp án Đúng/Sai.');
    return next;
   });
   if(incomplete.length){notify(incomplete[0]);return}
