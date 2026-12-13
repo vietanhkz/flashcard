@@ -1,4 +1,14 @@
-# ReMind 3.5.1 | Smart Learning Desktop
+# ReMind 3.5.2 | Smart Learning Desktop
+
+## Bản vá 3.5.2 · Flashcards & lưu bộ thẻ
+
+- Khắc phục danh sách Flashcards không hiện mệnh đề/nhận định và trạng thái đáp án của thẻ Đúng / Sai.
+- Bổ sung tìm kiếm toàn nội dung: câu hỏi, nhận định, đáp án, lựa chọn, chương và tag.
+- Thêm bộ lọc theo dạng câu hỏi: Flashcard, trắc nghiệm, điền khuyết, Đúng / Sai, Đúng / Sai nhiều ý, Đúng / Sai từng ý, trả lời ngắn và Image Occlusion.
+- Khi tạo thẻ mới, ReMind ưu tiên bộ thẻ đang được chọn; nếu vừa tạo bộ thẻ mới, bộ thẻ đó được chọn ngay.
+- Chuẩn hóa thao tác lưu cho nhập tay, AI, nhập nhanh, đề có cấu trúc và Anki. Ứng dụng kiểm tra bộ thẻ đích và hoàn tác thay đổi nếu không ghi được vào bộ nhớ cục bộ.
+- Giữ nguyên giao diện Cửa hàng Fantasy / Vườn Lửa, Túi đồ Fantasy, linh thú và dữ liệu học tập hiện có.
+
 
 ## ReMind 3.5.1 · Fantasy / Vườn Lửa
 - Thiết kế lại riêng trang Cửa hàng theo chủ đề Fantasy / Vườn Lửa với nền minh họa, banner linh thú, ví xu và bốn tab danh mục.
