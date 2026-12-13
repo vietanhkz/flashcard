@@ -1524,3 +1524,84 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
  .fire-spirit-panel .fire-hero{padding:13px}
  .fire-pet-art{width:68px;height:68px;font-size:38px;border-radius:19px}
 }
+
+
+/* ReMind Fantasy Relics — Fire Spirit Store & Inventory */
+.shop-category-spirit{
+ position:relative;overflow:hidden;
+ border:1px solid rgba(226,147,66,.34);
+ border-radius:20px;
+ padding:18px;
+ background:linear-gradient(145deg,rgba(53,30,37,.10),rgba(245,139,53,.035));
+}
+.shop-category-spirit:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 0%,rgba(255,151,60,.10),transparent 54%);
+}
+.shop-category-spirit .shop-section-heading{position:relative;z-index:1}
+.shop-category-spirit .shop-section-kicker{color:#d98b43}
+.shop-category-spirit .shop-section-badge{
+ border-color:rgba(219,144,67,.4);background:rgba(203,117,44,.10);color:#c77d32;
+}
+.shop-grid-spirit{
+ position:relative;z-index:1;
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+}
+.shop-spirit-relic{
+ border:1px solid rgba(219,145,68,.45)!important;
+ background:linear-gradient(155deg,rgba(50,29,37,.97),rgba(27,28,44,.98))!important;
+ color:#fff4dc!important;
+ box-shadow:0 12px 30px rgba(90,39,16,.12),inset 0 0 28px rgba(244,132,45,.04);
+}
+.shop-spirit-relic .shop-kind{color:#f4b45f}
+.shop-spirit-relic .shop-owned-count{color:#f8d6a5}
+.shop-spirit-relic h3{color:#ffe3b8;font-size:16px}
+.shop-spirit-relic p{color:#decdbb;min-height:58px;line-height:1.55}
+.spirit-relic-art{
+ min-height:164px;display:flex;align-items:center;justify-content:center;
+ border-radius:16px;
+ background:radial-gradient(ellipse at center,rgba(237,119,43,.17),rgba(33,27,40,.12) 58%,transparent 78%);
+}
+.spirit-relic-art img{
+ width:min(100%,176px);height:158px;object-fit:contain;
+ filter:drop-shadow(0 7px 12px rgba(250,117,35,.28));
+}
+.spirit-relic-effect{
+ align-self:flex-start;padding:7px 10px;border-radius:999px;
+ color:#ffd58e;background:rgba(232,126,43,.12);
+ border:1px solid rgba(232,147,65,.25);font-size:10px;font-weight:800;
+}
+.shop-spirit-relic .shop-price-row{
+ border-top:1px solid rgba(240,176,105,.18);padding-top:12px;color:#f4c783;
+}
+.shop-spirit-relic .shop-price-row>b{color:#ffcf79}
+.shop-spirit-relic .shop-buy-btn{
+ background:linear-gradient(135deg,#f9bb62,#e77b2e)!important;
+ color:#3c1d12!important;border:1px solid #ffd58a!important;
+ box-shadow:0 5px 14px rgba(222,111,38,.24);
+}
+.shop-spirit-relic .shop-buy-btn:disabled{opacity:.42;filter:grayscale(.6)}
+.spirit-inventory-card{
+ border-color:rgba(223,145,68,.35)!important;
+ background:linear-gradient(150deg,rgba(67,39,43,.06),rgba(235,137,55,.04))!important;
+}
+.spirit-inventory-card .spirit-relic-art{min-height:120px}
+.spirit-inventory-card .spirit-relic-art img{width:126px;height:116px}
+.spirit-inventory-card h3{color:var(--text)}
+.spirit-inventory-card p{min-height:54px}
+.spirit-inventory-card button:disabled{opacity:.42;filter:grayscale(.7)}
+.fire-relic-setting{display:grid!important;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px}
+.fire-relic-setting>img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(236,118,41,.2))}
+.fire-relic-setting>div{display:grid;gap:5px;min-width:0}
+.fire-relic-setting small{font-size:10px;color:var(--muted);line-height:1.4}
+.inventory-category-spirit .shop-section-heading{margin-bottom:12px}
+.inventory-category-spirit .inventory-grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+@media(max-width:850px){.shop-grid-spirit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){
+ .shop-grid-spirit{grid-template-columns:1fr}
+ .shop-category-spirit{padding:12px}
+ .shop-spirit-relic p{min-height:0}
+ .fire-relic-setting{grid-template-columns:48px minmax(0,1fr)}
+ .fire-relic-setting>img{width:48px;height:48px}
+ .fire-relic-setting>button{grid-column:2}
+}
