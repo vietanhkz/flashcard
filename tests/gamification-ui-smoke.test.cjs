@@ -202,7 +202,7 @@ test('Fire Spirit relics render in the Store and Inventory and apply distinct ef
 });
 
 test('Daily mission rewards stay locked until persisted activity reaches the exact target',()=>{
- data.xp=0;data.coins=0;data.logs=[];data.cards=[];
+ data.xp=0;data.coins=0;data.profile={xp:0,level:1};data.activeTree=null;data.logs=[];data.cards=[];
  data.dailyMissions={date:'',ids:[],claimed:[],manualDone:[]};
  const markup=extension.dailyMissionsMarkup();
  const missions=sandbox.window.ReMindExpansionData.missions;
