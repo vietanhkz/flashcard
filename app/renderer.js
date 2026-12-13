@@ -105,7 +105,7 @@ data.decks.forEach((d,i)=>{
 });
 data.cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=[];if(typeof c.image!=='string')c.image=null;if(typeof c.answerImage!=='string')c.answerImage=null});
 let page='overview',activeSubject='Tất cả',studyIndex=0,showAnswer=false,selectedDeck='all',search='',draft=[],toastTimer=null,pendingImage=null,pendingAnswerImage=null,pendingDeckIconImage=null,session=null,activeQuiz=null,quizState=null,sessionTimerHandle=null;
-let selectedCardIds=new Set(),radarSides=6,currentTrackIndex=-1,musicObjectUrl=null,musicBubbleDragged=false,questionTimerHandle=null,questionDeadline=0;
+let selectedCardIds=new Set(),radarSides=6,currentTrackIndex=-1,musicObjectUrl=null,musicBubbleDragged=false,questionTimerHandle=null,questionDeadline=0,ocrProgressUnsubscribe=null,ollamaProgressUnsubscribe=null;
 const expansion=window.ReMindGamification.create({data,save,notify,esc,shuffle,now,normalizeAnswer,dayStart,navigate:go,render});
 window.__remindBoot?.mark('gamification-module-created');
 try{expansion.onStartup();window.__remindBoot?.mark('startup-migration-complete')}catch(error){
@@ -140,7 +140,7 @@ function deckIconMarkup(deck){
  return image?'<img class="deck-logo-img" src="'+image+'" alt="">':esc(deck?.icon||subjectInfo(deck?.subject).icon);
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){notify('Bộ nhớ gần đầy. Hãy giảm dung lượng ảnh trong flashcard hoặc xuất bản sao lưu.');}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){console.error('ReMind local save failed:',e);notify('Không thể lưu dữ liệu: bộ nhớ trình duyệt đã đầy. Hãy xuất bản sao lưu và giảm dung lượng ảnh.');return false}}
 function notify(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3000)}
 function due(){return data.cards.filter(c=>Number(c.dueAt||0)<=now()).sort((a,b)=>(a.dueAt||0)-(b.dueAt||0))}
 function today(){return data.logs.filter(l=>l.reviewedAt>=dayStart())}
@@ -151,6 +151,10 @@ function accuracy(){return today().length?Math.round(today().filter(x=>x.rating!
 function getSelectedDeckIds(){const ids=(data.studyPrefs.selectedDeckIds||[]).filter(id=>data.decks.some(d=>d.id===id));return ids.length?ids:(data.studyPrefs.selectionConfigured?[]:data.decks.map(d=>d.id))}
 function deckCards(ids){return data.cards.filter(c=>ids.includes(c.deckId))}
 function updateHeader(){
+ const xp=Math.max(0,Number(data.xp)||0),level=Math.floor(xp/100)+1;
+ const profileName=document.querySelector('.profile b'),profileMeta=document.querySelector('.profile small');
+ if(profileName)profileName.textContent=data.profile?.name||'Người học ReMind';
+ if(profileMeta)profileMeta.textContent='Level '+level+' · '+xp.toLocaleString('vi-VN')+' XP';
  document.body.classList.toggle('page-overview',page==='overview');
  const names={overview:'Trang chủ',cards:'Bộ thẻ của tôi',study:'Ôn tập',ai:'Tạo flashcard tự động',stats:'Thống kê',shop:'Cửa hàng',settings:'Cài đặt',challenge:'Challenge Mode',garden:'Vườn cây',collection:'Bộ sưu tập cây',inventory:'Túi đồ'};
  $('#page-title').textContent=names[page]||'ReMind';
@@ -161,7 +165,7 @@ function updateHeader(){
  document.documentElement.classList.toggle('dark',data.theme==='dark');
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
 }
-function go(p){page=p;showAnswer=false;$('#sidebar').classList.remove('open');if(p==='study')startSessionCountdown();else clearSessionCountdown();expansion.onNavigate(p);render()}
+function go(p){if(p!=='study')clearQuestionTimer();if(page==='ai'&&p!=='ai'){ocrProgressUnsubscribe?.();ollamaProgressUnsubscribe?.();ocrProgressUnsubscribe=null;ollamaProgressUnsubscribe=null;}page=p;showAnswer=false;$('#sidebar').classList.remove('open');if(p==='study')startSessionCountdown();else clearSessionCountdown();expansion.onNavigate(p);render()}
 function statCards(){
  return '<div class="stats-grid"><div class="stat"><div class="stat-icon">▤</div><label>Tổng flashcard</label><strong>'+data.cards.length.toLocaleString('vi-VN')+'</strong><small>'+data.decks.length+' bộ thẻ</small></div>'+
  '<div class="stat"><div class="stat-icon">◷</div><label>Đến hạn ôn tập</label><strong>'+due().length.toLocaleString('vi-VN')+'</strong><small>Thẻ cần ôn ngay</small></div>'+
@@ -779,7 +783,7 @@ function startSession(preferredDeckId){
  studyIndex=0;showAnswer=false;activeQuiz=null;quizState=null;save();go('study');
 }
 const getCurrentCard=()=>session?.cards?.length?data.cards.find(c=>c.id===session.cards[session.index]):null;
-function actualMode(){if(session.mode!=='mixed')return session.mode;const preferred=getCurrentCard()?.preferredMode;if(['flashcard','mcq','cloze','tf','tf_multi'].includes(preferred))return preferred;return ['flashcard','mcq','cloze','tf'][session.index%4]}
+function actualMode(){if(session.mode!=='mixed')return window.ReMindQuestionTypes.normalizeMode(session.mode);const preferred=window.ReMindQuestionTypes.cardMode(getCurrentCard());return preferred||['flashcard','mcq','cloze','tf'][session.index%4]}
 function makeFalseStatement(answer){
  const text=String(answer||'');
  const swaps=[
@@ -840,13 +844,18 @@ function makeQuiz(card,mode){
   return {mode,question:card.question,choices,correct:card.answer};
  }
  if(mode==='tf_multi'){
-  const statements=Array.isArray(card.statements)?card.statements:[];
-  const truth=Array.isArray(card.statementTruth)?card.statementTruth:[];
-  const target=card.tfTarget==='incorrect'?false:true;
-  const items=shuffle(statements.map((text,index)=>({id:index,text,isTarget:truth[index]===target})));
+  const rows=window.ReMindQuestionTypes.statementRows(card);
+  const target=(session?.mode==='select-wrong'||card.tfTarget==='incorrect'||card.questionType==='select-wrong')?false:true;
+  const items=shuffle(rows.map(row=>({id:row.id,text:row.text,isTarget:row.truth===target})));
   const correctIds=items.filter(item=>item.isTarget).map(item=>item.id).sort((a,b)=>a-b);
   return {mode,question:card.question||'Chọn các ý '+(target?'đúng':'sai')+'.',items,correctIds,target};
  }
+ if(mode==='tf_matrix'){
+  const rows=window.ReMindQuestionTypes.statementRows(card);
+  const items=shuffle(rows.map(row=>({id:row.id,text:row.text,correct:row.truth})));
+  return {mode,question:card.question||'Đánh giá từng nhận định.',items};
+ }
+ if(mode==='short-answer')return {mode,question:card.question,correct:String(card.shortAnswer??card.answer??'').trim()};
  if(mode==='tf'){
   if(card.tfStatement&&['Đúng','Sai'].includes(card.tfAnswer)){
    return {mode,question:card.question,statement:card.tfStatement,correct:card.tfAnswer,isTrue:card.tfAnswer==='Đúng',correctAnswer:card.answer};
@@ -876,6 +885,7 @@ function renderStudy(){
  const card=getCurrentCard();if(!card){session.index++;return renderStudy()}
  const mode=actualMode();if(mode!=='flashcard'&&!activeQuiz)activeQuiz=makeQuiz(card,mode);const q=activeQuiz||{mode:'flashcard'};const questionMode=q.mode||mode;
  const progress=Math.round(session.index/session.cards.length*100);
+ if(!quizState&&questionDeadline===0)startQuestionTimer();
  const photo=(!showAnswer||mode!=='flashcard')?(card.occlusion?imageOcclusionStudyMarkup(card,false):(card.image?'<img class="study-image" src="'+card.image+'" alt="Ảnh câu hỏi">':'')):'';
  const answerPhoto=showAnswer?(card.occlusion?imageOcclusionStudyMarkup(card,true):(card.answerImage?'<img class="study-image" src="'+card.answerImage+'" alt="Ảnh đáp án">':'')):'';
  let body='';
