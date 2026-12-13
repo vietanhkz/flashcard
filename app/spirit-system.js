@@ -1,0 +1,68 @@
+'use strict';
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ReMindSpiritUtils=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ const SPECIES={'Mèo lửa':'cat','Chó lửa':'dog','Rồng lửa':'dragon','Phượng hoàng lửa':'phoenix'};
+ const STAGES=[{id:1,key:'ember',name:'Đốm lửa'},{id:2,key:'cub',name:'Ấu niên'},{id:3,key:'teen',name:'Thiếu niên'},{id:4,key:'adult',name:'Trưởng thành'}];
+ const num=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
+ const stageFromStreak=n=>{const x=Math.max(0,num(n));return x>=30?4:x>=10?3:x>=3?2:1};
+ const stageInfo=n=>STAGES[Math.max(1,Math.min(4,Math.floor(num(n,1))))-1];
+ const speciesKey=s=>SPECIES[String(s||'Mèo lửa')]||'cat';
+ const artPath=(s,n)=>'./assets/spirits/'+speciesKey(s)+'-stage-'+stageInfo(n).id+'.svg';
+ function recordForm(f,at=Date.now()){
+  if(!f)return null;f.collection=Array.isArray(f.collection)?f.collection:[];
+  const stage=stageFromStreak(f.streak),species=SPECIES[f.pet?.species]?f.pet.species:'Mèo lửa',formId=speciesKey(species)+'-'+stage;
+  let item=f.collection.find(x=>x&&x.formId===formId);
+  if(!item){item={formId,species,stage,name:String(f.pet?.name||'Đốm lửa'),unlockedAt:num(at)};f.collection.push(item);}
+  else Object.assign(item,{species,stage,name:String(f.pet?.name||item.name||'Đốm lửa')});
+  if(f.pet)f.pet.stage=stageInfo(stage).key;
+  return item;
+ }
+ function normalize(src){
+  const f=Object.assign({},src&&typeof src==='object'?src:{});
+  f.pet=Object.assign({name:'Đốm lửa',species:'Mèo lửa'},f.pet&&typeof f.pet==='object'?f.pet:{});
+  if(!SPECIES[f.pet.species])f.pet.species='Mèo lửa';
+  f.pet.name=String(f.pet.name||'Đốm lửa').trim().slice(0,24)||'Đốm lửa';
+  f.streak=Math.max(0,num(f.streak));f.bestStreak=Math.max(f.streak,num(f.bestStreak));f.coins=Math.max(0,num(f.coins));
+  f.goalPreset=['light','medium','hard','deep'].includes(f.goalPreset)?f.goalPreset:'medium';
+  f.inventory=Object.assign({fireCharm:0,phoenixFeather:0,reviveHeart:0},f.inventory&&typeof f.inventory==='object'?f.inventory:{});
+  Object.keys(f.inventory).forEach(k=>f.inventory[k]=Math.max(0,num(f.inventory[k])));
+  f.dailyProgress=Object.assign({date:'',questions:0,seconds:0},f.dailyProgress&&typeof f.dailyProgress==='object'?f.dailyProgress:{});
+  f.dailyProgress.questions=Math.max(0,num(f.dailyProgress.questions));f.dailyProgress.seconds=Math.max(0,num(f.dailyProgress.seconds));
+  const seen=new Set();
+  f.collection=(Array.isArray(f.collection)?f.collection:[]).map((v,i)=>{
+   const x=typeof v==='string'?{species:v}:Object.assign({},v&&typeof v==='object'?v:{});
+   if(!SPECIES[x.species])x.species=f.pet.species;
+   x.name=String(x.name||f.pet.name||'Đốm lửa').slice(0,24);
+   x.stage=stageInfo(x.stage||stageFromStreak(x.streak||f.streak)).id;
+   x.formId=x.formId||speciesKey(x.species)+'-'+x.stage;
+   x.unlockedAt=num(x.unlockedAt,i);
+   if(seen.has(x.formId))return null;seen.add(x.formId);return x;
+  }).filter(Boolean);
+  f.memorials=(Array.isArray(f.memorials)?f.memorials:[]).map((v,i)=>{
+   const x=Object.assign({},v&&typeof v==='object'?v:{});
+   if(!SPECIES[x.species])x.species=f.pet.species;
+   x.name=String(x.name||f.pet.name||'Đốm lửa').slice(0,24);
+   x.streak=Math.max(0,num(x.streak));x.stage=stageInfo(x.stage||stageFromStreak(x.streak)).id;
+   x.endedAt=num(x.endedAt,x.memorializedAt||i);
+   x.status=x.revivedAt?'revived':(x.status||'waiting');
+   x.memorialId=x.memorialId||'memorial-'+x.endedAt+'-'+i;
+   return x;
+  });
+  f.protectedNext=!!f.protectedNext;f.xpBoostNext=!!f.xpBoostNext;
+  recordForm(f);return f;
+ }
+ function selectSpecies(f,s,at=Date.now()){if(!f||!SPECIES[s])return false;f.pet=Object.assign({},f.pet||{},{species:s});recordForm(f,at);return true;}
+ function memorialize(f,at=Date.now()){
+  if(!f||num(f.streak)<=0)return null;
+  f.memorials=Array.isArray(f.memorials)?f.memorials:[];
+  const item={memorialId:'memorial-'+num(at)+'-'+speciesKey(f.pet?.species),name:String(f.pet?.name||'Đốm lửa'),species:SPECIES[f.pet?.species]?f.pet.species:'Mèo lửa',stage:stageFromStreak(f.streak),streak:Math.max(0,num(f.streak)),endedAt:num(at),status:'waiting'};
+  f.memorials.push(item);if(f.memorials.length>100)f.memorials=f.memorials.slice(-100);return item;
+ }
+ const pendingMemorials=f=>(Array.isArray(f?.memorials)?f.memorials:[]).filter(x=>x&&x.status!=='revived'&&!x.revivedAt);
+ function reviveLatest(f,at=Date.now()){
+  const pending=pendingMemorials(f);if(!pending.length)return null;
+  const item=pending[pending.length-1];item.status='revived';item.revivedAt=num(at);
+  f.pet=Object.assign({},f.pet||{},{name:item.name,species:item.species,stage:'ember'});
+  f.streak=0;f.dailyProgress={date:'',questions:0,seconds:0};f.lastGoalDate='';recordForm(f,at);return item;
+ }
+ return{SPECIES,STAGES,stageFromStreak,stageInfo,speciesKey,artPath,normalize,recordForm,selectSpecies,memorialize,pendingMemorials,reviveLatest};
+});

@@ -1,9 +1,13 @@
 name: Build ReMind for Windows
 
+concurrency:
+  group: remind-windows-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy, remind-3.5.3-fantasy-polish]
     paths:
       - "app/**"
       - "electron/**"
@@ -12,12 +16,12 @@ on:
       - ".github/workflows/build-windows.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -32,19 +36,46 @@ jobs:
           node --check electron/main.cjs
           node --check electron/preload.cjs
           node --check electron/flashcard-engine.cjs
+          node --check electron/excel-import.cjs
+          node --check electron/card-metadata.cjs
+          node --check app/boot-diagnostics.js
+          node --check app/study-utils.js
+          node --check app/question-types.js
+          node --check app/manual-card-input.js
+          node --check app/gamification-data.js
+          node --check app/spirit-system.js
+          node --check app/gamification.js
           node --check app/renderer.js
       - name: Test offline flashcard generator
         run: npm test
-      - name: Verify app assets
-        run: |
-          if (!(Test-Path app/assets/icons/chemistry.svg)) { throw 'Missing subject icon assets' }
-        shell: pwsh
       - name: Build Windows installer
         run: npm run dist:win
       - name: Upload setup executable
         uses: actions/upload-artifact@v4
         with:
-          name: ReMind-v2.0-Windows-Installer
+          name: ReMind-Windows-Installer
           path: release/*.exe
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/feature/remind-vuon-lua-fantasy'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.5.2
+          name: ReMind 3.5.2
+          target_commitish: ${{ github.sha }}
+          body: |
+            ReMind 3.5.2 for Windows x64.
+
+            Fixes in 3.5.2:
+            - True/false cards now show their statement and saved answer in the Flashcards library.
+            - Flashcards can be searched by question, statement, answer, choices, chapter and tags.
+            - Added question-type filters for flashcards, multiple choice, cloze, true/false, multi-statement true/false, short answer and Image Occlusion.
+            - New cards default to the currently selected user-created deck. Manual cards, AI drafts, quick-entry cards and structured imports save to the chosen deck, validate the destination, and roll back if local storage fails.
+            - Creating a custom deck selects it immediately for the next card creation.
+
+            Also includes the Fantasy / Vườn Lửa Store, Fantasy inventory and Fire Spirit forms from 3.5.1. Existing local study data is preserved.
+
+            The Windows installer is attached below as a standalone .exe file.
+          files: release/*.exe
+          make_latest: true

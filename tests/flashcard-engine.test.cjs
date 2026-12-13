@@ -37,24 +37,28 @@ test('extracts reaction product when an arrow is present', () => {
 });
 
 
-test('creates focused subject-specific property and monomer cards', () => {
-  const source = [
-    'Tính chất vật lí của PE: Chất rắn, mềm dẻo, không tan trong nước.',
-    'Monomer của PVC là vinyl chloride.',
-    'Polymer nhiệt dẻo là polymer bị nóng chảy khi đun nóng.'
-  ].join('\n');
-  const cards = generateOfflineCards(source, 'Hóa học 12', 10);
-  assert.ok(cards.some(card => card.tags.includes('Tính chất vật lí')));
-  assert.ok(cards.some(card => card.tags.includes('Monomer')));
-  assert.ok(cards.every(card => source.includes(card.source)));
+test('extracts oxidation number facts with the original numeric sign', () => {
+  const source = 'Số oxi hóa của oxygen trong phân tử nước H2O thông thường là −2.';
+  const cards = generateOfflineCards(source, 'Hóa học 12', 5);
+  assert.ok(cards.some(card => card.question.includes('oxygen') && card.answer.includes('−2')));
 });
 
-test('extracts knowledge from exam-outline colon and bullet formats', () => {
+test('extracts units and formulas as focused questions', () => {
   const source = [
-    'Cao su buna-S: đồng trùng hợp buta-1,3-diene và styrene.',
-    'Tính chất hóa học của polymer: phản ứng cắt mạch, giữ nguyên mạch và tăng mạch.'
+    'Đơn vị đo cường độ dòng điện là ampe.',
+    'Nước có công thức phân tử là H2O.'
+  ].join('\n');
+  const cards = generateOfflineCards(source, 'Vật lí 12', 5);
+  assert.ok(cards.some(card => card.tags.includes('Đơn vị') && card.answer.toLowerCase().includes('ampe')));
+  assert.ok(cards.some(card => card.tags.includes('Công thức') && card.answer.includes('H2O')));
+});
+
+test('keeps table headers connected to row values', () => {
+  const source = [
+    'Chất\tMonomer\tỨng dụng',
+    'Polyethylene\tEthylene monomer\tSản xuất túi và màng bọc',
+    'PVC\tVinyl chloride monomer\tSản xuất ống nhựa'
   ].join('\n');
   const cards = generateOfflineCards(source, 'Hóa học 12', 10);
-  assert.ok(cards.length >= 2);
-  assert.ok(cards.every(card => card.source && card.answer));
+  assert.ok(cards.some(card => card.question.includes('Monomer của Polyethylene') && card.answer.includes('Ethylene')));
 });

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7369bb"/><stop offset=".45" stop-color="#f3a9a0"/><stop offset=".72" stop-color="#f7c18f"/><stop offset="1" stop-color="#536f9a"/></linearGradient>
+ <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7774b1"/><stop offset="1" stop-color="#364d78"/></linearGradient>
+ <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#455c88"/><stop offset="1" stop-color="#1e3a56"/></linearGradient>
+ <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#314d69"/><stop offset="1" stop-color="#172d43"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff2cb" stop-opacity=".95"/><stop offset="1" stop-color="#fff0cf" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="300" fill="url(#sky)"/>
+<circle cx="865" cy="90" r="145" fill="url(#sun)"/>
+<circle cx="865" cy="90" r="42" fill="#ffe4bd" opacity=".7"/>
+<path d="M0 195 140 125 230 172 380 88 500 172 655 72 760 156 900 62 1040 155 1140 92 1200 140V300H0Z" fill="#aaa1c7" opacity=".55"/>
+<path d="m0 218 145-92 104 54 141-108 143 123 144-115 105 96 149-113 128 111 97-73 144 99v100H0Z" fill="url(#m1)"/>
+<path d="m0 245 172-84 111 60 165-111 145 123 170-100 126 87 155-116 132 105 124-70v161H0Z" fill="url(#m2)"/>
+<path d="m0 267 190-74 140 65 174-104 151 110 167-82 145 63 124-84 109 77v62H0Z" fill="url(#m3)"/>
+<path d="m435 112 13 13 21-19 22 37-27-14-16 11-18-14-21 8Z" fill="#f7d9d0" opacity=".65"/>
+<path d="m885 92 15-17 16 18-14-8-11 14Z" fill="#fff0d7" opacity=".75"/>
+<path d="M1015 74h4v25h-4zM1008 88h18v4h-18z" fill="#263e58"/>
+<circle cx="1017" cy="68" r="5" fill="#263e58"/>
+<path d="m1017 76-8 10 7 3 8-9M1015 81l-8-5-3 3 9 8M1015 98l-6 13h4l6-10 5 10h4l-7-15" fill="#263e58" stroke="#263e58" stroke-width="2" stroke-linecap="round"/>
+<path d="M0 283Q200 255 380 280T760 272T1200 265v35H0Z" fill="#132d45" opacity=".55"/>
+</svg>

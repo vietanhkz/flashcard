@@ -1,124 +1,152 @@
-# ReMind Desktop 3.2.2
+# ReMind 3.5.3 | Smart Learning Desktop
 
-**ReMind** là ứng dụng flashcard desktop dành cho Windows, giúp tổ chức kiến thức theo môn học và bộ thẻ, ôn tập chủ động với nhiều dạng câu hỏi, theo dõi tiến độ và tạo flashcard từ tài liệu học tập.
+## Bản cập nhật 3.5.3 · Fantasy Store & Đúng/Sai
 
-> **Phiên bản tài liệu:** 3.2.2  
-> **Nền tảng:** Windows 10/11 (x64)  
-> **Công nghệ:** Electron
+- Làm mới giao diện cửa hàng Fantasy: banner, ví xu, tab danh mục, thẻ vật phẩm, vùng minh họa, giá và nút mua; bổ sung hiệu ứng hover và khung hiếm.
+- Giữ nguyên danh mục, ID, giá gốc, hệ số giá, số lượng sở hữu, cơ chế mua hàng và dữ liệu người chơi.
+- Nhập nhanh Đúng/Sai hỗ trợ dấu `+` cho nhận định đúng và `-` cho nhận định sai.
+- Ở chế độ Đúng/Sai nhiều ý, mỗi nhận định có một dòng; cứ 4 dòng được ghép thành một thẻ 4 ý, đáp án từng ý được lưu sẵn và hiển thị để kiểm tra trước khi lưu.
+- Giữ tương thích định dạng cũ không đánh dấu, flashcard, trắc nghiệm, điền khuyết và các chế độ nhập khác.
+
+## Bản vá 3.5.2 · Flashcards & lưu bộ thẻ
+
+## Bản vá 3.5.2 · Flashcards & lưu bộ thẻ
+
+- Khắc phục danh sách Flashcards không hiện mệnh đề/nhận định và trạng thái đáp án của thẻ Đúng / Sai.
+- Bổ sung tìm kiếm toàn nội dung: câu hỏi, nhận định, đáp án, lựa chọn, chương và tag.
+- Thêm bộ lọc theo dạng câu hỏi: Flashcard, trắc nghiệm, điền khuyết, Đúng / Sai, Đúng / Sai nhiều ý, Đúng / Sai từng ý, trả lời ngắn và Image Occlusion.
+- Khi tạo thẻ mới, ReMind ưu tiên bộ thẻ đang được chọn; nếu vừa tạo bộ thẻ mới, bộ thẻ đó được chọn ngay.
+- Chuẩn hóa thao tác lưu cho nhập tay, AI, nhập nhanh, đề có cấu trúc và Anki. Ứng dụng kiểm tra bộ thẻ đích và hoàn tác thay đổi nếu không ghi được vào bộ nhớ cục bộ.
+- Giữ nguyên giao diện Cửa hàng Fantasy / Vườn Lửa, Túi đồ Fantasy, linh thú và dữ liệu học tập hiện có.
 
 
-> **Tải bản cài đặt Windows x64:** [ReMind-3.2.2-Setup.exe](https://github.com/vietanhkz/flashcard/releases/download/v3.2.2/ReMind-3.2.2-Setup.exe) · [Trang phát hành và ghi chú phiên bản](https://github.com/vietanhkz/flashcard/releases/tag/v3.2.2)
+## ReMind 3.5.1 · Fantasy / Vườn Lửa
+- Thiết kế lại riêng trang Cửa hàng theo chủ đề Fantasy / Vườn Lửa với nền minh họa, banner linh thú, ví xu và bốn tab danh mục.
+- Giữ nguyên danh mục, ID, giá, số dư và số lượng vật phẩm; không thêm sản phẩm demo.
+- Làm mới 13 biểu tượng vật phẩm hiện có và thiết kế 16 hình thái linh thú Fantasy.
+- Hoàn thiện thư viện hình thái, bia tưởng niệm, hồi sinh không xóa lịch sử.
+- Challenge phân biệt lượt thuần kỹ năng và lượt mang/sử dụng vật phẩm hỗ trợ.
 
-## Điểm mới trong ReMind 3.2.2
+# ReMind 3.3.2 | Smart Learning Desktop
 
-### 1. Cây Tri Thức và hệ thống kinh tế
-- Phát triển cây bằng EXP nhận được từ hoạt động học tập. Danh mục có 70 loài cây thuộc 5 bậc hiếm: Thường, Đặc biệt, Hiếm, Sử thi và Huyền thoại; mỗi loài có giá hạt giống và số giai đoạn phát triển riêng.
-- Cây trưởng thành nhận thưởng một lần bằng 2 lần giá gốc của cây, có tính hệ số hiệu ứng nếu cây có đột biến.
-- Chặt cây để lưu vào Vườn cây; cây đã thu hoạch có thể bán một lần. Hệ số thị trường ngẫu nhiên khi bán vẫn là ×1,50–×10,00.
-- Cửa hàng có 3 hạt giống được chọn ngẫu nhiên; quầy hạt giống làm mới sau mỗi 100 câu hỏi khác nhau được hoàn thành.
-- Giá mua vật phẩm tăng theo số dư xu: dưới 1.000 xu ×1; từ 1.000 xu ×2; từ 2.000 xu ×4; từ 3.000 xu trở lên ×5. Mức tăng giá mua tối đa là ×5 và áp dụng cho hạt giống, vật phẩm Challenge và vật phẩm học tập.
+## Bản cập nhật 3.3.2
 
-### 2. Hiệu ứng đột biến khi gieo hạt
-Mỗi cây mới chỉ nhận một hiệu ứng tại thời điểm gieo. Hiệu ứng được lưu cố định trong suốt vòng đời cây.
+- Thiết kế lại Cửa hàng theo ba nhóm: hạt giống, trang bị Challenge và vật phẩm học tập; bổ sung số dư, hệ số giá, số lượng sở hữu và thẻ mua hàng rõ ràng hơn.
+- Thiết kế lại Túi đồ theo nhóm tài nguyên; thẻ hạt giống hiển thị hình riêng, độ hiếm, số lượng và nút gieo trồng; vật phẩm Challenge và học tập có ghi rõ nơi/cách sử dụng.
+- Thay icon dạng ký tự bằng SVG đồng bộ cho Tổng quan, Ôn tập, Flashcards, AI, Thống kê và Challenge Mode.
+- Bổ sung biểu đồ đa giác tương tác từ tam giác đến lục giác trong Thống kê. Các trục dùng log ôn tập, ngày học, số thẻ đã vững, độ phủ FSRS, khối lượng ôn và điểm tự đánh giá.
+- Giữ nguyên hành vi mua vật phẩm, gieo hạt, dùng vật phẩm Challenge, kích hoạt boost, giá cả và dữ liệu người chơi.
 
-| Hiệu ứng | Tỷ lệ | Tác động |
-|---|---:|---|
-| 🌈 Rainbow | 0,1% | Nhân ×100 tiền bán cuối cùng; không nhân thưởng trưởng thành |
-| 🥈 Bạc | 5% | Giá trị cây và thưởng trưởng thành ×1,5 |
-| 🥇 Vàng | 4% | Giá trị cây và thưởng trưởng thành ×2 |
-| 💎 Kim cương | 3% | Giá trị cây và thưởng trưởng thành ×5 |
-| 🔮 Pha lê | 2,5% | Giá trị cây và thưởng trưởng thành ×3 |
-| 💚 Lục bảo | 2% | Giá trị cây và thưởng trưởng thành ×4 |
-| 🤍 Thạch anh | 1,5% | Giá trị cây và thưởng trưởng thành ×2,5 |
-| ❤️ Ruby | 1% | Giá trị cây và thưởng trưởng thành ×4,5 |
-| 🥀 Héo | 1% | Giảm 50% giá trị và EXP phát triển nhận được |
-| ☠️ Chết | 1% | Không thể phát triển, nhận thưởng hoặc bán |
-| 🌱 Bình thường | 78,9% | Không thay đổi giá trị hoặc tốc độ phát triển |
 
-Tổng xác suất là **100%**. Rainbow là hiệu ứng đặc biệt chỉ tác động đến tiền bán; hệ số thị trường ×1,50–×10,00 vẫn được giữ riêng. Các hệ số tăng giá trị của hiệu ứng khoáng vật tối đa là ×5. Tên cây và nhãn hiệu ứng có màu/biểu tượng riêng. Dữ liệu cây từ phiên bản cũ được chuyển thành Bình thường, không quay lại hiệu ứng.
+## Bản cập nhật 3.3.1
 
-### 3. Challenge Mode và nhiệm vụ hằng ngày
-- Challenge Mode mở khóa khi có ít nhất 300 câu hỏi flashcard hợp lệ.
-- Ba mức thử thách: Thường (100 câu, 30 phút), Khó (150 câu, 30 phút) và Bất khả thi (200 câu, thời gian ngẫu nhiên 10–20 phút).
-- Có giới hạn tim, đồng hồ đếm ngược, lịch sử kết quả và lựa chọn vật phẩm trước khi bắt đầu. Vật phẩm chỉ bị trừ khi sử dụng.
-- Thưởng khi hoàn thành phụ thuộc vào vật phẩm đã dùng; thất bại không nhận thưởng.
-- Mỗi ngày chọn 3 nhiệm vụ ngẫu nhiên từ danh sách nhiệm vụ học tập.
+- Thiết kế lại toàn bộ 119 trạng thái của 17 cây cấp Hiếm (7 giai đoạn/cây), với nền xanh rêu-tím, ánh trăng, họa tiết tinh thể và bảng màu hoa/lá riêng từng loài.
+- Thiết kế lại toàn bộ 108 trạng thái của 12 cây cấp Sử thi (9 giai đoạn/cây), với nền vàng tím, vòng rune, hào quang và hiệu ứng trưởng thành cao cấp.
+- Giai đoạn phát triển từ hạt giống đến cây hoàn thiện có hình dáng và độ phủ tán tăng dần; các loài liễu, tùng, ngân hạnh, ô liu, hoa giấy, hoa anh đào và phong có dáng riêng.
+- Đồng bộ hình trong Cây Tri Thức đang trồng, Vườn cây và Bộ sưu tập; giữ nguyên dữ liệu, EXP, số giai đoạn, giá hạt giống và phần thưởng.
 
-### 4. Bản phát hành
-- Phiên bản: **3.2.2** · Windows 10/11 (x64) · Electron.
-- Installer: [ReMind-3.2.2-Setup.exe](https://github.com/vietanhkz/flashcard/releases/download/v3.2.2/ReMind-3.2.2-Setup.exe).
-- Nên xuất bản sao lưu JSON trong mục Cài đặt trước khi nâng cấp hoặc cài đặt lại ứng dụng.
 
----
+## Bản cập nhật 3.3.0
 
-## Tính năng chính
+- Bổ sung khung viền cây theo độ hiếm: Thường đơn giản, Đặc biệt xanh bạc, Hiếm tím, Sử thi vàng tím, Huyền thoại vàng-cosmic có phát sáng.
+- Làm mới toàn bộ 11 hình giai đoạn cho 6 cây Huyền thoại (66 trạng thái), mỗi cây có nền cảnh riêng: thiên hà, rừng sinh mệnh, vườn vạn hoa, thư viện tri thức, cực quang linh quang và thung lũng vĩnh hằng.
+- Đồng bộ khung ở Bộ sưu tập, Vườn cây, chi tiết cây và cây đang trồng.
+- Giữ nguyên số giai đoạn, EXP, giá hạt giống, phần thưởng và dữ liệu tiến trình.
 
-### 1. Quản lý môn học và bộ thẻ
-- Phân loại bộ thẻ theo Vật lí, Hóa học, Sinh học, Toán học, Ngữ văn, Tiếng Anh và Khác.
-- Mỗi bộ thẻ có thể tùy chỉnh tên, môn học, mô tả, màu sắc, biểu tượng và mục tiêu học tập.
-- Thiết lập riêng cho bộ thẻ: mục tiêu ôn mỗi ngày, số thẻ tối đa trong một phiên, dạng ôn mặc định, thứ tự thẻ và tùy chọn chỉ ôn thẻ đến hạn.
-- Tạo, sửa và quản lý các flashcard trong từng bộ thẻ.
 
-### 2. Chọn bộ thẻ và trộn nội dung ôn tập
-- Chọn một hoặc nhiều bộ thẻ để đưa vào cùng một phiên ôn tập.
-- Trộn flashcard từ các bộ đã chọn để luyện tập liên môn.
-- Lưu tùy chọn ôn tập: bộ thẻ được chọn, số lượng câu, dạng câu hỏi, thứ tự và chế độ chỉ ôn thẻ đến hạn.
-- Hỗ trợ thứ tự ngẫu nhiên hoặc sắp xếp theo bộ thẻ.
+## Bản cập nhật 3.2.9
 
-### 3. Nhiều chế độ ôn tập
-ReMind hỗ trợ các dạng luyện tập:
-- **Flashcard:** xem câu hỏi, lật thẻ và tự đánh giá mức độ ghi nhớ.
-- **Trắc nghiệm:** chọn đáp án đúng từ các phương án.
-- **Điền khuyết:** hoàn thành từ khóa còn thiếu trong nội dung.
-- **Đúng / Sai:** xác định tính chính xác của nhận định.
-- **Luyện tập hỗn hợp:** luân phiên kết hợp các dạng câu hỏi trên trong một phiên.
+- Thay minh họa 3 giai đoạn cho toàn bộ 20 cây cấp Thường theo mẫu cây riêng của từng loài (60 trạng thái minh họa).
+- Mỗi loài có hạt giống, chồi/mầm và dáng cây trưởng thành riêng, phù hợp màu lá, kiểu tán và đặc trưng hoa/quả trong ảnh tham khảo.
+- Giữ nguyên giai đoạn 3 của cấp Thường, dữ liệu cây, EXP, giá hạt giống và tiến trình người chơi.
 
-Các câu hỏi phụ thuộc vào dữ liệu flashcard đã có. Với câu hỏi trắc nghiệm và đúng/sai được tạo từ các thẻ khác, hãy kiểm tra nội dung và đáp án trước khi sử dụng để đánh giá kiến thức.
 
-### 4. Tạo flashcard tự động từ tài liệu
-ReMind có công cụ tạo thẻ từ văn bản, tệp học tập và hình ảnh:
-- Dán trực tiếp nội dung bài học hoặc chọn tệp từ máy tính.
-- Định dạng hỗ trợ: PDF, DOCX, TXT, Markdown, CSV, PNG, JPG/JPEG, WEBP và BMP.
-- Bộ máy offline trích xuất các nội dung như định nghĩa, tính chất, công thức, phản ứng, bảng và gạch đầu dòng để gợi ý câu hỏi – đáp án.
-- Có thể chọn môn học, bộ thẻ đích, số lượng flashcard và phương pháp tạo thẻ.
-- Kết quả được đưa ra để người dùng xem lại trước khi lưu.
+## Bản cập nhật 3.2.8
 
-**Lưu ý về chất lượng:** bộ máy offline sử dụng quy tắc trích xuất nội dung, không phải mô hình ngôn ngữ lớn. Chất lượng thẻ phụ thuộc cách trình bày tài liệu; người dùng nên rà soát câu hỏi và đáp án trước khi học.
+- Đồng bộ số trạng thái hiển thị ở Bộ sưu tập cây theo tổng mới 428.
+- Dựa trên EXP đã đạt để xác định cây lịch sử đã trưởng thành, tránh hiểu nhầm từ chỉ số giai đoạn cũ.
 
-### 5. OCR tài liệu scan
-- Nhận diện chữ trên ảnh và các trang PDF scan bằng Tesseract.js.
-- Hỗ trợ tiếng Việt và tiếng Anh.
-- Dữ liệu ngôn ngữ OCR được lưu trong hồ sơ ứng dụng; lần đầu có thể cần Internet để tải dữ liệu, những lần sau có thể sử dụng dữ liệu đã lưu.
-- PDF được giới hạn số trang xử lý để tránh tiêu thụ quá nhiều tài nguyên máy tính.
 
-Ảnh mờ, lệch, chữ viết tay hoặc bảng phức tạp có thể khiến OCR nhận diện sai. Hãy kiểm tra văn bản trích xuất trước khi tạo thẻ.
+## Bản cập nhật 3.2.7
 
-### 6. AI cục bộ với Ollama (tùy chọn)
-- Có thể kết nối Ollama để tạo flashcard bằng mô hình AI chạy trên máy tính.
-- Kiểm tra trạng thái Ollama, tải mô hình và gửi nội dung học tập để tạo thẻ.
-- Không cần OpenAI API Key.
-- Khi dùng mô hình đã tải, việc sinh nội dung được thực hiện cục bộ qua Ollama; hiệu năng phụ thuộc cấu hình máy và mô hình được chọn.
+- Rút gọn giai đoạn phát triển cây: Thường 3, Đặc biệt 5, Hiếm 7, Sử thi 9 và Huyền thoại 11.
+- Tổng danh mục giảm từ 605 xuống 428 trạng thái phát triển.
+- Cập nhật tên các giai đoạn trong Bộ sưu tập cây và Vườn cây.
+- Chuyển đổi tiến trình đã lưu một lần theo EXP và tỷ lệ giai đoạn cũ, tránh tự đánh dấu cây chưa đủ EXP thành trưởng thành.
+- Giữ nguyên tổng EXP trưởng thành, giá hạt giống, phần thưởng, tên cây và hiệu ứng cây.
+- Danh mục cây đã cập nhật tại [TREE_CATALOG.md](TREE_CATALOG.md).
 
-Cài Ollama cho Windows: https://ollama.com/download/windows
 
-### 7. Hình ảnh trong flashcard
-- Thêm ảnh riêng cho mặt trước và mặt sau của thẻ.
-- Ứng dụng tự thu nhỏ và nén ảnh trước khi lưu để hạn chế dung lượng.
-- Hình ảnh được lưu cùng dữ liệu flashcard trên máy tính.
+## Bản cập nhật 3.2.6
 
-### 8. Thống kê và theo dõi học tập
-- Theo dõi tổng số flashcard và số bộ thẻ.
-- Xem tiến độ ghi nhớ theo bộ thẻ.
-- Theo dõi hoạt động ôn tập, độ chính xác và chuỗi ngày học dựa trên lịch sử phiên ôn.
+- Thay bộ minh họa 5 giai đoạn phát triển cho toàn bộ 15 cây cấp Đặc biệt (75 trạng thái hình ảnh riêng theo loài và giai đoạn).
+- Mỗi loài có dáng tán, màu lá, màu hoa và kiểu phát triển riêng; các cấp Thường, Hiếm, Sử thi và Huyền thoại giữ nguyên cách minh họa trước đó.
+- Giữ nguyên tên cây, cấp hiếm, số giai đoạn, tổng EXP, giá hạt giống và dữ liệu tiến trình cây.
 
-## Cài đặt và chạy từ mã nguồn
 
-### Yêu cầu
-- Windows 10/11 64-bit.
-- Node.js tương thích với phiên bản Electron được khai báo trong `package.json`.
-- npm.
+## Bản cập nhật 3.2.5
 
-### Các lệnh cơ bản
+- Bổ sung nền minh họa theo chủ đề cho các trang học tập, thống kê, cài đặt, cửa hàng, vườn cây, bộ sưu tập và túi đồ.
+- Sắp xếp lại trang Tổng quan: banner chính, chọn môn học, thống kê nhanh, bộ thẻ, chế độ ôn tập và tiện ích bên cạnh.
+- Giữ nguyên dữ liệu flashcard, dữ liệu cây, giá vật phẩm, số dư xu và cơ chế sử dụng vật phẩm.
+- Danh mục 70 loài cây và các giai đoạn phát triển: [TREE_CATALOG.md](TREE_CATALOG.md).
+
+
+Ứng dụng desktop flashcard, lặp lại ngắt quãng và tạo thẻ học tập trên máy tính. Dữ liệu bộ thẻ, tiến độ và ảnh được lưu cục bộ trên PC.
+
+## Bản vá 3.1.1
+
+- Tăng độ tương phản của khu vực Cây Tri Thức khi dùng giao diện tối.
+- Làm rõ chữ và số lượng thẻ trên các ô môn học, đồng thời nhấn mạnh môn đang được chọn.
+- Giữ nguyên bố cục và dữ liệu học tập.
+
+## Nâng cấp trong 2.1.0
+
+- Phân loại bộ thẻ theo môn học, biểu tượng, màu sắc và tên bộ.
+- Mỗi bộ thẻ có chế độ ôn mặc định, thứ tự, giới hạn câu hỏi, mục tiêu ngày, lọc thẻ đến hạn và thẻ còn yếu.
+- Chọn nhiều bộ thẻ để trộn kiến thức trong cùng một phiên. Bỏ chọn hết được xử lý rõ ràng, không tự đổi thành chọn tất cả.
+- Flashcard, trắc nghiệm nhiều lựa chọn, điền khuyết, đúng/sai và luyện tập hỗn hợp.
+- MCQ lấy đáp án nhiễu từ các bộ thẻ đang chọn, ưu tiên cùng bộ/cùng môn; không bịa đáp án nếu thiếu nguồn.
+- Nhận định sai chỉ được tạo khi có phép biến đổi từ khóa/số liệu có quy tắc. Nếu không đủ căn cứ, phiên tự chuyển sang điền khuyết.
+- Chuẩn hóa câu trả lời có giữ dấu +, −, dấu thập phân và ký hiệu công thức.
+- Flashcard hỗ trợ ảnh riêng cho mặt trước và mặt sau; ảnh được thu nhỏ/nén trước khi lưu.
+- Đọc PDF có tái dựng dòng/cột theo tọa độ chữ; đọc DOCX giữ lại dòng trong bảng để bộ máy trích thẻ có thể hiểu cặp tiêu đề–giá trị.
+
+## Tạo flashcard tự động
+
+### 1. Offline miễn phí, không cần API
+
+- Chọn **AI tạo thẻ** trong ReMind.
+- Chọn **Tự động miễn phí – chạy offline**.
+- Dán nội dung hoặc chọn PDF, DOCX, TXT, MD, CSV.
+- Bộ trích xuất nhận diện định nghĩa, tính chất, công thức, số oxi hóa, đơn vị, ứng dụng, monomer và bảng có cấu trúc.
+- Kết quả có trích đoạn nguồn để kiểm tra trước khi lưu.
+
+Lưu ý: đây là bộ trích xuất theo quy tắc, không phải mô hình ngôn ngữ. Nó không hiểu mọi cách trình bày tài liệu; PDF scan/ảnh cần OCR. Hãy kiểm tra nội dung, đặc biệt là công thức và bảng, trước khi lưu bộ thẻ.
+
+### 2. AI mã nguồn mở chạy cục bộ bằng Ollama
+
+1. Cài Ollama cho Windows tại https://ollama.com/download/windows.
+2. Mở Ollama để dịch vụ local khởi động.
+3. Mở ReMind → **AI tạo thẻ** → chọn **AI mã nguồn mở – Ollama**.
+4. Bấm **Kiểm tra Ollama**. Model mặc định là `qwen2.5:1.5b`.
+5. Nếu chưa có model, bấm **Tải model về máy**.
+6. Khi model đã sẵn sàng, chọn số thẻ và bấm Tạo.
+
+Ollama chạy model tại `127.0.0.1:11434`. Việc tải ứng dụng/model cần Internet lần đầu; sau khi cài đặt xong, khâu sinh thẻ có thể chạy local. Model cần RAM/CPU phù hợp.
+
+## Công nghệ và bảo mật
+
+- Electron 45, Chromium/Node.js tích hợp theo bản Electron.
+- PDF.js, Mammoth và Tesseract.js để đọc tài liệu/OCR.
+- Không tải JavaScript/CSS từ CDN trong renderer.
+- Renderer chạy với `nodeIntegration: false`, `contextIsolation: true`, `sandbox: true`, CSP hạn chế.
+- IPC kiểm tra sender frame trước khi xử lý. External navigation bị chặn; chỉ link trang tải Ollama chính thức được mở ngoài.
+- Dữ liệu học tập lưu trong localStorage của ứng dụng; nên xuất bản sao lưu JSON định kỳ.
+
+## Build và kiểm thử
+
+Yêu cầu Node.js 24:
 
 ```bash
 npm install
@@ -132,37 +160,133 @@ npm start
 npm run dist:win
 ```
 
-Bản cài đặt NSIS được xuất vào thư mục `release`. Tên file được tạo theo cấu hình `artifactName` trong `package.json`.
+GitHub Actions kiểm tra cú pháp JavaScript, chạy unit test và tạo Windows NSIS installer cho nhánh nâng cấp.
 
-## Công nghệ
-- Electron
-- HTML, CSS và JavaScript
-- Tesseract.js cho OCR
-- PDF.js để đọc PDF
-- Mammoth để trích xuất nội dung DOCX
-- Ollama tùy chọn cho AI cục bộ
-- electron-builder để đóng gói ứng dụng Windows
+## Lưu ý về OCR và độ chính xác
 
-Phiên bản thư viện cụ thể được quản lý trong `package.json`.
+OCR tiếng Việt có thể cần tải dữ liệu ngôn ngữ lần đầu. Văn bản viết tay, ảnh mờ, bố cục nhiều cột hoặc bảng phức tạp có thể được nhận dạng sai. Các câu hỏi tự động luôn cần được rà soát với tài liệu gốc.
 
-## Dữ liệu, sao lưu và quyền riêng tư
-- Dữ liệu flashcard, bộ thẻ, lịch sử ôn tập và hình ảnh được lưu trong hồ sơ ứng dụng trên máy tính.
-- Có chức năng xuất và nhập bản sao lưu JSON trong mục Cài đặt.
-- OCR được thực hiện trên máy sau khi có dữ liệu ngôn ngữ cần thiết.
-- Tính năng Ollama kết nối dịch vụ cục bộ trên máy tính; không cần gửi nội dung tới OpenAI API.
-- Không gỡ cài đặt ứng dụng khi chưa sao lưu dữ liệu quan trọng.
 
-## Bảo mật ứng dụng
-Ứng dụng Electron cấu hình context isolation, sandbox và tắt Node integration trong renderer. Các thao tác đặc quyền được xử lý qua preload và tiến trình chính.
+## ReMind 3.1.0
 
-## Kiểm thử và CI
-Dự án có script `npm test` để chạy kiểm thử bằng Node.js và workflow GitHub Actions để kiểm tra, đóng gói bản Windows.
+ReMind 3.1.0 tập trung vào trải nghiệm ôn tập nâng cao và động lực học tập thông qua XP, Cây Tri Thức và cửa hàng vật phẩm.
 
-## Lưu ý
-- Installer chưa ký số thương mại nên Windows SmartScreen có thể hiển thị cảnh báo.
-- OCR không đảm bảo chính xác với ảnh chất lượng thấp, chữ viết tay hoặc bố cục phức tạp.
-- Nội dung flashcard sinh tự động chỉ là bản nháp học tập; cần kiểm tra lại tính chính xác trước khi ôn.
-- Nên thường xuyên xuất bản sao lưu JSON để tránh mất dữ liệu.
+### Điểm mới trong 3.1.0
+- Cây Tri Thức hiển thị tiến trình phát triển theo XP, tối đa 20 giai đoạn.
+- Mỗi câu trả lời đúng cộng XP; hệ số XP được áp dụng khi kích hoạt vật phẩm tăng XP.
+- Cửa hàng riêng với số dư xu, giá vật phẩm và kho vật phẩm đã mua.
+- Hoàn thành một phiên ôn tập nhận 10 xu cơ bản; vật phẩm Nhân đôi vàng tăng phần thưởng phiên tiếp theo.
+- Giá vật phẩm được làm mới sau mỗi phiên hoàn thành, trong khoảng từ giá gốc đến giá gốc +30 xu.
+- Vật phẩm hỗ trợ: Nhân đôi vàng, tăng 1,5× XP, tăng 3× XP và Khiên bảo vệ streak.
+- Tiếp tục duy trì các tính năng học tập nâng cao: FSRS-7, tự đánh giá, trộn nhiều bộ thẻ, dạng câu hỏi phong phú, nhập thẻ và tạo flashcard offline/local Ollama.
 
-## Repository
-https://github.com/vietanhkz/flashcard
+### Phiên bản
+- Phiên bản ứng dụng: **3.1.0**
+- Nền tảng đóng gói mục tiêu: Windows x64 (NSIS installer).
+- Dữ liệu flashcard và tiến độ học được lưu cục bộ. Hãy xuất bản sao lưu JSON trước khi nâng cấp phiên bản.
+
+## ReMind 2.2.0 follow-up
+
+- Study mode fixes keep the active question separate from the submitted answer, so MCQ, fill-in-the-blank and true/false questions no longer reveal the answer on first render.
+- Flashcards use self-assessment after revealing the answer: Chưa nhớ = 0, Còn khó = 1, Đã nhớ = 2, Rất dễ = 3 points. The session summary shows earned/max points and a percentage.
+- Offline import supports `.xlsx` workbooks. ReMind reads the first worksheet and maps column A to Question and column B to Answer, optionally skipping a matching header row. Extra columns are ignored. The imported cards are previewed for editing before saving.
+- Multi-deck study displays the selected deck/card count and explicit Select All / Clear controls. Random order mixes cards from all selected decks in one session.
+- XLSX parsing uses `read-excel-file` 9.3.25 (MIT). The importer reads locally, limits XLSX input to 20 MB and imports at most 2,000 cards per workbook.
+
+
+## ReMind 2.3.0
+
+### Smart scheduling
+- Uses `ts-fsrs` 6.0.1 with FSRS-7, 90% desired retention, short learning steps and a 100-year maximum interval.
+- Each card persists its own FSRS memory state (stability, difficulty, due date, review counts and lapses). Legacy cards begin their FSRS history on the next review; no synthetic historical reviews are invented.
+- Ratings are recorded after the learner reveals/answers the card. Quiz modes also ask for a separate confidence rating before moving on. Manual rating points: 0–3.
+
+### Image Occlusion
+- Upload a diagram and draw multiple rectangular masks. One card is created per masked region, while the source image is stored once locally and shared by those cards.
+- Each card displays the hidden region during recall and reveals the full image after flipping.
+
+### Weakness analysis and goals
+- Statistics group review logs by chapter/tag and question type, show accuracy and average response time, and include level, XP and badges.
+- Goals support a card count, an overall time limit, weak-card filtering, and Pomodoro 25/5 or 50/10 cycles with a 15-minute long break after four focus rounds.
+
+### Creation and sharing
+- Offline and local-Ollama generation can segment by chapter, infer question type and estimate difficulty, or use a user-selected type/difficulty.
+- ReMind deck files (`.remind.json`) can be shared and imported. Anki-compatible text/TSV export and TSV import are available; media files are not embedded in Anki TSV exports.
+- The bundled public community catalogue starts with Hóa học 12 · Oxi hóa khử, Vật lí 12 · Điện học cơ bản, and Toán TSA · Hàm số và đạo hàm. The catalogue is read-only inside the app; contributions are reviewed through GitHub pull requests.
+
+### Limitations
+- The learning algorithm is local FSRS-7, not personalized parameter training from a large history yet. FSRS parameters use a safe default preset.
+- Chapter analysis depends on tags/chapter metadata. Old logs without question type or duration are marked unclassified.
+- The community catalogue has no accounts, user uploads, moderation dashboard, or class/school leaderboard. Shared files should only contain content the sender has rights to distribute.
+- Image Occlusion currently uses rectangular masks, not free-form polygons or OCR-generated label masks.
+
+
+## ReMind 3.2.1 · Tree economy
+
+- Each of the 70 tree species has its own base price. Rarer rarity tiers are always more expensive than every tier below them.
+- Completing a tree's growth grants a one-time reward of 2× its base tree price.
+- Harvested trees can be sold once for a randomly generated 1.50×–10.00× base-price payout. Sold records remain in the Garden history.
+
+
+## ReMind 3.2.2 · Cây đột biến và cân bằng kinh tế
+
+### Hiệu ứng khi gieo cây
+
+Mỗi lần gieo một hạt giống mới, ReMind quay xác suất đúng một lần và gắn cố định một hiệu ứng cho cây đó. Hiệu ứng được giữ nguyên khi thoát ứng dụng, phát triển, chặt cây và lưu vào Vườn cây.
+
+| Hiệu ứng | Tỷ lệ | Tác động |
+|---|---:|---|
+| 🌈 Rainbow | 0,1% | Nhân **×100 tiền bán cuối cùng** |
+| 🥈 Bạc | 5% | Giá trị cây và thưởng trưởng thành ×1,5 |
+| 🥇 Vàng | 4% | Giá trị cây và thưởng trưởng thành ×2 |
+| 💎 Kim cương | 3% | Giá trị cây và thưởng trưởng thành ×5 |
+| 🔮 Pha lê | 2,5% | Giá trị cây và thưởng trưởng thành ×3 |
+| 💚 Lục bảo | 2% | Giá trị cây và thưởng trưởng thành ×4 |
+| 🤍 Thạch anh | 1,5% | Giá trị cây và thưởng trưởng thành ×2,5 |
+| ❤️ Ruby | 1% | Giá trị cây và thưởng trưởng thành ×4,5 |
+| 🥀 Héo | 1% | Giảm 50% giá trị và EXP phát triển nhận được |
+| ☠️ Chết | 1% | Không thể phát triển, không nhận thưởng và không thể bán |
+| 🌱 Bình thường | 78,9% | Không thay đổi giá trị hoặc tốc độ phát triển |
+
+Tổng tỷ lệ là **100%**. Các hệ số khoáng vật tối đa là ×5. Rainbow là ngoại lệ chỉ tác động vào tiền bán, không tăng giá hạt giống hoặc thưởng trưởng thành. Mỗi cây chỉ có một hiệu ứng, không cộng dồn.
+
+### Giá cửa hàng
+
+Hệ số tăng giá mua vật phẩm phụ thuộc số dư xu và có giới hạn tối đa **×5**:
+
+| Số dư xu | Hệ số giá mua |
+|---:|---:|
+| 0–999 | ×1 |
+| 1.000–1.999 | ×2 |
+| 2.000–2.999 | ×4 |
+| Từ 3.000 trở lên | **×5 (tối đa)** |
+
+Giới hạn này áp dụng cho tất cả mặt hàng trong Cửa hàng: hạt giống, vật phẩm Challenge và vật phẩm học tập. Hệ số được tính lại theo số dư hiện tại, nên có thể giảm khi số xu giảm.
+
+### Bán cây và thưởng trưởng thành
+
+- Hệ số thị trường ngẫu nhiên khi bán cây vẫn giữ nguyên **×1,50–×10,00**. Đây là hệ số riêng, không bị giới hạn bởi mức tăng giá mua vật phẩm trong Cửa hàng.
+- Tiền bán được tính theo giá gốc của cây × hệ số thị trường × hệ số hiệu ứng. Với Rainbow, tiền bán cuối cùng được nhân thêm ×100.
+- Khi trưởng thành, cây nhận thưởng một lần bằng **2 × giá gốc × hệ số giá trị của hiệu ứng**. Rainbow không nhân thưởng trưởng thành.
+- Cây Héo nhận một nửa EXP phát triển và có một nửa giá trị kinh tế. Cây Chết có thể được chặt để dọn chỗ nhưng không thể bán.
+- Cây đã bán vẫn được lưu trong lịch sử Vườn cây. Cây từ dữ liệu phiên bản cũ được chuyển thành Bình thường, không quay lại hiệu ứng và không làm mất lịch sử.
+
+### Hiển thị trong ứng dụng
+
+- Bảng tỷ lệ hiệu ứng được đặt ngay dưới danh sách hạt giống tại **Cửa hàng → Quầy hạt giống**.
+- Tên cây và nhãn hiệu ứng có màu/biểu tượng riêng để phân biệt cây thường, cây đột biến và cây bất lợi.
+
+
+## ReMind 3.2.3 · Ổn định khởi động
+
+- Chuẩn hóa các mảng dữ liệu nhiệm vụ và hồ sơ cây cũ trước khi dựng giao diện, tránh lỗi khi dữ liệu localStorage từ phiên bản trước thiếu trường hoặc có bản ghi không hợp lệ.
+- Bổ sung vùng hiển thị lỗi khi render trang thất bại, thay vì để nội dung chính trắng hoàn toàn.
+- Không xóa flashcard, bộ thẻ hoặc lịch sử học tập khi chuẩn hóa dữ liệu tùy chọn.
+
+
+## ReMind 3.2.4 · Chẩn đoán khởi động
+
+- Nạp bộ chẩn đoán trước các module ứng dụng. Nếu một script lỗi, Promise bị từ chối hoặc renderer không hoàn tất lần dựng giao diện đầu tiên, vùng nội dung hiển thị giai đoạn và chi tiết lỗi thay vì để trắng.
+- Ghi nhận các mốc khởi động: renderer, đọc localStorage, tạo module Gamification, migration và render đầu tiên.
+- Bảo vệ trường hợp dữ liệu localStorage không phải object JSON hợp lệ; tránh lỗi khi gán thuộc tính vào chuỗi, số hoặc mảng.
+- Thêm smoke test cho khởi tạo Gamification và các khối giao diện được dùng trên màn hình Tổng quan.
