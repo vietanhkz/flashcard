@@ -852,7 +852,7 @@ function makeQuiz(card,mode){
  }
  if(mode==='tf_matrix'){
   const rows=window.ReMindQuestionTypes.statementRows(card);
-  const items=shuffle(rows.map(row=>({id:row.id,text:row.text,correct:row.truth})));
+  const items=rows.map(row=>({id:row.id,text:row.text,correct:row.truth}));
   return {mode,question:card.question||'Đánh giá từng nhận định.',items};
  }
  if(mode==='short-answer')return {mode,question:card.question,correct:String(card.shortAnswer??card.answer??'').trim()};
@@ -1059,16 +1059,16 @@ function startAgain(){const ids=session.cards,deckIds=session.deckIds||[],mode=s
 function parseStructuredQuestions(raw,deckId){
  const lines=String(raw||'').replace(/\r/g,'').split('\n'),out=[];let i=0;const clean=s=>String(s||'').trim(),isNum=s=>/^-?\d+(?:[,.]\d+)?$/.test(clean(s));
  while(i<lines.length){const line=clean(lines[i]);if(!line){i++;continue;}
-  if(line.startsWith('*')){const rawHeader=line.slice(1).trim(),inline=rawHeader.match(/^(.+?)\s+-\s*(-?\d+(?:[,.]\d+)?)$/);if(inline){const question=inline[1].trim(),answer=inline[2];out.push({id:uid(),deckId,question,answer,shortAnswer:answer,questionType:'short-answer',tags:['Trả lời ngắn'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});i++;continue;}const question=rawHeader;i++;const statements=[];while(i<lines.length&&clean(lines[i])){const m=clean(lines[i]).match(/^([+-])\s*(.+)$/);if(!m)break;statements.push({text:m[2].trim(),correct:m[1]==='+'});i++;}
-   if(statements.length===1&&isNum(statements[0].text)){const answer=statements[0].text;out.push({id:uid(),deckId,question,answer,shortAnswer:answer,questionType:'short-answer',tags:['Trả lời ngắn'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});}
-   else if(statements.length>=2)out.push({id:uid(),deckId,question,answer:statements.map((s,j)=>String.fromCharCode(65+j)+'. '+(s.correct?'Đúng':'Sai')).join(' · '),statements,questionType:'tf-matrix',tags:['Đúng/Sai từng ý'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});continue;
+  if(line.startsWith('*')){const rawHeader=line.slice(1).trim(),inline=rawHeader.match(/^(.+?)\s+-\s*(-?\d+(?:[,.]\d+)?)$/);if(inline){const question=inline[1].trim(),answer=inline[2];out.push({id:uid(),deckId,question,answer,shortAnswer:answer,preferredMode:'short-answer',questionType:'short-answer',tags:['Trả lời ngắn'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});i++;continue;}const question=rawHeader;i++;const statements=[];while(i<lines.length&&clean(lines[i])){const m=clean(lines[i]).match(/^([+-])\s*(.+)$/);if(!m)break;statements.push({text:m[2].trim(),correct:m[1]==='+'});i++;}
+   if(statements.length===1&&isNum(statements[0].text)){const answer=statements[0].text;out.push({id:uid(),deckId,question,answer,shortAnswer:answer,preferredMode:'short-answer',questionType:'short-answer',tags:['Trả lời ngắn'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});}
+   else if(statements.length>=2)out.push({id:uid(),deckId,question,answer:statements.map((s,j)=>String.fromCharCode(65+j)+'. '+(s.correct?'Đúng':'Sai')).join(' · '),statements,statementTruth:statements.map(s=>s.correct),preferredMode:'tf-matrix',questionType:'tf-matrix',tags:['Đúng/Sai từng ý'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});continue;
   }
-  if(/(chọn các ý đúng|chọn các ý sai)/i.test(line)){const question=line.replace(/^câu\s*\d*\s*[:.]\s*/i,'').trim(),mode=/chọn các ý sai/i.test(question)?'select-wrong':'select-correct',statements=[];i++;while(i<lines.length&&clean(lines[i])){const m=clean(lines[i]).match(/^([+-])\s*(.+)$/);if(!m)break;statements.push({text:m[2].trim(),correct:m[1]==='+'});i++;}if(statements.length>=2)out.push({id:uid(),deckId,question,answer:statements.map((s,j)=>String.fromCharCode(65+j)+'. '+(s.correct?'Đúng':'Sai')).join(' · '),statements,questionType:mode,tags:[mode],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});continue;}
-  if(line.startsWith('-')&&line.length>2){const question=line.slice(1).trim();let answer='';if(i+1<lines.length){const m=clean(lines[i+1]).match(/^đáp án\s*[:：]\s*(đúng|sai)$/i);if(m){answer=m[1].toLowerCase()==='đúng'?'Đúng':'Sai';i++;}}out.push({id:uid(),deckId,question,answer:answer||'Chưa nhập đáp án',correctAnswer:answer||'Đúng',questionType:'tf-single',tags:['Đúng/Sai'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});}
+  if(/(chọn các ý đúng|chọn các ý sai)/i.test(line)){const question=line.replace(/^câu\s*\d*\s*[:.]\s*/i,'').trim(),mode=/chọn các ý sai/i.test(question)?'select-wrong':'select-correct',statements=[];i++;while(i<lines.length&&clean(lines[i])){const m=clean(lines[i]).match(/^([+-])\s*(.+)$/);if(!m)break;statements.push({text:m[2].trim(),correct:m[1]==='+'});i++;}if(statements.length>=2)out.push({id:uid(),deckId,question,answer:statements.map((s,j)=>String.fromCharCode(65+j)+'. '+(s.correct?'Đúng':'Sai')).join(' · '),statements,statementTruth:statements.map(s=>s.correct),tfTarget:mode==='select-wrong'?'incorrect':'correct',preferredMode:mode,questionType:mode,tags:[mode],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});continue;}
+  if(line.startsWith('-')&&line.length>2){const question=line.slice(1).trim();let answer='';if(i+1<lines.length){const m=clean(lines[i+1]).match(/^đáp án\s*[:：]\s*(đúng|sai)$/i);if(m){answer=m[1].toLowerCase()==='đúng'?'Đúng':'Sai';i++;}}out.push({id:uid(),deckId,question,answer,tfStatement:question,tfAnswer:answer,preferredMode:'tf',questionType:'tf-single',tags:['Đúng/Sai'],createdAt:now(),dueAt:now(),interval:0,ease:2.5,reps:0,lapses:0});}
   i++;
  }return out;
 }
-function openStructuredImport(){const modal=document.createElement('div');modal.className='modal-backdrop';modal.id='editor-modal';modal.innerHTML='<div class="modal-card"><div class="modal-head"><div><div class="eyebrow">STRUCTURED QUESTION IMPORT</div><h2>Nhập đề theo cú pháp ReMind</h2></div><button class="icon-btn" id="close-structured">×</button></div><label>Bộ thẻ đích<select id="structured-deck">'+data.decks.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select></label><label>Dán nội dung đề<textarea class="field" id="structured-text" rows="14" placeholder="*Xét các nhận định sau\n- Ý sai\n+ Ý đúng\n- Ý sai\n+ Ý đúng\n\nCâu 2: Chọn các ý ĐÚNG\n- Ý sai\n+ Ý đúng\n\n*Tính đáp số\n-4,5"></textarea></label><p class="sub">Dấu + là ý đúng; dấu - là ý sai. Một dòng đáp số số học sau dấu * được nhận diện là trả lời ngắn.</p><div class="modal-actions"><button class="secondary-btn" id="cancel-structured">Hủy</button><button class="primary-btn" id="parse-structured">Phân tích và nhập</button></div></div>';document.body.appendChild(modal);const close=()=>modal.remove();modal.querySelector('#close-structured').onclick=modal.querySelector('#cancel-structured').onclick=close;modal.querySelector('#parse-structured').onclick=()=>{const cards=parseStructuredQuestions($('#structured-text').value,$('#structured-deck').value);if(!cards.length){notify('Không nhận diện được câu hỏi. Hãy kiểm tra cú pháp và dòng trống phân cách.');return;}data.cards.unshift(...cards);save();close();render();notify('Đã nhập '+cards.length+' câu hỏi.');};}
+function openStructuredImport(){const modal=document.createElement('div');modal.className='modal-backdrop';modal.id='editor-modal';modal.innerHTML='<div class="modal-card"><div class="modal-head"><div><div class="eyebrow">STRUCTURED QUESTION IMPORT</div><h2>Nhập đề theo cú pháp ReMind</h2></div><button class="icon-btn" id="close-structured">×</button></div><label>Bộ thẻ đích<select id="structured-deck">'+data.decks.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select></label><label>Dán nội dung đề<textarea class="field" id="structured-text" rows="14" placeholder="*Xét các nhận định sau\n- Ý sai\n+ Ý đúng\n- Ý sai\n+ Ý đúng\n\nCâu 2: Chọn các ý ĐÚNG\n- Ý sai\n+ Ý đúng\n\n*Tính đáp số\n-4,5"></textarea></label><p class="sub">Dấu + là ý đúng; dấu - là ý sai. Một dòng đáp số số học sau dấu * được nhận diện là trả lời ngắn. Nhận định đơn cần có dòng Đáp án: Đúng hoặc Đáp án: Sai.</p><div class="notice error hidden" id="structured-status"></div><div class="modal-actions"><button class="secondary-btn" id="cancel-structured">Hủy</button><button class="primary-btn" id="parse-structured">Phân tích và nhập</button></div></div>';document.body.appendChild(modal);const close=()=>modal.remove();modal.querySelector('#close-structured').onclick=modal.querySelector('#cancel-structured').onclick=close;modal.querySelector('#parse-structured').onclick=()=>{const cards=parseStructuredQuestions($('#structured-text').value,$('#structured-deck').value);if(!cards.length){notify('Không nhận diện được câu hỏi. Hãy kiểm tra cú pháp và dòng trống phân cách.');return;}const missing=cards.filter(card=>card.questionType==='tf-single'&&!['Đúng','Sai'].includes(card.tfAnswer));if(missing.length){const status=$('#structured-status');status.textContent='Có '+missing.length+' nhận định chưa có đáp án. Hãy thêm dòng “Đáp án: Đúng” hoặc “Đáp án: Sai” dưới mỗi nhận định rồi phân tích lại.';status.classList.remove('hidden');return;}data.cards.unshift(...cards);save();close();render();notify('Đã nhập '+cards.length+' câu hỏi.');};}
 
 function addCard(q,a,deckId,tags,image=null,answerImage=null){
  if(!q.trim()||!a.trim()||!deckId)return;
@@ -1118,8 +1118,8 @@ function importSharedDeckPayload(payload){
  let imported=0;
  for(const item of payload.cards){
   const question=String(item?.question||'').trim().slice(0,1200),answer=String(item?.answer||'').trim().slice(0,4000);
-  const preferredMode=['flashcard','mcq','cloze','tf','tf_multi'].includes(item.preferredMode)?item.preferredMode:'flashcard';
-  if(question.length<2||(!['tf','tf_multi'].includes(preferredMode)&&!answer))continue;
+  const preferredMode=['flashcard','mcq','cloze','tf','tf_multi','select-correct','select-wrong','tf-matrix','short-answer'].includes(item.preferredMode)?item.preferredMode:'flashcard';
+  if(question.length<2||(!['tf','tf_multi','select-correct','select-wrong','tf-matrix'].includes(preferredMode)&&!answer))continue;
   let occlusion=null;
   if(safeDeckImage(item.occlusion?.imageData)&&Array.isArray(item.occlusion.masks)){
    const assetId='occlusion-'+uid();data.occlusionAssets[assetId]=String(item.occlusion.imageData);
@@ -1136,7 +1136,7 @@ function importSharedDeckPayload(payload){
    clozeText:String(item.clozeText||'').slice(0,1200),
    tfStatement:String(item.tfStatement||'').slice(0,1200),
    tfAnswer:['Đúng','Sai'].includes(item.tfAnswer)?item.tfAnswer:'',
-   statements:Array.isArray(item.statements)?item.statements.slice(0,4).map(value=>String(value).slice(0,1000)):[],
+   statements:Array.isArray(item.statements)?item.statements.slice(0,12).map(value=>typeof value==='string'?String(value).slice(0,1000):({text:String(value?.text||'').slice(0,1000),correct:value?.correct===true})):[],
    statementTruth:Array.isArray(item.statementTruth)?item.statementTruth.slice(0,4).map(value=>value===true?true:value===false?false:null):[],
    tfTarget:item.tfTarget==='incorrect'?'incorrect':'correct',
    image:safeDeckImage(item.image)||null,answerImage:safeDeckImage(item.answerImage)||null,
@@ -1290,7 +1290,7 @@ async function makeAI(){
 }
 function showDraft(){
  const root=$('#ai-results');
- const modeNames={flashcard:'Flashcard',mcq:'Trắc nghiệm',cloze:'Điền khuyết',tf:'Đúng / Sai',tf_multi:'Đúng / Sai nhiều ý'};
+ const modeNames={flashcard:'Flashcard',mcq:'Trắc nghiệm',cloze:'Điền khuyết',tf:'Đúng / Sai',tf_multi:'Đúng / Sai nhiều ý','select-correct':'Chọn ý đúng','select-wrong':'Chọn ý sai','tf-matrix':'Đúng / Sai từng ý','short-answer':'Trả lời ngắn'};
  const previewCard=(c,i)=>{
   let extra='';
   if(c.preferredMode==='tf'){
