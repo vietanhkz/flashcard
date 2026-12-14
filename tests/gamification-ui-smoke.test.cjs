@@ -190,7 +190,7 @@ test('Daily mission rewards stay locked until persisted activity reaches the exa
  const questionId=data.dailyMissions.ids.find(id=>missions.find(m=>m.id===id)?.kind==='questions');
  assert.ok(questionId,'daily rotation should include at least one measurable study mission');
  const mission=missions.find(item=>item.id===questionId);
- assert.match(markup,/Còn \\d+ lượt ôn tập để mở khóa thưởng/);
+ assert.match(markup,/Còn [0-9]+ lượt ôn tập để mở khóa thưởng/);
  assert.doesNotMatch(markup,/data-mission-manual/);
  extension.claimMission(questionId);
  assert.equal(data.xp,0,'must not award XP before target');
