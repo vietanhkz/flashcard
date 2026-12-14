@@ -9,7 +9,8 @@ const PRICE_STEPS = Object.freeze([
 ]);
 
 function priceMultiplier(coins) {
-  const balance = Math.max(0, Number(coins) || 0);
+  const numericBalance = Number(coins);
+  const balance = Number.isFinite(numericBalance) ? Math.max(0, numericBalance) : 0;
   return PRICE_STEPS.find(step => balance >= step.minimumCoins).multiplier;
 }
 
