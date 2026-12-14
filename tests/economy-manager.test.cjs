@@ -23,4 +23,6 @@ test('prices are rounded up and never become negative', () => {
   assert.equal(calculatePrice(61, 3000), 305);
   assert.equal(calculatePrice(-50, 3000), 0);
   assert.equal(calculatePrice(60, -500), 60);
+  assert.equal(calculatePrice(Infinity, 3000), 0);
+  assert.equal(calculatePrice(NaN, 3000), 0);
 });
