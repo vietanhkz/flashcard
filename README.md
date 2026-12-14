@@ -1,4 +1,24 @@
-# ReMind 3.5.3 | Smart Learning Desktop
+# ReMind 3.6.0 | Smart Learning Desktop
+
+## ReMind 3.6.0 · Tối ưu nền tảng và tài liệu
+
+Bản 3.6.0 là bản tối ưu tương thích từ 3.5.3. Mục tiêu là giảm ghép nối giữa các phần logic, bổ sung kiểm thử độc lập và giữ nguyên dữ liệu học tập hiện có.
+
+### Thay đổi trong mã nguồn
+- Tách quy tắc tính hệ số giá và giá mua sang `app/economy-manager.js`; `gamification.js` sử dụng module này thay vì tự chứa công thức.
+- Giữ nguyên các ngưỡng kinh tế đang có: 0–999 xu ×1, 1.000–1.999 xu ×2, 2.000–2.999 xu ×4 và từ 3.000 xu ×5. Không thay đổi giá gốc, giá trị vật phẩm hoặc dữ liệu người chơi.
+- Bổ sung kiểm thử riêng cho ngưỡng giá, số dư không hợp lệ, làm tròn giá và giá trị âm.
+- Cập nhật metadata ứng dụng, tiêu đề cửa sổ và phiên bản stylesheet lên 3.6.0.
+- README tiếp tục lưu lịch sử các bản cũ; mục 3.6.0 được đặt lên đầu để mô tả thay đổi mới nhất.
+
+### Kiểm thử và phát hành
+- Chạy toàn bộ kiểm thử bằng `npm test`.
+- Chạy ứng dụng bằng `npm start`.
+- Đóng gói Windows x64 bằng `npm run dist:win`.
+- Dữ liệu flashcard, bộ thẻ, lịch sử học, xu, EXP, cây và vật phẩm được giữ nguyên; vẫn nên xuất bản sao lưu JSON trước khi nâng cấp.
+
+> Lưu ý: việc tách module không thay đổi chính sách giá. Các cải tiến sâu hơn cho Reward, Challenge, Garden và Spirit sẽ được triển khai theo từng module kèm test hồi quy, tránh thay đổi nhiều hệ thống trong một lần.
+
 
 ## Bản vá 3.5.3 · Nhập nhanh Đúng/Sai một dòng
 
