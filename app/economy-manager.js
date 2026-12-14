@@ -15,7 +15,8 @@ function priceMultiplier(coins) {
 }
 
 function calculatePrice(basePrice, coins) {
-  const base = Math.max(0, Number(basePrice) || 0);
+  const numericBase = Number(basePrice);
+  const base = Number.isFinite(numericBase) ? Math.max(0, numericBase) : 0;
   return Math.ceil(base * priceMultiplier(coins));
 }
 
