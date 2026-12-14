@@ -12,7 +12,9 @@ const SPIRIT_RELICS=[
  {id:'phoenixFeather',name:'Lông phượng hoàng',price:50,asset:'phoenix-feather.svg',desc:'Nhân đôi XP Fire Spirit ở lần hoàn thành mục tiêu hằng ngày tiếp theo.'},
  {id:'reviveHeart',name:'Trái tim lửa',price:80,asset:'fire-heart.svg',desc:'Hồi sinh linh vật từ bia tưởng niệm và bắt đầu lại chuỗi học từ đầu.'}
 ];
-const factor=()=>Math.min(5,2**Math.floor(Math.max(0,Number(data.coins)||0)/1000)),basePrice=id=>String(id).startsWith('seed:')?(tree(String(id).slice(5))?.seedPrice||999999):(basePrices[id]||999999),price=id=>Math.ceil(basePrice(id)*factor());
+const economy=window.ReMindEconomy;
+if(!economy)throw new Error('Economy Manager chưa được nạp.');
+const factor=()=>economy.priceMultiplier(data.coins),basePrice=id=>String(id).startsWith('seed:')?(tree(String(id).slice(5))?.seedPrice||999999):(basePrices[id]||999999),price=id=>economy.calculatePrice(basePrice(id),data.coins);
 
 const TREE_EFFECTS=[
  {id:'rainbow',name:'Rainbow',icon:'🌈',chance:0.1,multiplier:1,saleMultiplier:100,color:'rainbow',detail:'×100 giá bán'},
