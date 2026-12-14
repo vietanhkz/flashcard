@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy]
+    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy, release/3.6.0]
     paths:
       - "app/**"
       - "electron/**"
@@ -44,6 +44,7 @@ jobs:
           node --check app/manual-card-input.js
           node --check app/gamification-data.js
           node --check app/spirit-system.js
+          node --check app/economy-manager.js
           node --check app/gamification.js
           node --check app/renderer.js
       - name: Test offline flashcard generator
@@ -58,14 +59,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/feature/remind-vuon-lua-fantasy'
+        if: github.ref == 'refs/heads/release/3.6.0'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.5.3
-          name: ReMind 3.5.3
+          tag_name: v3.6.0
+          name: ReMind 3.6.0
           target_commitish: ${{ github.sha }}
           body: |
-            ReMind 3.5.3 for Windows x64.
+            ReMind 3.6.0 for Windows x64.
+
+            Optimization release based on 3.5.3:
+            - Extracted shop price calculations into a dedicated Economy Manager module.
+            - Preserved existing price thresholds and local player data.
+            - Added focused tests for price thresholds, invalid balances and rounding.
+            - Updated app metadata and README for 3.6.0.
+
+            Existing flashcards, decks, study history, XP, coins, garden and inventory data are preserved.
 
             Fixes in 3.5.3:
             - Quick entry accepts one question per line with four signed statements: +correct | -incorrect | +correct | -incorrect. The signs are retained as answer keys automatically.
