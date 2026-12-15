@@ -222,6 +222,12 @@ test('Arena Boss and player Spirit use versioned local artwork assets', () => {
  assert.ok(game.includes("resolve('arena.hero')"));
  assert.ok(game.includes("resolve('item.'+item.id)"));
  assert.ok(game.includes("preload(['arena.background','arena.hero','arena.boss.dragon'])"));
+ assert.ok(game.includes("arena-beast-halo-"));
+ assert.ok(game.includes("kind==='slime'"));
+ assert.ok(game.includes("kind==='wolf'"));
+ assert.ok(game.includes("kind==='guardian'"));
+ assert.ok(game.includes("knight:{main:'#b45309'"));
+
  assert.ok(index.indexOf('./asset-manager.js')<index.indexOf('./gamification.js'));
  assert.ok(css.includes('arena-monster img.arena-character-image'));
  assert.ok(css.includes('arena-spirit-orb img.arena-character-image'));
