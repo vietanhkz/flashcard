@@ -6,6 +6,10 @@
 
 ReMind là ứng dụng học tập desktop tập trung vào Flashcards, ôn tập lặp lại ngắt quãng, quản lý tiến độ và gamification. Nhánh 4.0 phát triển thế giới Fantasy / Vườn Lửa, đấu trường sinh tồn và hệ thống sưu tầm.
 
+## Hướng dẫn cho người mới
+
+Tài liệu giới thiệu đầy đủ các khu vực, cách tạo và nhập flashcards, các dạng câu hỏi, ôn tập FSRS, Challenge Mode, Endless Arena, Vườn cây, Fire Spirit, cửa hàng, trang bị, Gacha và tình trạng phát triển: [docs/USER_GUIDE_V4.md](docs/USER_GUIDE_V4.md).
+
 ## Tiến độ ReMind 4.0
 
 | Hạng mục | Trạng thái | Ghi chú |
