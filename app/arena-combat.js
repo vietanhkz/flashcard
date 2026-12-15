@@ -191,6 +191,12 @@
     return { ok: true, cleansed: false, progress: debuff.progress };
   }
 
+  function minimumWaveQuestions(wave) {
+    const currentWave = Math.max(1, Math.floor(finite(wave, 1)));
+    const bossHp = 6 + Math.max(0, currentWave - 1);
+    return 4 + Math.ceil(bossHp / 2);
+  }
+
   function beginNextWave(state, encounters) {
     if (!state || state.status !== 'wave-cleared') return false;
     if (!Array.isArray(encounters) || !encounters.length) return false;
@@ -216,5 +222,5 @@
     return true;
   }
 
-  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, currentEnemy, answerTurn, consumeQuestion, useSurge, addDebuff, cleanseProgress, beginNextWave, normalizeEquipmentStats, resolveEquipmentDamage, resolveCounterDamage, resolveMaxHealth };
+  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, currentEnemy, answerTurn, consumeQuestion, useSurge, addDebuff, cleanseProgress, beginNextWave, minimumWaveQuestions, normalizeEquipmentStats, resolveEquipmentDamage, resolveCounterDamage, resolveMaxHealth };
 });
