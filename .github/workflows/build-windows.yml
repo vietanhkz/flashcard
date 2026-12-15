@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy, release/3.6.0, v4.0-dev, v4.0-visual]
+    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy, release/3.6.0, v4.0-dev, v4.0-visual, v4.0-artwork]
     paths:
       - "app/**"
       - "electron/**"
