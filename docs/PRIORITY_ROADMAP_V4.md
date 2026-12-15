@@ -35,9 +35,9 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 | 1 | 45–60 min | Data safety | Validate staged payload schema; reject stale/unversioned staged data, preserve future-version staged data, quarantine it without blocking ordinary saves, and test promotion by a later schema. | Code and tests committed; CI run #407 succeeded with the final changes |
 | 2 | 45–60 min | Arena combat | Add dedicated uploaded question pool, consume each answer once across the full run, support multi-hit Boss and preserve paused runs; verify wave clear, reward idempotency, question budget and equipment snapshot. | Code and tests committed; CI run #407 succeeded; manual playthrough pending |
 | 3 | 45–60 min | Bosses and monsters | Define data-driven enemy/Boss profiles, unique art and readable telegraphs; test scaling while preserving existing reward/damage baselines. | Code and tests committed; CI run #407 succeeded |
-| 4 | 45–60 min | Fire Spirit | Centralize daily progress, goal rewards, streak, protection and memorial transitions; add state-driven companion reactions and tests. | Code and tests committed; CI run #401 includes the final changes |
-| 5 | 45–60 min | Companion animation | Add happy/support reactions on top of idle motion and reduced-motion fallback while preserving SVG fallback. | Code and tests committed; CI run #401 includes the final changes |
-| 6 | 45–60 min | Knowledge-tree animation | Add seedling/growing/mature/dormant motion and reduced-motion fallback. | Code and tests committed; CI run #401 includes the final changes |
+| 4 | 45–60 min | Fire Spirit | Centralize daily progress, goal rewards, streak, protection and memorial transitions; add state-driven companion reactions and tests. | Code and tests committed; CI run #407 succeeded with the final changes |
+| 5 | 45–60 min | Companion animation | Add happy/support reactions on top of idle motion and reduced-motion fallback while preserving SVG fallback. | Code and tests committed; CI run #407 succeeded with the final changes |
+| 6 | 45–60 min | Knowledge-tree animation | Add seedling/growing/mature/dormant motion and reduced-motion fallback. | Code and tests committed; CI run #407 succeeded with the final changes |
 | 7 | 45–60 min | Integration regression | Run the full test suite and Windows installer workflow; inspect artifacts and regressions. | CI run #407 succeeded; installer artifact uploaded and verified; manual Windows playthrough still required |
 
 ## Working rules
