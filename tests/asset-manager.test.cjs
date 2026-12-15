@@ -50,6 +50,18 @@ test('all registered migration targets exist inside the packaged app assets fold
   }
 });
 
+
+test('every manifest entry with a current file is registered at the same local path', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'app/assets/fantasy/manifest.json'), 'utf8'));
+  const assets = loadManager();
+  const registered = new Map(assets.list().map(item => [item.id, item.src]));
+  for (const asset of manifest.assets) {
+    if (!asset.current) continue;
+    const expected = './' + asset.current.replace(/^app\\//, '');
+    assert.equal(registered.get(asset.id), expected, 'manifest/runtime mismatch: ' + asset.id);
+  }
+});
+
 test('Asset Manager does not require browser storage or remote network access', () => {
   const assets = loadManager();
   assert.deepEqual(JSON.parse(JSON.stringify(assets.imageAttributes('item.heart'))), {
