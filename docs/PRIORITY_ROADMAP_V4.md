@@ -12,14 +12,14 @@ Safety boundary: do not modify `v3.6.0`, its tag, or its release. Do not publish
 - 75% — core behavior is integrated; remaining work is polish, edge cases, and regression testing.
 - 100% — acceptance checks pass and the feature is verified.
 
-Percentages below are an initial code-audit estimate, not a claim that the feature is complete.
+Percentages below are current progress estimates, not a claim that the feature has passed manual acceptance.
 
-## Selected priorities and audited starting point
+## Selected priorities and current status
 
-| Priority | Area | Starting estimate | Evidence / remaining work |
+| Priority | Area | Current estimate | Evidence / remaining work |
 |---:|---|---:|---|
-| 1 | Data safety and regression tests | 75% | Backup, staged write, interruption recovery, corrupt/stale rejection and future-schema quarantine are implemented and covered. Final CI and app-level restore check remain. |
-| 2 | ReMind Arena combat | 75% | Dedicated JSON/CSV pool, one-use-per-run question tracking, boss question budget, multi-hit Boss, pause/resume, abandon and save-failure rollback are integrated. Full CI and manual playthrough remain. |
+| 1 | Data safety and regression tests | 75% | Backup, staged write, interruption recovery, corrupt/stale rejection and future-schema quarantine are implemented and covered. CI passed; app-level restore check remains. |
+| 2 | ReMind Arena combat | 75% | Dedicated JSON/CSV pool, one-use-per-run question tracking, boss question budget, multi-hit Boss, pause/resume, abandon and save-failure rollback are integrated. Manual playthrough remains. |
 | 3 | Bosses and monsters | 75% | Four data-driven monster profiles, distinct SVG silhouettes, per-enemy telegraphs, Boss HP scaling and acceptance tests are integrated. Visual playthrough remains. |
 | 4 | Fire Spirit | 75% | Tested daily progress, streak, protection, memorial/revival, relic rewards, species forms and mood reactions are integrated. Final UI/persistence playthrough remains. |
 | 5 | Companion animations | 75% | Idle float, happy/support reactions and reduced-motion fallback are integrated for the staged SVG companions. Manual visual check remains. |
@@ -33,8 +33,8 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 |---:|---:|---|---|---|
 | 0 | 30–45 min | Baseline audit | Confirm branch head, current CI, selected modules and test coverage. No feature percentage increase from inspection alone. | Done: baseline audit; CI run #333 succeeded. |
 | 1 | 45–60 min | Data safety | Validate staged payload schema; reject stale/unversioned staged data, preserve future-version staged data, quarantine it without blocking ordinary saves, and test promotion by a later schema. | Code and tests committed; CI run #406 succeeded with the final changes |
-| 2 | 45–60 min | Arena combat | Add dedicated uploaded question pool, consume each answer once across the full run, support multi-hit Boss and preserve paused runs; verify wave clear, reward idempotency, question budget and equipment snapshot. | Code and tests committed; CI run #401 includes the final changes; manual playthrough pending |
-| 3 | 45–60 min | Bosses and monsters | Define data-driven enemy/Boss profiles, unique art and readable telegraphs; test scaling while preserving existing reward/damage baselines. | Code and tests committed; CI run #401 includes the final changes |
+| 2 | 45–60 min | Arena combat | Add dedicated uploaded question pool, consume each answer once across the full run, support multi-hit Boss and preserve paused runs; verify wave clear, reward idempotency, question budget and equipment snapshot. | Code and tests committed; CI run #406 succeeded; manual playthrough pending |
+| 3 | 45–60 min | Bosses and monsters | Define data-driven enemy/Boss profiles, unique art and readable telegraphs; test scaling while preserving existing reward/damage baselines. | Code and tests committed; CI run #406 succeeded |
 | 4 | 45–60 min | Fire Spirit | Centralize daily progress, goal rewards, streak, protection and memorial transitions; add state-driven companion reactions and tests. | Code and tests committed; CI run #401 includes the final changes |
 | 5 | 45–60 min | Companion animation | Add happy/support reactions on top of idle motion and reduced-motion fallback while preserving SVG fallback. | Code and tests committed; CI run #401 includes the final changes |
 | 6 | 45–60 min | Knowledge-tree animation | Add seedling/growing/mature/dormant motion and reduced-motion fallback. | Code and tests committed; CI run #401 includes the final changes |
@@ -52,11 +52,11 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 
 ## Current baseline verification
 
-- Latest feature-code commit at this update: `7849ba02ef5a786b9230e73468b1b4f90e16fa75` (subsequent commits update this roadmap and the regression suite).
-- Data-safety commits: schema validation, stale/unversioned rejection, future-schema quarantine, and recovery by a later schema. The final implementation and tests are included in CI run #401.
+- Latest feature-code commit at this update: `2b02e54596b040192a8858ef3950577a2fdf236f` (the subsequent commits update documentation only).
+- Data-safety commits: schema validation, stale/unversioned rejection, future-schema quarantine, and recovery by a later schema. The final implementation and tests are included in CI run #406.
 - GitHub Actions run #401 failed because a renderer regression test still expected the old inline Fire Spirit progression logic; the implementation had been moved into the tested Spirit helper. The assertions were updated.
 - GitHub Actions run #406 completed successfully: syntax checks, the complete `npm test` suite, Windows installer build and artifact upload all passed. Run: https://github.com/vietanhkz/flashcard/actions/runs/49529825826.
 - Installer artifact: `ReMind-4.0.0-dev.1-Setup.exe` (artifact ID `16873531751`, 152,655,858 bytes, SHA-256 `286e03bf85f1dd9fc93594c7e4f5fc9a599e5ff3ba11896ffdfd89d41faa2efd`). The artifact expires on 2026-12-29.
 - The installer was verified as a Windows PE/NSIS executable. This environment cannot launch Windows installers, so a real GUI playthrough is still pending.
 - No release has been created. The stable `v3.6.0` tag and release remain untouched.
-- Acceptance is not 100% until CI passes and the built Windows app completes a manual playthrough.
+- Acceptance is not 100% until the built Windows app completes a manual playthrough.
