@@ -79,3 +79,35 @@ test('preload degrades safely when Image is unavailable', async () => {
     { id: 'item.help', status: 'skipped' }
   ]);
 });
+
+test('broken local images retry a same-family static fallback without looping', async () => {
+  class FakeImage {
+    set src(value) {
+      this._src = value;
+      if (value.endsWith('/help.svg')) this.onerror();
+      else this.onload();
+    }
+  }
+  const assets = loadManager({ Image: FakeImage });
+  const result = await assets.preload('item.help');
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [
+    { id: 'item.help', src: './assets/items/heart.svg', status: 'fallback' }
+  ]);
+
+  let errorHandler;
+  const document = { addEventListener(type, callback, capture) {
+    if (type === 'error' && capture === true) errorHandler = callback;
+  } };
+  loadManager({ document });
+  const attrs = { src: './assets/spirits/phoenix-stage-4.svg' };
+  const image = {
+    tagName: 'IMG', src: attrs.src,
+    getAttribute(name) { return attrs[name] || null; },
+    setAttribute(name, value) { attrs[name] = value; }
+  };
+  errorHandler({ target: image });
+  assert.equal(image.src, './assets/spirits/phoenix-stage-1.svg');
+  assert.equal(attrs['data-remind-fallback'], '1');
+  errorHandler({ target: image });
+  assert.equal(image.src, './assets/spirits/phoenix-stage-1.svg');
+});
