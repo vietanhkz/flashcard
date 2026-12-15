@@ -50,6 +50,33 @@
   f.protectedNext=!!f.protectedNext;f.xpBoostNext=!!f.xpBoostNext;f.mood=['idle','happy','support'].includes(f.mood)?f.mood:'idle';f.moodUntil=Math.max(0,num(f.moodUntil));
   recordForm(f);return f;
  }
+ function todayKey(at){return new Date(at).toLocaleDateString('en-CA')}
+ function recordStudyProgress(f,session={},at=Date.now()){
+  if(!f)return null;
+  const key=todayKey(at),current=f.dailyProgress&&typeof f.dailyProgress==='object'?f.dailyProgress:{};
+  const progress=current.date===key?current:{date:key,questions:0,seconds:0};
+  progress.questions=Math.max(0,num(progress.questions))+Math.max(0,Math.floor(num(session.questions)));
+  progress.seconds=Math.max(0,num(progress.seconds))+Math.max(0,Math.floor(num(session.seconds)));
+  f.dailyProgress=progress;return progress;
+ }
+ function completeGoal(f,goal={},at=Date.now()){
+  if(!f)return{achieved:false,completed:false,bonusXp:0,coinsAwarded:0,missedDays:0};
+  const progress=f.dailyProgress||{questions:0,seconds:0},requiredQuestions=Math.max(0,num(goal.questions,20)),requiredSeconds=Math.max(0,num(goal.minutes,30))*60;
+  const achieved=num(progress.questions)>=requiredQuestions||num(progress.seconds)>=requiredSeconds,key=todayKey(at);
+  if(!achieved||f.lastGoalDate===key)return{achieved,completed:false,bonusXp:0,coinsAwarded:0,missedDays:0};
+  let missedDays=0;
+  if(f.lastGoalDate){
+   const previous=Date.parse(String(f.lastGoalDate)+'T00:00:00'),current=Date.parse(key+'T00:00:00');
+   if(Number.isFinite(previous)&&Number.isFinite(current))missedDays=Math.max(0,Math.round((current-previous)/86400000)-1);
+  }
+  if(missedDays>0&&f.protectedNext){f.protectedNext=false;missedDays--;}
+  if(missedDays>0){memorialize(f,at);f.streak=0;}
+  f.streak=Math.max(0,num(f.streak))+1;f.bestStreak=Math.max(f.streak,num(f.bestStreak));f.lastGoalDate=key;
+  const bonusXp=(25+Math.min(50,Math.max(0,num(progress.questions))))*(f.xpBoostNext?2:1);
+  f.xpBoostNext=false;f.coins=Math.max(0,num(f.coins))+10;
+  recordForm(f,at);
+  return{achieved:true,completed:true,bonusXp,coinsAwarded:10,streak:f.streak,missedDays};
+ }
  function selectSpecies(f,s,at=Date.now()){if(!f||!SPECIES[s])return false;f.pet=Object.assign({},f.pet||{},{species:s});recordForm(f,at);return true;}
  function memorialize(f,at=Date.now()){
   if(!f||num(f.streak)<=0)return null;
@@ -64,5 +91,5 @@
   f.pet=Object.assign({},f.pet||{},{name:item.name,species:item.species,stage:'ember'});
   f.streak=0;f.dailyProgress={date:'',questions:0,seconds:0};f.lastGoalDate='';recordForm(f,at);return item;
  }
- return{SPECIES,STAGES,stageFromStreak,stageInfo,speciesKey,artPath,normalize,recordForm,selectSpecies,memorialize,pendingMemorials,reviveLatest};
+ return{SPECIES,STAGES,stageFromStreak,stageInfo,speciesKey,artPath,normalize,recordForm,recordStudyProgress,completeGoal,selectSpecies,memorialize,pendingMemorials,reviveLatest};
 });
