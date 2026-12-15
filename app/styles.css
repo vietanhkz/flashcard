@@ -1844,3 +1844,32 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
  .arena-battle-glow,.arena-battlefield::after,.arena-enemy-art.boss::before{animation:none!important}
  .arena-battlefield.is-hit::after,.arena-battlefield.is-countered::after{opacity:0!important}
 }
+
+/* ReMind 4.0 combat animation pass: event-driven states, layered aura and ember VFX. */
+.arena-art-stage{position:relative;display:grid;place-items:center;isolation:isolate;transform-origin:50% 82%;animation:arena-art-breathe 3.8s ease-in-out infinite}
+.arena-art-stage .arena-character-image{position:relative;z-index:2}
+.arena-art-aura{position:absolute;z-index:0;width:78%;height:64%;left:11%;top:18%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,142,43,.30),rgba(245,75,25,.10) 48%,transparent 72%);filter:blur(13px);animation:arena-aura-pulse 2.6s ease-in-out infinite}
+.arena-art-embers{position:absolute;z-index:3;inset:8% 6% 0;pointer-events:none;background:radial-gradient(circle at 18% 62%,#ffd58a 0 1px,transparent 2px),radial-gradient(circle at 78% 30%,#ff8b3d 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 72%,#ffe6a1 0 1px,transparent 2px),radial-gradient(circle at 34% 18%,#ffb45b 0 1px,transparent 2px);opacity:.75;animation:arena-ember-rise 3.4s linear infinite}
+.arena-battlefield.is-hit .arena-art-stage{animation:arena-enemy-impact .48s cubic-bezier(.2,.8,.2,1) both}
+.arena-battlefield.is-hit .arena-art-aura{animation:arena-aura-burst .48s ease-out both}
+.arena-battlefield.is-countered .arena-art-stage{animation:arena-enemy-lunge .52s cubic-bezier(.2,.8,.2,1) both}
+.arena-battlefield.is-enemy-defeated .arena-art-stage{animation:arena-enemy-fall .82s ease-in forwards}
+.arena-player-art.is-player-striking .arena-spirit-orb{animation:arena-player-strike .48s cubic-bezier(.2,.8,.2,1)}
+.arena-player-art.is-player-hit .arena-spirit-orb{animation:arena-player-recoil .42s ease-out}
+.arena-vfx-layer{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0}
+.arena-battlefield.is-hit .arena-vfx-layer{opacity:1;animation:arena-slash-vfx .48s ease-out}
+.arena-battlefield.is-countered .arena-vfx-layer{opacity:1;animation:arena-counter-vfx .44s ease-out}
+.arena-battlefield.is-enemy-defeated .arena-vfx-layer{opacity:1;animation:arena-defeat-vfx .85s ease-out}
+@keyframes arena-art-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.012)}}
+@keyframes arena-aura-pulse{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.12);opacity:1}}
+@keyframes arena-ember-rise{0%{transform:translateY(8px);opacity:.25}45%{opacity:.85}100%{transform:translateY(-22px);opacity:0}}
+@keyframes arena-enemy-impact{0%{transform:translateX(0) rotate(0) scale(1)}22%{transform:translateX(-13px) rotate(-3deg) scale(1.04)}48%{transform:translateX(10px) rotate(2deg) scale(.98)}72%{transform:translateX(-4px) rotate(-1deg)}100%{transform:translateX(0) rotate(0) scale(1)}}
+@keyframes arena-enemy-lunge{0%{transform:translateX(0) scale(1)}35%{transform:translateX(-24px) scale(1.08)}72%{transform:translateX(12px) scale(.98)}100%{transform:translateX(0) scale(1)}}
+@keyframes arena-enemy-fall{0%{transform:translateY(0) rotate(0) scale(1);filter:brightness(1)}45%{transform:translateY(12px) rotate(9deg) scale(.94);filter:brightness(1.5)}100%{transform:translateY(32px) rotate(24deg) scale(.72);filter:brightness(.35);opacity:0}}
+@keyframes arena-aura-burst{0%{transform:scale(.7);opacity:.4}45%{transform:scale(1.45);opacity:1}100%{transform:scale(1.1);opacity:.25}}
+@keyframes arena-player-strike{0%{transform:translateX(0) scale(1)}42%{transform:translateX(26px) scale(1.12)}100%{transform:translateX(0) scale(1)}}
+@keyframes arena-player-recoil{0%,100%{transform:translateX(0)}30%{transform:translateX(14px) rotate(8deg)}65%{transform:translateX(-8px) rotate(-4deg)}}
+@keyframes arena-slash-vfx{0%{opacity:0;background:linear-gradient(112deg,transparent 38%,rgba(255,235,178,.95) 48%,rgba(255,112,35,.7) 51%,transparent 62%);transform:translateX(-28%)}35%{opacity:1}100%{opacity:0;transform:translateX(28%)}}
+@keyframes arena-counter-vfx{0%{opacity:0;background:radial-gradient(circle at 28% 55%,rgba(255,80,48,.9),transparent 12%)}30%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
+@keyframes arena-defeat-vfx{0%{opacity:0;background:radial-gradient(circle,rgba(255,226,151,.9),transparent 10%)}40%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.arena-art-stage,.arena-art-aura,.arena-art-embers,.arena-vfx-layer,.arena-player-art .arena-spirit-orb{animation:none!important;transform:none!important;opacity:.65}}
