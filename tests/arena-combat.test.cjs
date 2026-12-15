@@ -108,3 +108,9 @@ test('combat state preserves enemy telegraph and counterattack profile',()=>{con
 test('enemy profile tuning preserves the existing reward and counterattack baselines',()=>{const first=arena.createArenaEncounters(1),later=arena.createArenaEncounters(5);assert.deepEqual(first.slice(0,4).map(x=>x.reward),later.slice(0,4).map(x=>x.reward));assert.ok(first.slice(0,4).every(x=>x.counterDamage===10));assert.equal(first[4].counterDamage,15);assert.equal(later[4].counterDamage,15)});
 
 test('a perfect first-wave playthrough defeats four monsters and the multi-hit boss without reusing questions',()=>{const questions=questionPool.normalizePool(Array.from({length:10},(_,i)=>({id:'run-q'+i,question:'Question '+i,choices:['A','B'],answer:'A'}))).questions;const selected=questionPool.selectUnusedQuestions(questions,[],20),state=arena.createState({encounters:arena.createArenaEncounters(1)}),used=[];while(state.status==='running'){const question=selected[state.questionIndex],enemy=arena.currentEnemy(state);assert.ok(question,'a unique question must be available for every combat turn');used.push(question.id);arena.answerTurn(state,{correct:true,playerDamage:enemy.isBoss?2:1,counterDamage:enemy.counterDamage});if(state.status==='wave-cleared')state.questionIndex++;else assert.equal(arena.consumeQuestion(state,selected.length).ok,true)}assert.equal(state.status,'wave-cleared');assert.equal(state.defeated.length,5);assert.equal(used.length,7);assert.equal(new Set(used).size,used.length);assert.equal(state.pendingRewards.length,5);assert.equal(state.questionIndex,7)});
+test('rejects duplicate encounter IDs so reward transaction IDs cannot collide within a wave', () => {
+  assert.throws(() => arena.createState({ encounters: [
+    { id: 'same-enemy', hp: 1, reward: { xp: 5 } },
+    { id: 'same-enemy', hp: 1, reward: { xp: 9 } }
+  ] }), /ID quái hoặc Boss trùng nhau/);
+});

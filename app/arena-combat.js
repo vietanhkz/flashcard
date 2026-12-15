@@ -37,6 +37,10 @@
         rewardClaimed: false
       };
     });
+    const encounterIds = normalized.map(enemy => enemy.id);
+    if (new Set(encounterIds).size !== encounterIds.length) {
+      throw new TypeError('Arena không thể có ID quái hoặc Boss trùng nhau trong cùng một đợt.');
+    }
     return {
       schemaVersion: 1,
       status: 'running',

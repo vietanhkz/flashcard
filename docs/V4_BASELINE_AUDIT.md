@@ -144,3 +144,10 @@ No uncertain rule above is silently implemented in this baseline audit.
 - Added integration tests for save/reload, mid-fight resume, result-screen resume, four monsters plus a multi-hit Boss, exact XP/coin settlement, later Endless waves, no-repeat questions, failed-save rollback and preservation of the legacy Challenge state.
 - GitHub Actions run #425 passed: 143/143 tests, JavaScript syntax checks, Windows NSIS installer build, silent installation smoke test and artifact upload. Development artifact ID: 16880365375. Run: https://github.com/vietanhkz/flashcard/actions/runs/49540341368.
 - Manual interactive playthrough on a real Windows desktop remains the final acceptance step. No stable release was created and the v3.6.0 tag/release were not changed.
+
+## 16. Arena encounter identity validation (15 Dec 2026)
+
+- `createState()` now rejects duplicate enemy/Boss IDs within one encounter wave. Arena reward transaction IDs are derived from wave number and encounter ID; duplicate IDs could otherwise cause two distinct defeats to share one idempotency key and silently suppress the second reward.
+- Added a regression test proving duplicate encounter IDs fail fast before combat begins.
+- This is an input-integrity guard only. It does not change enemy stats, encounter count, reward values, wave schedule, Gacha odds, pity or shard conversion.
+- Local execution is not available through the GitHub connector. The change must be confirmed by the next Windows CI run before it is considered verified.
