@@ -36,6 +36,7 @@ function parseCsv(text){
  if(rows.length<2)return[];
  const norm=s=>String(s).replace(/^\uFEFF/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]/g,'');
  const headers=rows.shift().map(norm);
+ if(new Set(headers).size!==headers.length)throw new SyntaxError('CSV không hợp lệ: tên cột bị trùng sau khi chuẩn hóa.');
  const find=(r,names,fallback)=>{for(const n of names){const i=headers.indexOf(n);if(i>=0)return r[i]??''}return r[fallback]??''};
  return rows.map((r,i)=>({id:'arena-csv-'+(i+1),question:find(r,['question','prompt','cauhoi','noidungcauhoi'],0),choices:[find(r,['choice1','option1','optiona','luachon1','phuongan1','phuongana','a'],1),find(r,['choice2','option2','optionb','luachon2','phuongan2','phuonganb','b'],2),find(r,['choice3','option3','optionc','luachon3','phuongan3','phuonganc','c'],3),find(r,['choice4','option4','optiond','luachon4','phuongan4','phuongand','d'],4)],answer:find(r,['answer','correctanswer','correct','dapan','dapandung','dapanchinhxac'],5)}));
 }
