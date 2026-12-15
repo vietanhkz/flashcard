@@ -639,8 +639,10 @@ function arenaEncounters(count,wave){
 function startArena(){
  const pool=shuffle(bank());if(pool.length<10){notify('Đấu trường cần ít nhất 10 câu hỏi hợp lệ.');return}
  const count=Math.min(20,pool.length),wave=1,questionIds=pool.slice(0,count).map(c=>c.id);
- const combat=window.ReMindArenaCombat.createState({encounters:arenaEncounters(count,wave),playerHp:100,maxPlayerHp:100,wave});
- data.arenaState={status:'running',combat,questionIds,questionCount:count,question:buildQuestion(pool[0]),surgeBonus:false,startedAt:now()};
+ const equipmentStats=window.ReMindArenaCombat.normalizeEquipmentStats(window.ReMindEquipment?.getBonuses(data.equipment,data.equipmentCatalog||[]).totals);
+ const maxPlayerHp=window.ReMindArenaCombat.resolveMaxHealth(100,equipmentStats);
+ const combat=window.ReMindArenaCombat.createState({encounters:arenaEncounters(count,wave),playerHp:maxPlayerHp,maxPlayerHp,wave});
+ data.arenaState={status:'running',combat,questionIds,questionCount:count,question:buildQuestion(pool[0]),surgeBonus:false,equipmentStats,startedAt:now()};
  if(!save()){data.arenaState=null;return}
  render();
 }
@@ -675,7 +677,11 @@ function answerArena(index){
  const a=data.arenaState;if(!a||a.status!=='running')return;
  const card=arenaCurrentCard(),q=a.question||(a.question=buildQuestion(card)),chosen=q.choices[index];if(chosen===undefined)return;
  const correct=normalizeAnswer(chosen)===normalizeAnswer(q.answer),combat=window.ReMindArenaCombat,enemy=combat.currentEnemy(a.combat);
- const result=combat.answerTurn(a.combat,{correct,playerDamage:enemy?.isBoss?2:1,counterDamage:enemy?.isBoss?15:10,tempoGain:enemy?.isBoss?2:1});
+ const equipmentStats=combat.normalizeEquipmentStats(a.equipmentStats);
+ const baseDamage=enemy?.isBoss?2:1,baseCounterDamage=enemy?.isBoss?15:10;
+ const playerDamage=combat.resolveEquipmentDamage(baseDamage,equipmentStats);
+ const counterDamage=combat.resolveCounterDamage(baseCounterDamage,equipmentStats);
+ const result=combat.answerTurn(a.combat,{correct,playerDamage,counterDamage,tempoGain:enemy?.isBoss?2:1});
  a.lastOutcome=result.outcome;
  if(correct){
   onQuestionAnswered(card);
