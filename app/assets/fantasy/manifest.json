@@ -5,7 +5,10 @@
     "localFilesOnly": true,
     "neverMutateSaveData": true,
     "respectReducedMotion": true,
-    "fallback": "static"
+    "fallback": "static",
+    "assetManager": "4.0.0-visual.1",
+    "cache": "in-memory",
+    "networkRequests": false
   },
   "assets": [
     {
@@ -17,7 +20,11 @@
       "motion": [
         "ambient-fog",
         "light-shift"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 1,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "arena.hero",
@@ -30,7 +37,11 @@
         "attack",
         "hit",
         "recover"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "arena.monster",
@@ -43,7 +54,11 @@
         "attack",
         "hit",
         "defeat"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "arena.boss.dragon",
@@ -57,7 +72,11 @@
         "attack",
         "hit",
         "defeat"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "spirit.cat",
@@ -69,7 +88,11 @@
         "idle",
         "happy",
         "support"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "spirit.dog",
@@ -81,7 +104,11 @@
         "idle",
         "happy",
         "support"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "spirit.dragon",
@@ -93,7 +120,11 @@
         "idle",
         "happy",
         "support"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "spirit.phoenix",
@@ -105,7 +136,11 @@
         "idle",
         "happy",
         "support"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/challenge-arena.svg"
     },
     {
       "id": "item.fireCharm",
@@ -113,7 +148,11 @@
       "current": "app/assets/items/fire-charm.svg",
       "quality": "placeholder",
       "target": "high-resolution-icon",
-      "motion": []
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
     },
     {
       "id": "item.phoenixFeather",
@@ -121,7 +160,11 @@
       "current": "app/assets/items/phoenix-feather.svg",
       "quality": "placeholder",
       "target": "high-resolution-icon",
-      "motion": []
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
     },
     {
       "id": "item.reviveHeart",
@@ -129,7 +172,11 @@
       "current": "app/assets/items/fire-heart.svg",
       "quality": "placeholder",
       "target": "high-resolution-icon",
-      "motion": []
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
     },
     {
       "id": "world.vuonLua",
@@ -140,7 +187,131 @@
       "motion": [
         "ambient-particles",
         "light-shift"
-      ]
+      ],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 1,
+      "fallback": "app/assets/challenge-arena.svg"
+    },
+    {
+      "id": "item.heart",
+      "kind": "item",
+      "current": "app/assets/items/heart.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.help",
+      "kind": "item",
+      "current": "app/assets/items/help.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.skip",
+      "kind": "item",
+      "current": "app/assets/items/skip.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.time30",
+      "kind": "item",
+      "current": "app/assets/items/time30.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.time60",
+      "kind": "item",
+      "current": "app/assets/items/time60.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.time300",
+      "kind": "item",
+      "current": "app/assets/items/time300.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.doubleGold",
+      "kind": "item",
+      "current": "app/assets/items/double-gold.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.xpPotion",
+      "kind": "item",
+      "current": "app/assets/items/xp-potion.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.xpBoost",
+      "kind": "item",
+      "current": "app/assets/items/xp-boost.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "item.streakShield",
+      "kind": "item",
+      "current": "app/assets/items/streak-shield.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": [],
+      "assetVersion": "4.0.0-visual.1",
+      "format": "svg",
+      "preloadPriority": 3,
+      "fallback": "app/assets/items/heart.svg"
     }
   ]
 }
