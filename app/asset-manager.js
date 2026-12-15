@@ -68,8 +68,11 @@
 
   function fallbackFor(src) {
     if (src.includes('/items/')) return './assets/items/heart.svg';
-    const spirit = src.match(/^\\.\\/assets\\/spirits\\/(cat|dog|dragon|phoenix)-stage-\\d+\\.svg$/);
-    if (spirit) return './assets/spirits/' + spirit[1] + '-stage-1.svg';
+    const spiritPrefix = './assets/spirits/';
+    if (src.startsWith(spiritPrefix)) {
+      const species = src.slice(spiritPrefix.length).split('-stage-')[0];
+      if (['cat', 'dog', 'dragon', 'phoenix'].includes(species)) return spiritPrefix + species + '-stage-1.svg';
+    }
     return FALLBACK;
   }
 
