@@ -632,21 +632,21 @@ function challengePage(){
  '<section class="challenge-history panel"><h3>🏅 Bảng thành tích</h3><div class="challenge-leaderboard-group"><h4>Thuần kỹ năng</h4>'+(rows(pure,'pure')||'<p class="sub">Chưa có lượt thuần kỹ năng.</p>')+'</div><div class="challenge-leaderboard-group"><h4>Có dùng trợ giúp</h4>'+(rows(assisted,'assisted')||'<p class="sub">Chưa có lượt mang trợ giúp.</p>')+'</div>'+(legacy.length?'<details class="challenge-legacy-records"><summary>Lịch sử cũ chưa phân loại ('+legacy.length+')</summary>'+rows(legacy,'unknown')+'</details>':'')+'</section></div>';
 }
 function arenaEncounters(count,wave){
- const out=[];
+ const out=[],total=Math.max(1,Math.min(5,Math.floor(Number(count)||5)));
  const profiles=[{name:'Slime Hỏa',hp:1,xp:5,coins:1},{name:'Sói Tro',hp:1,xp:7,coins:1},{name:'Hộ Vệ Than Hồng',hp:1,xp:8,coins:2},{name:'Kỵ Sĩ Tro Tàn',hp:1,xp:10,coins:2}];
- for(let i=0;i<5;i++){
-  const boss=i===4,profile=profiles[(i+wave-1)%profiles.length];
+ for(let i=0;i<total;i++){
+  const boss=i===total-1,profile=profiles[(i+wave-1)%profiles.length];
   out.push({id:'w'+wave+'-enemy'+(i+1),name:boss?['Hỏa Long Cổ Đại','Phượng Hoàng Hắc Diệm','Chúa Tể Dung Nham'][((wave-1)%3)]:profile.name,isBoss:boss,maxHp:boss?6+Math.max(0,wave-1):profile.hp,reward:{xp:boss?40+wave*5:profile.xp,currency:boss?8+wave:profile.coins}});
  }
  return out;
 }
 function startArena(){
  const pool=shuffle(arenaPool());if(pool.length<10){notify('Hãy tải lên ít nhất 10 câu trắc nghiệm hợp lệ cho kho Arena.');return}
- const count=Math.min(20,pool.length),wave=1,questionIds=pool.slice(0,count).map(c=>c.id);
+ const count=Math.min(5,pool.length),wave=1,questionIds=pool.slice(0,count).map(c=>c.id);
  const equipmentStats=window.ReMindArenaCombat.normalizeEquipmentStats(window.ReMindEquipment?.getBonuses(data.equipment,data.equipmentCatalog||[]).totals);
  const maxPlayerHp=window.ReMindArenaCombat.resolveMaxHealth(100,equipmentStats);
  const combat=window.ReMindArenaCombat.createState({encounters:arenaEncounters(count,wave),playerHp:maxPlayerHp,maxPlayerHp,wave});
- data.arenaState={status:'running',combat,questionIds,questionCount:count,question:buildArenaQuestion(pool[0]),surgeBonus:false,equipmentStats,startedAt:now()};
+ data.arenaState={status:'running',combat,questionIds,questionCount:count,usedQuestionIds:[],question:buildArenaQuestion(pool[0]),surgeBonus:false,equipmentStats,startedAt:now()};
  if(!save()){data.arenaState=null;return}
  render();
 }
@@ -701,12 +701,19 @@ function answerArena(index){
    treeXp(result.reward.xp);
   }
  }
- if(a.combat.status==='wave-cleared')a.status='wave-cleared';
+ if(card?.id){
+  if(!Array.isArray(a.usedQuestionIds))a.usedQuestionIds=[];
+  if(!a.usedQuestionIds.includes(card.id))a.usedQuestionIds.push(card.id);
+ }
+ if(a.combat.status==='wave-cleared'){
+  a.combat.questionIndex=Math.min(a.questionCount,(Number(a.combat.questionIndex)||0)+1);
+  a.status='wave-cleared';
+ }
  else if(a.combat.status==='defeated')a.status='defeated';
  else {
   const consumed=combat.consumeQuestion(a.combat,a.questionCount);
   if(consumed.exhausted)a.status='questions-exhausted';
-  else {const nextCard=arenaCurrentCard();a.question=nextCard?buildQuestion(nextCard):null;}
+  else {const nextCard=arenaCurrentCard();a.question=nextCard?buildArenaQuestion(nextCard):null;}
  }
  a.surgeBonus=false;
  save();render();
@@ -720,8 +727,10 @@ function useArenaSurge(type){
 }
 function nextArenaWave(){
  const a=data.arenaState;if(!a||a.status!=='wave-cleared')return;
- const pool=shuffle(arenaPool());if(!pool.length){notify('Kho câu hỏi Arena đang trống. Hãy tải lên bộ câu hỏi mới.');return}
- const count=Math.min(20,pool.length),wave=a.combat.wave+1;
+ const used=new Set(Array.isArray(a.usedQuestionIds)?a.usedQuestionIds:[]);
+ const pool=shuffle(arenaPool().filter(card=>!used.has(card.id)));
+ if(!pool.length){a.status='questions-exhausted';a.combat.status='questions-exhausted';save();render();return}
+ const count=Math.min(5,pool.length),wave=a.combat.wave+1;
  const nextIds=pool.slice(0,count).map(c=>c.id);
  if(!window.ReMindArenaCombat.beginNextWave(a.combat,arenaEncounters(count,wave)))return;
  a.questionIds=nextIds;a.questionCount=count;a.question=buildArenaQuestion(pool[0]);a.status='running';
@@ -729,9 +738,9 @@ function nextArenaWave(){
  save();render();
 }
 function arenaPausedMarkup(){const a=data.arenaState,c=a.combat,enemy=window.ReMindArenaCombat.currentEnemy(c);return '<div class="challenge-page arena-result"><div class="challenge-result-card"><div class="challenge-trophy">🔥</div><span class="challenge-eyebrow">ENDLESS SURVIVAL · WAVE '+c.wave+'</span><h2>TRẬN ĐẤU ĐANG TẠM DỪNG</h2><p>'+(enemy?'Đang đối đầu với '+esc(enemy.name)+'.':'Tiến trình Arena đã được lưu.')+' Bạn có thể tiếp tục mà không mất tiến trình.</p><div class="challenge-result-stats"><div><b>'+c.playerHp+'/'+c.maxPlayerHp+'</b><small>Sinh lực</small></div><div><b>'+c.defeated.length+'</b><small>Quái đã hạ</small></div><div><b>'+c.questionIndex+'/'+a.questionCount+'</b><small>Câu đã dùng</small></div></div><button class="arena-start-btn" data-arena-resume>TIẾP TỤC CHIẾN ĐẤU →</button><button class="secondary-btn" data-arena-abandon>Rời trận và bỏ lượt</button></div></div>'}
-function resumeArena(){const a=data.arenaState;if(!a||a.status!=='paused')return;a.status='running';a.resumedAt=now();save();render()}
-function exitArena(){const a=data.arenaState;if(!a)return;a.status='paused';save();render()}
-function abandonArena(){data.arenaState=null;save();render()}
+function resumeArena(){const a=data.arenaState;if(!a||a.status!=='paused')return;a.status='running';a.resumedAt=now();if(!save()){a.status='paused';return}render()}
+function exitArena(){const a=data.arenaState;if(!a)return;const previous=a.status;a.status='paused';if(!save()){a.status=previous;return}render()}
+function abandonArena(){const previous=data.arenaState;data.arenaState=null;if(!save()){data.arenaState=previous;notify('Không thể lưu thay đổi. Trận đấu vẫn được giữ lại.');return}render()}
 function startChallenge(id,load){const m=MODES[id],pool=bank();if(!m||pool.length<300){notify('Kho flashcard cần ít nhất 300 câu hợp lệ.');return}const chosen={};for(const x of ITEMS){const cap=x.id==='skip'?3:x.id==='help'?10:999;chosen[x.id]=Math.min(cap,Number(data.inventory[x.id])||0,Math.max(0,Math.floor(Number(load[x.id])||0)))}const ids=shuffle(pool).slice(0,m.count).map(x=>x.id);if(ids.length!==m.count)return notify('Không đủ câu hỏi cho mức này.');const mins=id==='impossible'?10+Math.floor(Math.random()*11):m.minutes,t=now();data.challengePrefs.loadout=chosen;data.challengeState={id:String(t)+'-'+Math.random(),mode:id,modeName:m.name,questionIds:ids,index:0,points:0,correct:0,wrong:0,extraHearts:0,skipUsed:0,helpUsed:0,used:{heart:0,help:0,skip:0,time30:0,time60:0,time300:0},loadout:chosen,hasUsedItems:Object.values(chosen).some(v=>Number(v)>0),pureSkill:!Object.values(chosen).some(v=>Number(v)>0),startedAt:t,endsAt:t+mins*60000,totalMinutes:mins,status:'running',rewardGranted:false,question:buildQuestion(data.cards.find(x=>x.id===ids[0]))};save();render();beginTimer()}
 function clock(ms){const n=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function clearTimer(){if(timer){clearInterval(timer);timer=null}}
