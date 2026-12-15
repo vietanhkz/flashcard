@@ -17,10 +17,12 @@ function loadManager(extra = {}) {
 
 test('Asset Manager exposes stable local-only IDs and a safe fallback', () => {
   const assets = loadManager();
-  assert.equal(assets.version, '4.0.0-visual.2');
+  assert.equal(assets.version, '4.0.0-visual.3');
   assert.ok(assets.getInfo().count >= 30);
   assert.equal(assets.resolve('item.fireCharm'), './assets/items/fire-charm.svg');
   assert.equal(assets.resolve('spirit.phoenix.4'), './assets/spirits/phoenix-stage-4.svg');
+  assert.equal(assets.resolve('arena.hero'), './assets/arena/hero-spirit.svg');
+  assert.equal(assets.resolve('arena.boss.dragon'), './assets/arena/boss-dragon.svg');
   assert.equal(assets.resolve('not.registered'), './assets/challenge-arena.svg');
   assert.equal(assets.resolve('not.registered', { fallback: '../outside.svg' }), './assets/challenge-arena.svg');
   assert.equal(assets.getInfo().localOnly, true);
@@ -29,7 +31,7 @@ test('Asset Manager exposes stable local-only IDs and a safe fallback', () => {
 test('all registered migration targets exist inside the packaged app assets folder', () => {
   const assets = loadManager();
   const ids = [
-    'arena.background', 'world.vuonLua',
+    'arena.background', 'arena.hero', 'arena.boss.dragon', 'world.vuonLua',
     'item.heart', 'item.help', 'item.skip', 'item.time30', 'item.time60', 'item.time300',
     'item.doubleGold', 'item.xpPotion', 'item.xpBoost', 'item.streakShield',
     'item.fireCharm', 'item.phoenixFeather', 'item.reviveHeart'
