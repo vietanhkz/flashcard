@@ -53,7 +53,7 @@ Other asset families include additional shop items, subject icons, shop banner/b
 | Initial repository asset inventory | Complete for current tracked tree |
 | Full runtime usage map | Shop items, Spirit forms, Arena hero and Boss integrated; remaining surfaces still need review |
 | Premium item art | All 13 Shop and Spirit relic icons refreshed and routed through the manager |
-| Unique animated monster/Boss art | Static dedicated Hỏa Long art is integrated; additional enemy variants and animated Boss states remain |
+| Unique animated monster/Boss art | Four distinct procedural monster silhouettes and dedicated Hỏa Long SVG are integrated; animated Boss states remain |
 | Combat VFX | Impact flash, Boss ember aura and reduced-motion-safe behavior implemented; final visual tuning remains |
 | Runtime Asset Manager | Implemented: immutable local registry, preload/cache, missing-image fallback and safe static fallback |
 | Versioned local asset bundle | Implemented: `4.0.0-visual.4` manifest metadata |
@@ -70,6 +70,7 @@ Other asset families include additional shop items, subject icons, shop banner/b
 - Added local-only preload/cache behavior, reduced-motion preference detection, same-family image fallback and loop protection.
 - Repainted `app/assets/challenge-arena.svg` as a volcanic Vườn Lửa arena scene.
 - Extracted the Arena hero and Hỏa Long Boss into reusable local SVG assets and routed both through the Asset Manager.
+- Enriched the four procedural enemy families (Slime, Wolf, Guardian and Knight) with distinct silhouettes, markings and glow details.
 - Refreshed all 13 Shop and Fire Spirit relic icons into a consistent ornate fantasy SVG set.
 - Added automated checks for duplicate IDs, local paths, manifest/runtime consistency, missing-image fallbacks and the Arena SVG.
 - Added the `v4.0-visual` branch to the Windows CI workflow. CI must complete on the latest commit before this milestone is considered verified.
