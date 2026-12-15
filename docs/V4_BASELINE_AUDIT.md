@@ -133,3 +133,14 @@ No uncertain rule above is silently implemented in this baseline audit.
 - The CSV header mapper now rejects duplicate column names after Vietnamese accent/case/punctuation normalization. For example, `Phương án A` and `Phuong an A` resolve to the same normalized key; silently selecting the first column could import the wrong answer choices.
 - Added a regression test for this ambiguous-header case. Existing valid reordered Vietnamese headers, UTF-8 BOM, quoted fields, escaped quotes, CRLF and multiline fields remain covered by the Arena question-pool tests.
 - This is a fail-fast import validation only. It does not change question eligibility, combat, encounter progression, rewards or economy. The new test and implementation require the next Windows CI run for execution evidence.
+
+
+## 15. Endless Arena persistence and reward integration (15 Dec 2026)
+
+- Combat turns now save atomically at the application level: if the safe storage write fails, the combat state, player HP, question cursor, XP, coins, tree progression and unique-question progress are restored to their pre-turn values.
+- Surge use similarly rolls back Tempo and surge effects on failed persistence.
+- Fixed Endless cross-wave question selection to pass a list of previously used IDs into the selector. Answered questions are not reused in later waves.
+- Pausing now records the exact prior Arena state. Reopening and resuming restores an active fight or a cleared/failed result screen without forcing the player back into an invalid combat screen.
+- Added integration tests for save/reload, mid-fight resume, result-screen resume, four monsters plus a multi-hit Boss, exact XP/coin settlement, later Endless waves, no-repeat questions, failed-save rollback and preservation of the legacy Challenge state.
+- GitHub Actions run #425 passed: 143/143 tests, JavaScript syntax checks, Windows NSIS installer build, silent installation smoke test and artifact upload. Development artifact ID: 16880365375. Run: https://github.com/vietanhkz/flashcard/actions/runs/49540341368.
+- Manual interactive playthrough on a real Windows desktop remains the final acceptance step. No stable release was created and the v3.6.0 tag/release were not changed.
