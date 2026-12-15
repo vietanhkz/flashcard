@@ -139,6 +139,7 @@
     if (!state || state.status !== 'running') return { ok: false, reason: 'not-running' };
     const total = Math.max(0, Math.floor(finite(totalQuestions, 0)));
     if (!total) return { ok: false, reason: 'no-questions' };
+    if (!Number.isInteger(state.questionIndex)) state.questionIndex = Math.max(0, Math.floor(finite(state.enemyIndex, 0)));
     state.questionIndex += 1;
     if (state.questionIndex >= total) {
       state.status = 'questions-exhausted';
