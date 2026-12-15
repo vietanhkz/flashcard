@@ -43,6 +43,8 @@
         pending = storage.getItem(pendingKey);
         if (pending == null) return raw;
         const parsed = JSON.parse(pending);
+        const pendingVersion = Number(parsed.schemaVersion) || 0;
+        if (pendingVersion > CURRENT_SCHEMA) return raw;
         if (!isValidPending(parsed)) {
           storage.removeItem(pendingKey);
           return raw;
