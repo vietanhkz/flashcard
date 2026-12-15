@@ -30,12 +30,18 @@
       const weight = Number(config.weights[rarity] ?? 0);
       if (!Number.isFinite(weight) || weight < 0) throw new TypeError('Trọng số rarity phải là số không âm cho '+rarity+'.');
     }
-    if (!Array.isArray(config.priority) || !config.priority.length || config.priority.some(r => !RARITIES.includes(r))) throw new TypeError('Cần khai báo thứ tự ưu tiên pity.');
+    if (!Array.isArray(config.priority) || !config.priority.length || config.priority.some(r => !RARITIES.includes(r)) || new Set(config.priority).size !== config.priority.length) throw new TypeError('Cần khai báo thứ tự ưu tiên pity không trùng rarity.');
     if (!config.resetOnRarity || typeof config.resetOnRarity !== 'object') throw new TypeError('Cần khai báo resetOnRarity để không tự đoán luật reset pity.');
     if (!config.duplicateShards || typeof config.duplicateShards !== 'object') throw new TypeError('Cần khai báo giá trị đổi mảnh khi trùng vật phẩm.');
     if (!Array.isArray(pool) || !pool.length) throw new TypeError('Bể Gacha đang trống.');
     for (const item of pool) {
       if (!item || !item.id || !RARITIES.includes(item.rarity)) throw new TypeError('Vật phẩm Gacha thiếu id hoặc rarity hợp lệ.');
+    }
+    const weightedPool = RARITIES.some(r => Number(config.weights[r]) > 0 && pool.some(item => item.rarity === r));
+    if (!weightedPool) throw new TypeError('Tổng trọng số của các rarity có trong bể phải lớn hơn 0.');
+    for (const [rarity, threshold] of Object.entries(config.thresholds || {})) {
+      if (!RARITIES.includes(rarity)) throw new TypeError('Ngưỡng pity chứa rarity không hợp lệ: ' + rarity + '.');
+      if (threshold != null && !config.priority.includes(rarity)) throw new TypeError('Rarity có pity phải xuất hiện trong thứ tự ưu tiên: ' + rarity + '.');
     }
     for (const rarity of RARITIES) {
       const threshold = config.thresholds?.[rarity];
