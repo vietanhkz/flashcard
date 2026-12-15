@@ -41,7 +41,7 @@ test('all 16 companion growth illustrations are tracked', () => {
 
 test('asset manager and manifest versions remain synchronized', () => {
   assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.7');
-  assert.match(manager, /VERSION = '4\\.0\\.0-visual\\.7'/);
+  assert.ok(manager.includes("VERSION = '4.0.0-visual.7'"));
   for (const asset of manifest.assets) assert.equal(asset.assetVersion, '4.0.0-visual.7');
 });
 
