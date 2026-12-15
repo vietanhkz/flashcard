@@ -36,3 +36,17 @@ test('manifest requires local assets and reduced-motion-safe static fallback', (
   assert.equal(manifest.runtimePolicy.respectReducedMotion, true);
   assert.equal(manifest.runtimePolicy.fallback, 'static');
 });
+
+test('manifest carries local asset bundle metadata and valid fallbacks', () => {
+  assert.equal(manifest.runtimePolicy.networkRequests, false);
+  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.1');
+  for (const asset of manifest.assets) {
+    assert.equal(asset.assetVersion, '4.0.0-visual.1');
+    assert.equal(asset.format, 'svg');
+    assert.ok([1, 2, 3].includes(asset.preloadPriority));
+    assert.equal(typeof asset.fallback, 'string');
+    const fallback = path.resolve(root, asset.fallback);
+    assert.ok(fallback.startsWith(root + path.sep));
+    assert.ok(fs.statSync(fallback).isFile(), 'missing fallback for ' + asset.id);
+  }
+});
