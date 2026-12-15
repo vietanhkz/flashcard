@@ -6,7 +6,7 @@
     "neverMutateSaveData": true,
     "respectReducedMotion": true,
     "fallback": "static",
-    "assetManager": "4.0.0-visual.5",
+    "assetManager": "4.0.0-visual.6",
     "cache": "in-memory",
     "networkRequests": false
   },
@@ -21,7 +21,7 @@
         "ambient-fog",
         "light-shift"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 1,
       "fallback": "app/assets/challenge-arena.svg"
@@ -38,7 +38,7 @@
         "hit",
         "recover"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/spirits/phoenix-stage-1.svg"
@@ -55,7 +55,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -73,7 +73,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -91,7 +91,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -109,7 +109,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -127,7 +127,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -145,7 +145,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/spirits/dragon-stage-4.svg"
@@ -161,7 +161,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -177,7 +177,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -193,7 +193,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -209,7 +209,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -221,7 +221,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -233,7 +233,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -245,7 +245,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -260,7 +260,7 @@
         "ambient-particles",
         "light-shift"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 1,
       "fallback": "app/assets/challenge-arena.svg"
@@ -272,7 +272,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -284,7 +284,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -296,7 +296,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -308,7 +308,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -320,7 +320,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -332,7 +332,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -344,7 +344,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -356,7 +356,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -368,7 +368,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -380,7 +380,7 @@
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.6",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
