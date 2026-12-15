@@ -674,6 +674,7 @@ function arenaSpiritArt(){
 function arenaPlayMarkup(){
  const a=data.arenaState,c=a.combat,enemy=window.ReMindArenaCombat.currentEnemy(c),card=arenaCurrentCard();
  if(!enemy||!card)return '<section class="panel"><h3>Không tìm thấy câu hỏi của lượt này</h3><button class="secondary-btn" data-arena-exit>Thoát đấu trường</button></section>';
+ window.ReMindAssets?.preload(['arena.background','arena.hero','arena.boss.dragon']);
  const q=a.question||(a.question=buildArenaQuestion(card)),activeDebuff=c.debuffs.find(x=>!x.cleansed);
  const hp=Math.max(0,Math.min(100,c.playerHp/c.maxPlayerHp*100));
  return '<div class="challenge-page arena-page"><header class="challenge-live-head"><div><span class="challenge-eyebrow">REMIND ARENA · WAVE '+c.wave+'</span><h2>ĐẤU TRƯỜNG LINH HỎA</h2></div><button class="secondary-btn" data-arena-exit>Rời đấu trường</button></header>'+
