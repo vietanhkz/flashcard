@@ -1,0 +1,61 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { create, CURRENT_SCHEMA } = require('../app/storage-safety.js');
+
+function memoryStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); }
+  };
+}
+
+const KEY = 'remind-desktop-data-v1';
+const seed = { decks: [], cards: [], logs: [] };
+
+test('first load preserves legacy data before marking the schema current', () => {
+  const legacy = JSON.stringify({ cards: [{ id: 'old-card' }], xp: 120, coins: 45 });
+  const storage = memoryStorage({ [KEY]: legacy });
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(storage.getItem(manager.backupKey), legacy);
+  assert.equal(data.schemaVersion, CURRENT_SCHEMA);
+  assert.equal(data.cards[0].id, 'old-card');
+  assert.equal(manager.save(data), true);
+  assert.equal(JSON.parse(storage.getItem(KEY)).schemaVersion, CURRENT_SCHEMA);
+});
+
+test('corrupt legacy data is preserved and replaced only with a safe fallback', () => {
+  const corrupt = '{broken json';
+  const storage = memoryStorage({ [KEY]: corrupt });
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(storage.getItem(manager.backupKey), corrupt);
+  assert.deepEqual(data.cards, []);
+  assert.equal(manager.save(data), true);
+  assert.equal(storage.getItem(KEY), JSON.stringify(data));
+});
+
+test('failed backup blocks overwriting the original record', () => {
+  const legacy = JSON.stringify({ cards: [{ id: 'keep-me' }] });
+  const storage = {
+    getItem(key) { return key === KEY ? legacy : null; },
+    setItem() { throw new Error('quota exceeded'); },
+    removeItem() {}
+  };
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(data.cards[0].id, 'keep-me');
+  assert.equal(manager.save(data), false);
+  assert.equal(storage.getItem(KEY), legacy);
+});
+
+test('new installs start at the current schema without a legacy backup', () => {
+  const storage = memoryStorage();
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(data.schemaVersion, CURRENT_SCHEMA);
+  assert.equal(storage.getItem(manager.backupKey), null);
+});
