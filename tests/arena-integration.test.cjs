@@ -103,7 +103,7 @@ test('Arena persists an active fight, reopens paused, resumes, clears a Boss wav
  afterResultReopen.bind('[data-arena-next]').onclick();
  assert.equal(afterResultReopen.data.arenaState.status,'running');
  assert.equal(afterResultReopen.data.arenaState.combat.wave,2);
- assert.ok(reopened.data.arenaState.questionIds.every(id=>!previouslyUsed.has(id)),'a later wave must not reuse any previously answered question');
+ assert.ok(afterResultReopen.data.arenaState.questionIds.every(id=>!previouslyUsed.has(id)),'a later wave must not reuse any previously answered question');
  for(let i=0;i<8;i++)clickAnswer(afterResultReopen);
  assert.equal(afterResultReopen.data.arenaState.status,'wave-cleared');
  assert.equal(afterResultReopen.data.arenaState.combat.wave,2);
