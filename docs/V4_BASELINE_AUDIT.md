@@ -102,3 +102,12 @@ No uncertain rule above is silently implemented in this baseline audit.
 - Added equip and unequip actions with save rollback: if the existing transactional storage save fails, the previous equipment state is restored in memory and the user is not shown a success message.
 - The view uses an explicitly supplied `data.equipmentCatalog` and `data.equipmentInventory`. Both default to empty values; no item definitions, Gacha drop odds, rarity balance or equipment stats are invented. Unknown inventory entries remain visible as preserved legacy items.
 - This is the first UI integration layer. Gacha reward grants, approved equipment catalog, item art and combat stat application remain unfinished.
+
+
+## 11. Arena equipment-stat integration (15 Dec 2026)
+
+- Arena snapshots the currently equipped bonuses when a run starts. Changing equipment during an active run does not retroactively alter that run.
+- Supported combat modifiers: attack and fire add to outgoing damage; defense reduces incoming counterattack damage (minimum zero); hp increases starting and maximum player health.
+- Values are normalized to finite non-negative numbers. With no catalog or owned equipment configured, combat retains its previous baseline values.
+- Added unit tests for stat normalization, outgoing damage, defense mitigation, health bonus and neutral defaults.
+- Critical chance and other unrecognized stats remain display-only until a separate combat rule is specified.
