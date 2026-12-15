@@ -15,6 +15,10 @@
     return !!value && typeof value === 'object' && !Array.isArray(value);
   }
 
+  function isValidPending(value) {
+    return isRecord(value) && Number(value.schemaVersion) === CURRENT_SCHEMA;
+  }
+
   function create(storage, key) {
     const backupKey = key + '.pre-v4-backup';
     const pendingKey = key + '.v4-pending';
@@ -39,7 +43,7 @@
         pending = storage.getItem(pendingKey);
         if (pending == null) return raw;
         const parsed = JSON.parse(pending);
-        if (!isRecord(parsed)) {
+        if (!isValidPending(parsed)) {
           storage.removeItem(pendingKey);
           return raw;
         }
