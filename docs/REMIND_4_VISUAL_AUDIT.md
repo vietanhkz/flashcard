@@ -8,7 +8,7 @@
 ## Confirmed baseline
 
 - The latest Windows build for the earlier inspected Basic commit completed successfully. The Basic branch has since advanced, so its CI must be rechecked before integration.
-- The repository contains `app/assets/fantasy/manifest.json`. The manifest explicitly describes itself as an inventory, labels its registered art as placeholders, and states local-only assets, no save-data mutation, reduced-motion support, and static fallback.
+- The repository contains `app/assets/fantasy/manifest.json`. This branch versions it as `4.0.0-visual.4`, marks the Arena environment and 13 item icons as upgraded, and records local fallbacks and preload priorities.
 - Normal Arena monsters remain procedural SVG in `arenaMonsterArt`; the Hỏa Long Boss and player spirit now resolve dedicated local SVG assets through the Asset Manager.
 - Arena motion uses CSS transforms plus impact flashes and a Boss ember aura. Full frame-by-frame Boss animation-state assets are still not present.
 - Shop and Fire Spirit relic items use the Asset Manager to resolve local SVGs with lazy loading. Existing item IDs and filenames are preserved.
@@ -33,7 +33,7 @@
 | `item.reviveHeart` | `app/assets/items/fire-heart.svg` | Upgraded fantasy icon |
 | `world.vuonLua` | `app/assets/shops/vuon-lua-bg.svg` | Existing art; not refreshed in this pass |
 
-Other asset families include additional shop items, subject icons, shop banner/background, mountain/forest backgrounds, and 16 spirit-stage SVGs. Presence in the repository does not certify Premium visual quality.
+Remaining asset families include subject icons, shop banner/background, mountain/forest backgrounds, and 16 Spirit-stage SVGs. The Spirit stages are registered and routed but have not been repainted in this pass.
 
 ## Next steps, isolated from Basic
 
