@@ -41,6 +41,7 @@
       maxPlayerHp: Math.max(1, finite(maxPlayerHp, 100)),
       encounters: normalized,
       enemyIndex: 0,
+      questionIndex: 0,
       tempo: 0,
       correctStreak: 0,
       spark: 0,
@@ -134,6 +135,18 @@
     return { outcome: state.status === 'defeated' ? 'player-defeated' : 'miss-countered', enemyHp: enemy.hp, playerHp: state.playerHp, reward: null };
   }
 
+  function consumeQuestion(state, totalQuestions) {
+    if (!state || state.status !== 'running') return { ok: false, reason: 'not-running' };
+    const total = Math.max(0, Math.floor(finite(totalQuestions, 0)));
+    if (!total) return { ok: false, reason: 'no-questions' };
+    state.questionIndex += 1;
+    if (state.questionIndex >= total) {
+      state.status = 'questions-exhausted';
+      return { ok: true, exhausted: true, questionIndex: state.questionIndex };
+    }
+    return { ok: true, exhausted: false, questionIndex: state.questionIndex };
+  }
+
   function useSurge(state, type) {
     if (!state || state.status !== 'running') return { ok: false, reason: 'not-running' };
     const costs = { 'double-progress': 2, 'cleanse-step': 3 };
@@ -187,6 +200,7 @@
       wave: state.wave + 1
     });
     Object.assign(state, next, {
+      questionIndex: 0,
       tempo: state.tempo,
       spark: state.spark,
       sparkTier: state.sparkTier,
@@ -201,5 +215,5 @@
     return true;
   }
 
-  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, currentEnemy, answerTurn, useSurge, addDebuff, cleanseProgress, beginNextWave, normalizeEquipmentStats, resolveEquipmentDamage, resolveCounterDamage, resolveMaxHealth };
+  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, currentEnemy, answerTurn, consumeQuestion, useSurge, addDebuff, cleanseProgress, beginNextWave, normalizeEquipmentStats, resolveEquipmentDamage, resolveCounterDamage, resolveMaxHealth };
 });
