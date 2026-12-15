@@ -59,3 +59,41 @@ test('new installs start at the current schema without a legacy backup', () => {
   assert.equal(data.schemaVersion, CURRENT_SCHEMA);
   assert.equal(storage.getItem(manager.backupKey), null);
 });
+
+
+test('a verified pending write is recovered on the next launch', () => {
+  const legacy = JSON.stringify({ cards: [{ id: 'original' }], xp: 80 });
+  const staged = JSON.stringify({ schemaVersion: CURRENT_SCHEMA, cards: [{ id: 'new-card' }], xp: 120 });
+  const storage = memoryStorage({ [KEY]: legacy, [KEY + '.v4-pending']: staged });
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(storage.getItem(manager.backupKey), legacy);
+  assert.equal(storage.getItem(KEY), staged);
+  assert.equal(storage.getItem(manager.pendingKey), null);
+  assert.equal(data.cards[0].id, 'new-card');
+});
+
+test('failed active promotion keeps the previous record and a recoverable staged payload', () => {
+  const legacy = JSON.stringify({ cards: [{ id: 'keep-original' }] });
+  const staged = JSON.stringify({ schemaVersion: CURRENT_SCHEMA, cards: [{ id: 'staged-card' }] });
+  let failActiveWrite = false;
+  const values = new Map([[KEY, legacy]]);
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) {
+      if (key === KEY && failActiveWrite) throw new Error('simulated interruption');
+      values.set(key, String(value));
+    },
+    removeItem(key) { values.delete(key); }
+  };
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  failActiveWrite = true;
+  assert.equal(manager.save({ schemaVersion: CURRENT_SCHEMA, cards: [{ id: 'staged-card' }] }), false);
+  assert.equal(storage.getItem(KEY), legacy);
+  assert.equal(storage.getItem(manager.pendingKey), staged);
+  failActiveWrite = false;
+  const recovered = create(storage, KEY).load(seed);
+  assert.equal(recovered.cards[0].id, 'staged-card');
+  assert.equal(storage.getItem(manager.backupKey), legacy);
+});
