@@ -1,7 +1,7 @@
 {
   "name": "remind-desktop",
-  "version": "3.6.0",
-  "description": "ReMind 3.6.0 - Modular economy and maintenance release",
+  "version": "4.0.0-dev.1",
+  "description": "ReMind 4.0 Dev - Fantasy learning, Endless Arena and configurable Gacha",
   "author": "ReMind",
   "private": true,
   "main": "electron/main.cjs",
