@@ -58,3 +58,13 @@ Working branch: v4.0-dev. This is a source-level audit; the Windows installer ha
 - What is the exact Endless wave/boss schedule and the bank/defeat settlement rule?
 
 No uncertain rule above is silently implemented in this baseline audit.
+
+
+## 6. ReMind 4.0 development updates
+
+- Added `app/storage-safety.js` transactional staging: a legacy backup is retained, the next payload is written to a pending key and verified before promotion, and a verified pending payload can be recovered on the next launch after an interrupted write.
+- Added tests for pending-write recovery and failed active-record promotion. The original active record remains untouched if backup or staging fails.
+- Added `app/arena-combat.js` as a deterministic combat-domain module. It supports enemy and boss HP, correct-hit / wrong-answer counterattack turns, Tempo (maximum 5), Spark streak tiers (3/6/9), debuff progress and cleanse rewards, idempotent enemy reward IDs, and Endless wave transitions that preserve accumulated rewards and player HP.
+- The combat engine is loaded by the app shell and included in CI syntax checks. It is not yet connected to the existing Challenge Mode UI; the current Challenge Mode remains the legacy timed quiz until the UI integration and combat art pack are completed.
+- Gacha pity thresholds, overlapping-pity priority, and the exact Endless enemy/boss conversion schedule remain configurable product decisions. No arbitrary guarantee thresholds or drop odds have been shipped.
+- Latest work is on branch `v4.0-dev`; the existing `v3.6.0` tag and release remain unchanged.
