@@ -70,6 +70,8 @@
 
   function fallbackFor(src) {
     if (src.includes('/items/')) return './assets/items/heart.svg';
+    if (src.endsWith('/arena/hero-spirit.svg')) return './assets/spirits/phoenix-stage-1.svg';
+    if (src.endsWith('/arena/boss-dragon.svg')) return './assets/spirits/dragon-stage-4.svg';
     const spiritPrefix = './assets/spirits/';
     if (src.startsWith(spiritPrefix)) {
       const species = src.slice(spiritPrefix.length).split('-stage-')[0];
