@@ -17,7 +17,7 @@ function loadManager(extra = {}) {
 
 test('Asset Manager exposes stable local-only IDs and a safe fallback', () => {
   const assets = loadManager();
-  assert.equal(assets.version, '4.0.0-visual.5');
+  assert.equal(assets.version, '4.0.0-visual.6');
   assert.ok(assets.getInfo().count >= 30);
   assert.equal(assets.resolve('item.fireCharm'), './assets/items/fire-charm.svg');
   assert.equal(assets.resolve('spirit.phoenix.4'), './assets/spirits/phoenix-stage-4.svg');
