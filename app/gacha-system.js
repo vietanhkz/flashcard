@@ -34,8 +34,11 @@
     if (!config.resetOnRarity || typeof config.resetOnRarity !== 'object') throw new TypeError('Cần khai báo resetOnRarity để không tự đoán luật reset pity.');
     if (!config.duplicateShards || typeof config.duplicateShards !== 'object') throw new TypeError('Cần khai báo giá trị đổi mảnh khi trùng vật phẩm.');
     if (!Array.isArray(pool) || !pool.length) throw new TypeError('Bể Gacha đang trống.');
+    const itemIds = new Set();
     for (const item of pool) {
-      if (!item || !item.id || !RARITIES.includes(item.rarity)) throw new TypeError('Vật phẩm Gacha thiếu id hoặc rarity hợp lệ.');
+      if (!item || typeof item.id !== 'string' || !item.id.trim() || !RARITIES.includes(item.rarity)) throw new TypeError('Vật phẩm Gacha thiếu id hoặc rarity hợp lệ.');
+      if (itemIds.has(item.id)) throw new TypeError('ID vật phẩm Gacha bị trùng: ' + item.id + '.');
+      itemIds.add(item.id);
     }
     const weightedPool = RARITIES.some(r => Number(config.weights[r]) > 0 && pool.some(item => item.rarity === r));
     if (!weightedPool) throw new TypeError('Tổng trọng số của các rarity có trong bể phải lớn hơn 0.');
