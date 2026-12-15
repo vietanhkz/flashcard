@@ -19,7 +19,7 @@ Percentages below are an initial code-audit estimate, not a claim that the featu
 | Priority | Area | Starting estimate | Evidence / remaining work |
 |---:|---|---:|---|
 | 1 | Data safety and regression tests | 75% | Staged write, backup, pending recovery and focused tests exist. Expand interruption/corruption and app-level regression coverage. |
-| 2 | ReMind Arena combat | 50% | Combat engine, equipment snapshot, damage/counterattack, Tempo/Spark/debuff and wave/reward state exist. Verify complete UI-to-save-to-resume flows and edge cases. |
+| 2 | ReMind Arena combat | 75%* | Question cursor, per-answer progression, Boss HP scaling, dedicated JSON/CSV question pool, pause/resume and focused pool/combat tests added. Await full CI and manual playthrough before accepting this estimate. |
 | 3 | Bosses and monsters | 25% | Encounter generation and Boss naming/health/reward hooks exist. Need distinct enemy definitions, readable telegraphs/attacks, scaling and acceptance tests. |
 | 4 | Fire Spirit | 50% | Spirit data normalization, streak stages, species selection, collection, memorial/revival and relic hooks exist. Verify progression UI, save/load and all transitions. |
 | 5 | Companion animations | 25% | Four species have staged SVG assets and a basic float treatment. Need state-based idle/happy/support transitions, reduced-motion fallback and visual checks. |
@@ -33,7 +33,7 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 |---:|---:|---|---|---|
 | 0 | 30–45 min | Baseline audit | Confirm branch head, current CI, selected modules and test coverage. No feature percentage increase from inspection alone. | Done: baseline audit; CI run #333 succeeded. |
 | 1 | 45–60 min | Data safety | Validate staged payload schema; reject stale/unversioned staged data, preserve future-version staged data, and test the recovery decisions. | Code and tests committed; CI pending |
-| 2 | 45–60 min | Arena combat | Test end-to-end combat state transitions: correct/wrong answers, player defeat, enemy defeat, wave clear, reward idempotency and equipment snapshot. | Planned |
+| 2 | 45–60 min | Arena combat | Add dedicated uploaded question pool, consume each answer once, differentiate Boss HP/scaling, preserve paused runs; verify correct/wrong answers, player defeat, wave clear, reward idempotency and equipment snapshot. | Code committed; CI/manual playthrough pending |
 | 3 | 45–60 min | Bosses and monsters | Define data-driven enemy/Boss profiles and test HP/damage/reward scaling and encounter validity without changing economy values arbitrarily. | Planned |
 | 4 | 45–60 min | Fire Spirit | Verify stage boundaries, species switching, collection deduplication, memorial/revival and persistence; fix gaps found. | Planned |
 | 5 | 45–60 min | Companion animation | Add state-driven animation hooks for idle/happy/support, preserve static SVG fallback and respect reduced-motion. | Planned |
