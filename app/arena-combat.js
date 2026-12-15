@@ -23,6 +23,10 @@
         id: String(enemy?.id || 'enemy-' + (index + 1)),
         name: String(enemy?.name || (enemy?.isBoss ? 'Boss' : 'Quái')),
         isBoss: !!enemy?.isBoss,
+        kind: String(enemy?.kind || (enemy?.isBoss ? 'boss' : 'slime')),
+        attackName: String(enemy?.attackName || (enemy?.isBoss ? 'Hỏa Long phản kích' : 'Đòn phản công')),
+        telegraph: String(enemy?.telegraph || 'Kẻ địch đang chuẩn bị phản công.'),
+        counterDamage: Math.max(0, Math.floor(finite(enemy?.counterDamage, enemy?.isBoss ? 15 : 10))),
         maxHp: hp,
         hp,
         reward: {
@@ -191,6 +195,45 @@
     return { ok: true, cleansed: false, progress: debuff.progress };
   }
 
+  const ENEMY_PROFILES = [
+    { id: 'ember-slime', kind: 'slime', name: 'Slime Hỏa', hp: 1, counterDamage: 8, attackName: 'Hỏa dịch', telegraph: 'Tích tụ dịch nóng rồi phun thẳng về phía trước.', xp: 5, coins: 1 },
+    { id: 'ash-wolf', kind: 'wolf', name: 'Sói Tro', hp: 1, counterDamage: 10, attackName: 'Vồ bóng tro', telegraph: 'Hạ thấp thân mình, chuẩn bị lao tới.', xp: 7, coins: 1 },
+    { id: 'cinder-guardian', kind: 'guardian', name: 'Hộ Vệ Than Hồng', hp: 1, counterDamage: 12, attackName: 'Khiên chấn', telegraph: 'Nâng khiên, dồn lực cho cú va đập.', xp: 8, coins: 2 },
+    { id: 'ash-knight', kind: 'knight', name: 'Kỵ Sĩ Tro Tàn', hp: 1, counterDamage: 14, attackName: 'Trảm kích', telegraph: 'Thanh kiếm rực đỏ đang tích lực chém.', xp: 10, coins: 2 }
+  ];
+
+  function createArenaEncounters(wave = 1) {
+    const currentWave = Math.max(1, Math.floor(finite(wave, 1)));
+    const regular = Array.from({ length: 4 }, (_, index) => {
+      const profile = ENEMY_PROFILES[(index + currentWave - 1) % ENEMY_PROFILES.length];
+      return {
+        id: profile.id + '-w' + currentWave,
+        kind: profile.kind,
+        name: profile.name,
+        isBoss: false,
+        maxHp: profile.hp,
+        counterDamage: profile.counterDamage + Math.floor((currentWave - 1) / 3),
+        attackName: profile.attackName,
+        telegraph: profile.telegraph,
+        reward: { xp: profile.xp + Math.max(0, currentWave - 1), currency: profile.coins + Math.floor((currentWave - 1) / 4) }
+      };
+    });
+    const bossHp = 6 + Math.max(0, currentWave - 1);
+    const bossNames = ['Hỏa Long Cổ Đại', 'Phượng Hoàng Hắc Diệm', 'Chúa Tể Dung Nham'];
+    regular.push({
+      id: 'arena-boss-w' + currentWave,
+      kind: 'dragon',
+      name: bossNames[(currentWave - 1) % bossNames.length],
+      isBoss: true,
+      maxHp: bossHp,
+      counterDamage: 15 + Math.floor((currentWave - 1) / 2) * 2,
+      attackName: currentWave % 2 ? 'Long tức hủy diệt' : 'Bão lửa dung nham',
+      telegraph: currentWave % 2 ? 'Hỏa Long hít sâu, ngọn lửa đang tụ lại trong lồng ngực.' : 'Mặt đất rung chuyển, dung nham sắp trào lên.',
+      reward: { xp: 40 + currentWave * 5, currency: 8 + currentWave }
+    });
+    return regular;
+  }
+
   function minimumWaveQuestions(wave) {
     const currentWave = Math.max(1, Math.floor(finite(wave, 1)));
     const bossHp = 6 + Math.max(0, currentWave - 1);
@@ -222,5 +265,5 @@
     return true;
   }
 
-  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, currentEnemy, answerTurn, consumeQuestion, useSurge, addDebuff, cleanseProgress, beginNextWave, minimumWaveQuestions, normalizeEquipmentStats, resolveEquipmentDamage, resolveCounterDamage, resolveMaxHealth };
+  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, createArenaEncounters, currentEnemy, answerTurn, consumeQuestion, useSurge, addDebuff, cleanseProgress, beginNextWave, minimumWaveQuestions, normalizeEquipmentStats, resolveEquipmentDamage, resolveCounterDamage, resolveMaxHealth };
 });
