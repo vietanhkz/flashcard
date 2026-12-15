@@ -40,6 +40,25 @@ ReMind là ứng dụng học tập desktop tập trung vào Flashcards, ôn t�
 
 Đây là chế độ sinh tồn mới, tách biệt với Challenge Mode dạng bài kiểm tra có thời gian. Cả hai không ghi đè lẫn nhau.
 
+### Định dạng kho câu hỏi Arena
+
+JSON mẫu (mỗi câu phải có ít nhất hai lựa chọn và đáp án phải trùng một lựa chọn):
+
+```json
+{
+  "questions": [
+    {
+      "id": "q-001",
+      "question": "2 + 2 bằng bao nhiêu?",
+      "choices": ["3", "4", "5", "6"],
+      "answer": "4"
+    }
+  ]
+}
+```
+
+CSV dùng các cột: `question,choice1,choice2,choice3,choice4,answer`. Arena cần tối thiểu 10 câu hợp lệ để mở trận. Câu điền khuyết không có danh sách lựa chọn sẽ bị loại khi nhập.
+
 ## Gacha Engine (4.0 Dev)
 
 Lõi Gacha hỗ trợ:
