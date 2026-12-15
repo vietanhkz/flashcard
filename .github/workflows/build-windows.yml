@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy, release/3.6.0]
+    branches: [main, feature/remind-v2-advanced-study, feature/remind-integration, feature/remind-3.5.0-full-restore, feature/remind-vuon-lua-fantasy, release/3.6.0, v4.0-dev]
     paths:
       - "app/**"
       - "electron/**"
@@ -38,6 +38,7 @@ jobs:
           node --check electron/flashcard-engine.cjs
           node --check electron/excel-import.cjs
           node --check electron/card-metadata.cjs
+          node --check app/storage-safety.js
           node --check app/boot-diagnostics.js
           node --check app/study-utils.js
           node --check app/question-types.js
