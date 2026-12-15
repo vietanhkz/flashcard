@@ -14,6 +14,18 @@ Safety boundary: do not modify `v3.6.0`, its tag, or its release. Do not publish
 
 Percentages below are current progress estimates, not a claim that the feature has passed manual acceptance.
 
+## ReMind 4.0 Base — snapshot scope (15 Dec 2026)
+
+The current development line is being stabilized as a reusable base, not declared a public production release.
+
+- Base branch target: `v4.0-base` (created only after CI passes for the exact source commit).
+- Active development branch: `v4.0-dev`.
+- Stable line `v3.6.0`, its tag and release are not modified.
+- No GitHub Release is created from this baseline.
+- Beginner guide: [docs/USER_GUIDE_V4.md](./USER_GUIDE_V4.md).
+- Recent hardening: Arena CSV import now handles escaped quotes, commas, CRLF and quoted multi-line cells, and rejects malformed quote placement with a readable error. Dedicated regression tests cover these cases.
+- Build/test acceptance for this source change is pending GitHub Actions run #408. The base branch must point only to a commit whose workflow succeeds.
+
 ## Selected priorities and current status
 
 | Priority | Area | Current estimate | Evidence / remaining work |
@@ -39,6 +51,12 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 | 5 | 45–60 min | Companion animation | Add happy/support reactions on top of idle motion and reduced-motion fallback while preserving SVG fallback. | Code and tests committed; CI run #407 succeeded with the final changes |
 | 6 | 45–60 min | Knowledge-tree animation | Add seedling/growing/mature/dormant motion and reduced-motion fallback. | Code and tests committed; CI run #407 succeeded with the final changes |
 | 7 | 45–60 min | Integration regression | Run the full test suite and Windows installer workflow; inspect artifacts and regressions. | CI run #407 succeeded; installer artifact uploaded and verified; manual Windows playthrough still required |
+
+## Additional stabilization work
+
+| Area | Change | Acceptance |
+|---|---|---|
+| Arena CSV import | Strict quote-state parser; escaped quotes and embedded newlines supported; malformed quotes rejected instead of silently corrupting question rows. | Regression tests added; CI run #408 must pass. |
 
 ## Working rules
 
