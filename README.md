@@ -30,11 +30,13 @@ ReMind là ứng dụng học tập desktop tập trung vào Flashcards, ôn t�
 
 ## Endless Arena (4.0 Dev)
 
-- Mỗi đợt sử dụng tối đa 20 câu hỏi hợp lệ.
-- Có quái thường và Boss; trả lời đúng gây sát thương, trả lời sai bị phản công.
-- Có HP người chơi, HP kẻ địch, Tempo, Spark và hiệu ứng bất lợi.
-- Hạ quái nhận phần thưởng theo từng giao dịch; phần thưởng đã nhận được giữ lại khi thất bại.
-- Chuyển đợt giữ sinh lực và thành tích tích lũy.
+- Arena có kho câu hỏi riêng, nhập từ JSON hoặc CSV; không lấy flashcard làm nguồn câu hỏi cho trận mới.
+- Mỗi đợt cần tối thiểu 10 câu trắc nghiệm hợp lệ, tối đa 20 câu; câu không có lựa chọn hoặc đáp án không nằm trong lựa chọn bị loại.
+- Mỗi đợt có 4 quái thường và 1 Boss; Boss có HP riêng tăng theo đợt.
+- Trả lời đúng gây sát thương, trả lời sai bị phản công; mỗi câu chỉ được dùng một lần trong đợt.
+- Có HP người chơi, HP kẻ địch, Tempo, Spark, debuff và phần thưởng theo từng kẻ địch.
+- Có thể tạm rời trận rồi tiếp tục; chuyển đợt giữ sinh lực và thành tích tích lũy.
+- Chế độ Challenge tính giờ cũ vẫn dùng flashcard và giữ nguyên luật hiện tại.
 
 Đây là chế độ sinh tồn mới, tách biệt với Challenge Mode dạng bài kiểm tra có thời gian. Cả hai không ghi đè lẫn nhau.
 
