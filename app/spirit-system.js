@@ -47,7 +47,7 @@
    x.memorialId=x.memorialId||'memorial-'+x.endedAt+'-'+i;
    return x;
   });
-  f.protectedNext=!!f.protectedNext;f.xpBoostNext=!!f.xpBoostNext;
+  f.protectedNext=!!f.protectedNext;f.xpBoostNext=!!f.xpBoostNext;f.mood=['idle','happy','support'].includes(f.mood)?f.mood:'idle';f.moodUntil=Math.max(0,num(f.moodUntil));
   recordForm(f);return f;
  }
  function selectSpecies(f,s,at=Date.now()){if(!f||!SPECIES[s])return false;f.pet=Object.assign({},f.pet||{},{species:s});recordForm(f,at);return true;}
