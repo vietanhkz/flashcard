@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Asset inventory only. Existing SVGs remain placeholders; no gameplay or economy data is defined here.",
+  "note": "Asset inventory only. Monster SVGs remain legacy placeholders until premium layered artwork is integrated; combat animation states are event-driven and save-data neutral.",
   "runtimePolicy": {
     "localFilesOnly": true,
     "neverMutateSaveData": true,
@@ -47,8 +47,8 @@
       "id": "arena.monster",
       "kind": "enemy",
       "current": "app/assets/arena/monster-slime.svg",
-      "quality": "upgraded",
-      "target": "four-distinct-premium-monster-illustrations",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
@@ -65,8 +65,8 @@
       "kind": "enemy-variant",
       "name": "Molten crystal slime",
       "current": "app/assets/arena/monster-slime.svg",
-      "quality": "upgraded",
-      "target": "Molten crystal slime · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
@@ -83,8 +83,8 @@
       "kind": "enemy-variant",
       "name": "Magma dire wolf",
       "current": "app/assets/arena/monster-wolf.svg",
-      "quality": "upgraded",
-      "target": "Magma dire wolf · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
@@ -101,8 +101,8 @@
       "kind": "enemy-variant",
       "name": "Ancient rune guardian",
       "current": "app/assets/arena/monster-guardian.svg",
-      "quality": "upgraded",
-      "target": "Ancient rune guardian · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
@@ -119,8 +119,8 @@
       "kind": "enemy-variant",
       "name": "Ember wraith knight",
       "current": "app/assets/arena/monster-knight.svg",
-      "quality": "upgraded",
-      "target": "Ember wraith knight · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
