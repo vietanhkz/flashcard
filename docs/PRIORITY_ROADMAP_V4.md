@@ -18,12 +18,12 @@ Percentages below are an initial code-audit estimate, not a claim that the featu
 
 | Priority | Area | Starting estimate | Evidence / remaining work |
 |---:|---|---:|---|
-| 1 | Data safety and regression tests | 75% | Staged write, backup, pending recovery and focused tests exist. Expand interruption/corruption and app-level regression coverage. |
-| 2 | ReMind Arena combat | 75%* | Question cursor, per-answer progression, Boss HP scaling, dedicated JSON/CSV question pool, pause/resume and focused pool/combat tests added. Await full CI and manual playthrough before accepting this estimate. |
-| 3 | Bosses and monsters | 25% | Encounter generation and Boss naming/health/reward hooks exist. Need distinct enemy definitions, readable telegraphs/attacks, scaling and acceptance tests. |
-| 4 | Fire Spirit | 50% | Spirit data normalization, streak stages, species selection, collection, memorial/revival and relic hooks exist. Verify progression UI, save/load and all transitions. |
-| 5 | Companion animations | 25% | Four species have staged SVG assets and a basic float treatment. Need state-based idle/happy/support transitions, reduced-motion fallback and visual checks. |
-| 6 | Knowledge-tree animation | 25% | Tree progression and stage artwork exist. Need stage-transition/growth motion, reduced-motion fallback and visual checks. |
+| 1 | Data safety and regression tests | 75% | Backup, staged write, interruption recovery, corrupt/stale rejection and future-schema quarantine are implemented and covered. Final CI and app-level restore check remain. |
+| 2 | ReMind Arena combat | 75% | Dedicated JSON/CSV pool, one-use-per-run question tracking, boss question budget, multi-hit Boss, pause/resume, abandon and save-failure rollback are integrated. Full CI and manual playthrough remain. |
+| 3 | Bosses and monsters | 75% | Four data-driven monster profiles, distinct SVG silhouettes, per-enemy telegraphs, Boss HP scaling and acceptance tests are integrated. Visual playthrough remains. |
+| 4 | Fire Spirit | 75% | Tested daily progress, streak, protection, memorial/revival, relic rewards, species forms and mood reactions are integrated. Final UI/persistence playthrough remains. |
+| 5 | Companion animations | 75% | Idle float, happy/support reactions and reduced-motion fallback are integrated for the staged SVG companions. Manual visual check remains. |
+| 6 | Knowledge-tree animation | 75% | Seedling, growing, mature and dormant states now have stage-aware motion plus reduced-motion fallback. Manual visual check remains. |
 
 ## Work sessions (30–60 minutes each)
 
@@ -32,13 +32,13 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 | Session | Timebox | Scope | Deliverable / acceptance check | Status |
 |---:|---:|---|---|---|
 | 0 | 30–45 min | Baseline audit | Confirm branch head, current CI, selected modules and test coverage. No feature percentage increase from inspection alone. | Done: baseline audit; CI run #333 succeeded. |
-| 1 | 45–60 min | Data safety | Validate staged payload schema; reject stale/unversioned staged data, preserve future-version staged data, and test the recovery decisions. | Code and tests committed; CI pending |
-| 2 | 45–60 min | Arena combat | Add dedicated uploaded question pool, consume each answer once, differentiate Boss HP/scaling, preserve paused runs; verify correct/wrong answers, player defeat, wave clear, reward idempotency and equipment snapshot. | Code committed; CI/manual playthrough pending |
-| 3 | 45–60 min | Bosses and monsters | Define data-driven enemy/Boss profiles and test HP/damage/reward scaling and encounter validity without changing economy values arbitrarily. | Planned |
-| 4 | 45–60 min | Fire Spirit | Verify stage boundaries, species switching, collection deduplication, memorial/revival and persistence; fix gaps found. | Planned |
-| 5 | 45–60 min | Companion animation | Add state-driven animation hooks for idle/happy/support, preserve static SVG fallback and respect reduced-motion. | Planned |
-| 6 | 45–60 min | Knowledge-tree animation | Add stage-aware growth/transition animation, static fallback and reduced-motion behavior. | Planned |
-| 7 | 45–60 min | Integration regression | Run the full test suite and Windows installer workflow; inspect artifacts and regressions. | Planned |
+| 1 | 45–60 min | Data safety | Validate staged payload schema; reject stale/unversioned staged data, preserve future-version staged data, quarantine it without blocking ordinary saves, and test promotion by a later schema. | Code and tests committed; CI run #401 includes the final changes |
+| 2 | 45–60 min | Arena combat | Add dedicated uploaded question pool, consume each answer once across the full run, support multi-hit Boss and preserve paused runs; verify wave clear, reward idempotency, question budget and equipment snapshot. | Code and tests committed; CI run #401 includes the final changes; manual playthrough pending |
+| 3 | 45–60 min | Bosses and monsters | Define data-driven enemy/Boss profiles, unique art and readable telegraphs; test scaling while preserving existing reward/damage baselines. | Code and tests committed; CI run #401 includes the final changes |
+| 4 | 45–60 min | Fire Spirit | Centralize daily progress, goal rewards, streak, protection and memorial transitions; add state-driven companion reactions and tests. | Code and tests committed; CI run #401 includes the final changes |
+| 5 | 45–60 min | Companion animation | Add happy/support reactions on top of idle motion and reduced-motion fallback while preserving SVG fallback. | Code and tests committed; CI run #401 includes the final changes |
+| 6 | 45–60 min | Knowledge-tree animation | Add seedling/growing/mature/dormant motion and reduced-motion fallback. | Code and tests committed; CI run #401 includes the final changes |
+| 7 | 45–60 min | Integration regression | Run the full test suite and Windows installer workflow; inspect artifacts and regressions. | In progress; CI run #401 is building the current branch; manual Windows playthrough still required |
 
 ## Working rules
 
@@ -52,8 +52,8 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 
 ## Current baseline verification
 
-- Branch head at audit: `7287fe8ea12d6b2bfc9a17bdccd8928386248fff`.
-- Data-safety session commits: `d550090` (schema validation), `31cdfaf` (stale/unversioned tests), `46b5427` (preserve future-version staged saves), `e00e4e7` (future-version test).
-- GitHub Actions run #333: success (syntax checks, `npm test`, Windows installer build and artifact upload).
-- This verifies the baseline commit only. Subsequent commits require their own CI verification.
-- The data-safety changes above are committed, but their final CI result is not yet confirmed.
+- Latest feature-code commit at this update: `7849ba02ef5a786b9230e73468b1b4f90e16fa75` (subsequent commits update this roadmap and the regression suite).
+- Data-safety commits: schema validation, stale/unversioned rejection, future-schema quarantine, and recovery by a later schema. The final implementation and tests are included in CI run #401.
+- GitHub Actions run #401: in progress at the time of this update. It includes the current Arena, Fire Spirit, animation, storage and regression-test changes.
+- No release has been created. The stable `v3.6.0` tag and release remain untouched.
+- Acceptance is not 100% until CI passes and the built Windows app completes a manual playthrough.
