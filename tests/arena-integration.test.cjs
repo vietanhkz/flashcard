@@ -75,15 +75,13 @@ test('Arena persists an active fight, reopens paused, resumes, clears a Boss wav
  const reopened=makeHarness(JSON.parse(JSON.stringify(store.value)),store);
  reopened.extension.onStartup();
  assert.match(reopened.extension.challengePage(),/TRẬN ĐẤU ĐANG TẠM DỪNG/);
- reopened.extension.bindPage('challenge');
- reopened.sandbox.document.querySelector('[data-arena-resume]').onclick();
+ reopened.bind('[data-arena-resume]').onclick();
  assert.equal(reopened.data.arenaState.status,'running');
  assert.match(reopened.extension.challengePage(),/ĐẤU TRƯỜNG LINH HỎA/);
 
  for(let i=0;i<8;i++)clickAnswer(reopened);
  assert.equal(reopened.data.arenaState.status,'wave-cleared');
- reopened.extension.bindPage('challenge');
- reopened.sandbox.document.querySelector('[data-arena-next]').onclick();
+ reopened.bind('[data-arena-next]').onclick();
  assert.equal(reopened.data.arenaState.status,'running');
  assert.equal(reopened.data.arenaState.combat.wave,2);
  assert.equal(reopened.data.arenaState.combat.questionIndex,0);
