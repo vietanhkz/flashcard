@@ -86,7 +86,7 @@ test('broken local images retry a same-family static fallback without looping', 
   class FakeImage {
     set src(value) {
       this._src = value;
-      if (value.endsWith('/help.svg')) this.onerror();
+      if (value.endsWith('/help.svg') || value.endsWith('/boss-dragon.svg')) this.onerror();
       else this.onload();
     }
   }
@@ -94,6 +94,10 @@ test('broken local images retry a same-family static fallback without looping', 
   const result = await assets.preload('item.help');
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [
     { id: 'item.help', src: './assets/items/heart.svg', status: 'fallback' }
+  ]);
+  const bossFallback = await assets.preload('arena.boss.dragon');
+  assert.deepEqual(JSON.parse(JSON.stringify(bossFallback)), [
+    { id: 'arena.boss.dragon', src: './assets/spirits/dragon-stage-4.svg', status: 'fallback' }
   ]);
 
   let errorHandler;
