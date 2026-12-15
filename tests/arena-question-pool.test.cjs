@@ -9,3 +9,18 @@ test('parses Vietnamese CSV headers with accents and a UTF-8 BOM',()=>{const csv
 test('rejects duplicate question IDs and selects only unused questions',()=>{const normalized=pool.normalizePool([{id:'same',question:'First',answer:'A',choices:['A','B']},{id:'same',question:'Second',answer:'B',choices:['A','B']},{id:'third',question:'Third',answer:'C',choices:['C','D']}]);assert.equal(normalized.questions.length,2);const picked=pool.selectUnusedQuestions(normalized.questions,['same'],5);assert.deepEqual(picked.map(q=>q.id),['third'])});
 
 test('maps reordered Vietnamese CSV headers by their normalized names',()=>{const csv='Đáp án,Phương án B,Câu hỏi,Phương án A\n"Hà Nội","Huế","Thủ đô Việt Nam?","Hà Nội"';const r=pool.parseFile(csv,'arena.csv');assert.equal(r.questions.length,1);assert.deepEqual(r.questions[0].choices,['Hà Nội','Huế']);assert.equal(r.questions[0].answer,'Hà Nội')});
+
+test('parses escaped quotes and line breaks inside quoted CSV fields',()=>{
+ const csv='question,choice1,choice2,answer\r\n"Who said ""hello""?","A, one","B","A, one"\r\n"Question\ncontinued","True","False","True"';
+ const r=pool.parseFile(csv,'arena.csv');
+ assert.equal(r.questions.length,2);
+ assert.equal(r.questions[0].question,'Who said "hello"?');
+ assert.equal(r.questions[0].choices[0],'A, one');
+ assert.equal(r.questions[1].question,'Question\ncontinued');
+});
+
+test('rejects malformed CSV quotes with a readable parser error',()=>{
+ assert.throws(()=>pool.parseFile('question,choice1,choice2,answer\n"Unclosed,A,B,A','arena.csv'),/chưa được đóng/);
+ assert.throws(()=>pool.parseFile('question,choice1,choice2,answer\nBad"quote,A,B,A','arena.csv'),/giữa một ô/);
+ assert.throws(()=>pool.parseFile('question,choice1,choice2,answer\n"Closed"x,A,B,A','arena.csv'),/sau khi đóng ô/);
+});
