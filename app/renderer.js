@@ -58,6 +58,8 @@ data.coins=Math.max(0,Number(data.coins)||0);
 data.shopPrices=Object.assign({doubleGold:60,xp15:80,xp3:150,streakShield:100},data.shopPrices||{});
 data.inventory=Object.assign({doubleGold:0,xp15:0,xp3:0,streakShield:0,heart:0,help:0,skip:0,time30:0,time60:0,time300:0},data.inventory||{});
 data.equipment=window.ReMindEquipment.createState(data.equipment);
+data.equipmentCatalog=Array.isArray(data.equipmentCatalog)?data.equipmentCatalog.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+data.equipmentInventory=data.equipmentInventory&&typeof data.equipmentInventory==='object'&&!Array.isArray(data.equipmentInventory)?data.equipmentInventory:{};
 data.seedInventory=data.seedInventory&&typeof data.seedInventory==='object'?data.seedInventory:{};
 data.treeCollection=data.treeCollection&&typeof data.treeCollection==='object'?data.treeCollection:{};
 data.treeGarden=Array.isArray(data.treeGarden)?data.treeGarden:[];
