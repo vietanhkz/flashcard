@@ -13,7 +13,7 @@ test('fantasy asset manifest has unique stable IDs and supported quality states'
     assert.ok(asset.id.length > 0);
     assert.equal(ids.has(asset.id), false, 'duplicate asset id: ' + asset.id);
     ids.add(asset.id);
-    assert.ok(['placeholder', 'planned'].includes(asset.quality));
+    assert.ok(['placeholder', 'planned', 'upgraded'].includes(asset.quality));
     assert.ok(Array.isArray(asset.motion));
   }
 });
@@ -39,9 +39,9 @@ test('manifest requires local assets and reduced-motion-safe static fallback', (
 
 test('manifest carries local asset bundle metadata and valid fallbacks', () => {
   assert.equal(manifest.runtimePolicy.networkRequests, false);
-  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.1');
+  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.2');
   for (const asset of manifest.assets) {
-    assert.equal(asset.assetVersion, '4.0.0-visual.1');
+    assert.equal(asset.assetVersion, '4.0.0-visual.2');
     assert.equal(asset.format, 'svg');
     assert.ok([1, 2, 3].includes(asset.preloadPriority));
     assert.equal(typeof asset.fallback, 'string');
