@@ -1729,6 +1729,9 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 .arena-entry-copy h3{margin:5px 0 8px;color:#fbbf24;font-size:22px}
 .arena-entry-copy p{margin:0 0 8px;color:#e7d7c8;line-height:1.55}
 .arena-entry-copy small{color:#f6ad55}
+.arena-question-import{display:grid;gap:6px;margin-top:12px;padding:10px 12px;border:1px dashed rgba(251,191,36,.4);border-radius:10px;background:rgba(15,10,8,.35);color:#fde7c2;font-size:12px;font-weight:700}
+.arena-question-import input{max-width:100%;color:#fff;font-size:12px}
+.arena-question-import small{font-weight:400;line-height:1.45;color:#d6c3ad}
 .arena-start-btn{border:1px solid #f59e0b;border-radius:12px;padding:13px 18px;background:linear-gradient(135deg,#f97316,#b45309);color:#fff;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 24px rgba(194,65,12,.24)}
 .arena-start-btn:disabled{opacity:.4;cursor:not-allowed}
 .arena-page{display:grid;gap:18px}
