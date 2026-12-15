@@ -24,3 +24,8 @@ test('rejects malformed CSV quotes with a readable parser error',()=>{
  assert.throws(()=>pool.parseFile('question,choice1,choice2,answer\nBad"quote,A,B,A','arena.csv'),/giữa một ô/);
  assert.throws(()=>pool.parseFile('question,choice1,choice2,answer\n"Closed"x,A,B,A','arena.csv'),/sau khi đóng ô/);
 });
+
+test('rejects duplicate headers after Vietnamese accent normalization',()=>{
+ const csv='Câu hỏi,Phương án A,Phuong an A,Đáp án\nQ,A,B,A';
+ assert.throws(()=>pool.parseFile(csv,'arena.csv'),/tên cột bị trùng sau khi chuẩn hóa/);
+});
