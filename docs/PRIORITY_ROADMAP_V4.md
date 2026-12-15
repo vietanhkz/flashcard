@@ -56,7 +56,7 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 
 | Area | Change | Acceptance |
 |---|---|---|
-| Arena CSV import | Strict quote-state parser; escaped quotes and embedded newlines supported; malformed quotes rejected instead of silently corrupting question rows. | Regression tests added; CI run #408 must pass. |
+| Arena CSV import | Strict quote-state parser; escaped quotes and embedded newlines supported; malformed quotes rejected instead of silently corrupting question rows. | Regression tests added; CI run #409 must pass. |
 
 ## Working rules
 
