@@ -730,6 +730,7 @@ function useArenaSurge(type){
 }
 function nextArenaWave(){
  const a=data.arenaState;if(!a||a.status!=='wave-cleared')return;
+ const snapshot=JSON.parse(JSON.stringify(a));
  const legacyUsed=(a.questionIds||[]).slice(0,Math.max(0,Number(a.combat.questionIndex)||0));
  if(a.status==='wave-cleared'&&a.question?.cardId)legacyUsed.push(a.question.cardId);
  const used=new Set([...(Array.isArray(a.usedQuestionIds)?a.usedQuestionIds:[]),...legacyUsed].map(String));
@@ -737,12 +738,12 @@ function nextArenaWave(){
  const wave=a.combat.wave+1;
  const pool=shuffle(window.ReMindArenaQuestionPool.selectUnusedQuestions(arenaPool(),used,20));
  const required=window.ReMindArenaCombat.minimumWaveQuestions(wave);
- if(pool.length<required){a.status='questions-exhausted';a.combat.status='questions-exhausted';save();render();return}
+ if(pool.length<required){a.status='questions-exhausted';a.combat.status='questions-exhausted';if(!save()){data.arenaState=snapshot;notify('Không thể lưu kết quả Arena. Tiến trình trước đó vẫn được giữ.')}render();return}
  const count=pool.length,nextIds=pool.slice(0,count).map(c=>c.id);
  if(!window.ReMindArenaCombat.beginNextWave(a.combat,arenaEncounters(5,wave)))return;
  a.questionIds=nextIds;a.questionCount=count;a.question=buildArenaQuestion(pool[0]);a.status='running';
  if(wave%2===0)window.ReMindArenaCombat.addDebuff(a.combat,{id:'Sương mù linh lực',requiredProgress:3});
- save();render();
+ if(!save()){data.arenaState=snapshot;notify('Không thể lưu đợt mới. Tiến trình trước đó vẫn được giữ.')}render();
 }
 function arenaPausedMarkup(){const a=data.arenaState,c=a.combat,enemy=window.ReMindArenaCombat.currentEnemy(c);return '<div class="challenge-page arena-result"><div class="challenge-result-card"><div class="challenge-trophy">🔥</div><span class="challenge-eyebrow">ENDLESS SURVIVAL · WAVE '+c.wave+'</span><h2>TRẬN ĐẤU ĐANG TẠM DỪNG</h2><p>'+(enemy?'Đang đối đầu với '+esc(enemy.name)+'.':'Tiến trình Arena đã được lưu.')+' Bạn có thể tiếp tục mà không mất tiến trình.</p><div class="challenge-result-stats"><div><b>'+c.playerHp+'/'+c.maxPlayerHp+'</b><small>Sinh lực</small></div><div><b>'+c.defeated.length+'</b><small>Quái đã hạ</small></div><div><b>'+c.questionIndex+'/'+a.questionCount+'</b><small>Câu đã dùng</small></div></div><button class="arena-start-btn" data-arena-resume>TIẾP TỤC CHIẾN ĐẤU →</button><button class="secondary-btn" data-arena-abandon>Rời trận và bỏ lượt</button></div></div>'}
 function resumeArena(){const a=data.arenaState;if(!a||a.status!=='paused')return;a.status='running';a.resumedAt=now();if(!save()){a.status='paused';return}render()}
