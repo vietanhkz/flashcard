@@ -111,3 +111,11 @@ No uncertain rule above is silently implemented in this baseline audit.
 - Values are normalized to finite non-negative numbers. With no catalog or owned equipment configured, combat retains its previous baseline values.
 - Added unit tests for stat normalization, outgoing damage, defense mitigation, health bonus and neutral defaults.
 - Critical chance and other unrecognized stats remain display-only until a separate combat rule is specified.
+
+
+## 12. Fantasy asset manifest groundwork (15 Dec 2026)
+
+- Added `app/assets/fantasy/manifest.json` to inventory current Arena, Spirit, item and Vườn Lửa visual files and distinguish existing SVG placeholders from art still planned.
+- The manifest records stable asset IDs, visual roles, intended production-art targets and non-gameplay motion state names. It does not define combat timing, rewards, item values or progression rules.
+- Added regression tests that verify unique IDs, existing local paths, safe repository-relative paths, explicit planned entries, and the static/reduced-motion fallback policy.
+- This is asset-pipeline groundwork, not a completed high-resolution art pack or runtime animation implementation. Existing SVG assets remain unchanged.

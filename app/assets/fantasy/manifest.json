@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "note": "Asset inventory only. Existing SVGs remain placeholders; no gameplay or economy data is defined here.",
+  "runtimePolicy": {
+    "localFilesOnly": true,
+    "neverMutateSaveData": true,
+    "respectReducedMotion": true,
+    "fallback": "static"
+  },
+  "assets": [
+    {
+      "id": "arena.background",
+      "kind": "background",
+      "current": "app/assets/challenge-arena.svg",
+      "quality": "placeholder",
+      "target": "painted-background",
+      "motion": [
+        "ambient-fog",
+        "light-shift"
+      ]
+    },
+    {
+      "id": "arena.hero",
+      "kind": "character",
+      "current": null,
+      "quality": "planned",
+      "target": "layered-character-art",
+      "motion": [
+        "idle",
+        "attack",
+        "hit",
+        "recover"
+      ]
+    },
+    {
+      "id": "arena.monster",
+      "kind": "enemy",
+      "current": null,
+      "quality": "planned",
+      "target": "layered-character-art",
+      "motion": [
+        "idle",
+        "attack",
+        "hit",
+        "defeat"
+      ]
+    },
+    {
+      "id": "arena.boss.dragon",
+      "kind": "boss",
+      "current": null,
+      "quality": "planned",
+      "target": "layered-boss-art",
+      "motion": [
+        "idle",
+        "telegraph",
+        "attack",
+        "hit",
+        "defeat"
+      ]
+    },
+    {
+      "id": "spirit.cat",
+      "kind": "companion",
+      "current": "app/assets/spirits/cat-stage-1.svg",
+      "quality": "placeholder",
+      "target": "layered-companion-art",
+      "motion": [
+        "idle",
+        "happy",
+        "support"
+      ]
+    },
+    {
+      "id": "spirit.dog",
+      "kind": "companion",
+      "current": "app/assets/spirits/dog-stage-1.svg",
+      "quality": "placeholder",
+      "target": "layered-companion-art",
+      "motion": [
+        "idle",
+        "happy",
+        "support"
+      ]
+    },
+    {
+      "id": "spirit.dragon",
+      "kind": "companion",
+      "current": "app/assets/spirits/dragon-stage-1.svg",
+      "quality": "placeholder",
+      "target": "layered-companion-art",
+      "motion": [
+        "idle",
+        "happy",
+        "support"
+      ]
+    },
+    {
+      "id": "spirit.phoenix",
+      "kind": "companion",
+      "current": "app/assets/spirits/phoenix-stage-1.svg",
+      "quality": "placeholder",
+      "target": "layered-companion-art",
+      "motion": [
+        "idle",
+        "happy",
+        "support"
+      ]
+    },
+    {
+      "id": "item.fireCharm",
+      "kind": "item",
+      "current": "app/assets/items/fire-charm.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": []
+    },
+    {
+      "id": "item.phoenixFeather",
+      "kind": "item",
+      "current": "app/assets/items/phoenix-feather.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": []
+    },
+    {
+      "id": "item.reviveHeart",
+      "kind": "item",
+      "current": "app/assets/items/fire-heart.svg",
+      "quality": "placeholder",
+      "target": "high-resolution-icon",
+      "motion": []
+    },
+    {
+      "id": "world.vuonLua",
+      "kind": "environment",
+      "current": "app/assets/shops/vuon-lua-bg.svg",
+      "quality": "placeholder",
+      "target": "painted-environment",
+      "motion": [
+        "ambient-particles",
+        "light-shift"
+      ]
+    }
+  ]
+}
