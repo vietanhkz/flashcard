@@ -1873,3 +1873,41 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 @keyframes arena-counter-vfx{0%{opacity:0;background:radial-gradient(circle at 28% 55%,rgba(255,80,48,.9),transparent 12%)}30%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
 @keyframes arena-defeat-vfx{0%{opacity:0;background:radial-gradient(circle,rgba(255,226,151,.9),transparent 10%)}40%{opacity:1}100%{opacity:0;transform:scale(1.18)}}
 @media(prefers-reduced-motion:reduce){.arena-art-stage,.arena-art-aura,.arena-art-embers,.arena-vfx-layer,.arena-player-art .arena-spirit-orb{animation:none!important;transform:none!important;opacity:.65}}
+
+
+/* ReMind 4.0 complete visual motion layer: shop relics, equipment and all spirit forms. */
+.item-illustration{position:relative;isolation:isolate;overflow:hidden}
+.item-illustration::before{content:"";position:absolute;inset:-35%;z-index:0;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 32%,rgba(255,219,145,.16) 40%,transparent 48% 78%,rgba(255,145,64,.12) 86%,transparent 94%);opacity:.48;animation:remind-item-orbit 12s linear infinite}
+.item-illustration::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(118deg,transparent 20%,rgba(255,239,197,.18) 46%,transparent 62%);transform:translateX(-130%);opacity:0}
+.item-illustration .item-image,.item-illustration .item-svg{position:relative;z-index:2;transform-origin:50% 72%;animation:remind-item-idle 4.2s ease-in-out infinite;will-change:transform,filter}
+.shop-item:hover .item-illustration::after,.inventory-item:hover .item-illustration::after{opacity:1;animation:remind-item-sheen .8s ease-out}
+.shop-item:hover .item-illustration .item-image,.inventory-item:hover .item-illustration .item-image{animation:remind-item-activate .58s cubic-bezier(.2,.8,.2,1)}
+.shop-item:active .item-illustration .item-image{transform:scale(.94)}
+.fire-relic-setting>img,.spirit-relic-art img{transform-origin:50% 75%;animation:remind-item-idle 4.4s ease-in-out infinite;filter:drop-shadow(0 0 9px rgba(245,137,55,.32))}
+.fire-relic-setting:hover>img,.shop-spirit-relic:hover .spirit-relic-art img{animation:remind-item-activate .58s ease-out}
+.spirit-current-art img{transform-origin:50% 80%;animation:spiritFloat 4.2s ease-in-out infinite,remind-spirit-glow 3.2s ease-in-out infinite}
+.spirit-form-card img,.spirit-memorial-card img,.spirit-species-choice img{transform-origin:50% 80%;animation:remind-spirit-card-idle 5.2s ease-in-out infinite}
+.spirit-form-card:hover img,.spirit-species-choice:hover img{animation:remind-spirit-unlock .7s cubic-bezier(.2,.8,.2,1)}
+.spirit-form-card{position:relative;overflow:hidden}
+.spirit-form-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,213,140,.12) 48%,transparent 70%);transform:translateX(-130%)}
+.spirit-form-card:hover::after{animation:remind-item-sheen .85s ease-out}
+.arena-enemy-art.boss .arena-art-stage{animation:arena-boss-breathe 4.6s ease-in-out infinite}
+.arena-enemy-art.boss .arena-art-aura{background:radial-gradient(ellipse,rgba(255,92,32,.36),rgba(180,24,24,.16) 48%,transparent 74%);animation:arena-boss-core-pulse 2.2s ease-in-out infinite}
+.arena-battlefield.is-hit .arena-enemy-art.boss .arena-art-stage{animation:arena-boss-hit .6s cubic-bezier(.2,.8,.2,1) both}
+.arena-battlefield.is-countered .arena-enemy-art.boss .arena-art-stage{animation:arena-boss-strike .72s cubic-bezier(.2,.8,.2,1) both}
+.arena-battlefield.is-enemy-defeated .arena-enemy-art.boss .arena-art-stage{animation:arena-enemy-fall 1.05s ease-in forwards}
+.arena-player-art.is-player-striking .arena-hero-image{animation:arena-hero-cast .58s cubic-bezier(.2,.8,.2,1)}
+.arena-player-art.is-player-hit .arena-hero-image{animation:arena-player-recoil .48s ease-out}
+@keyframes remind-item-orbit{to{transform:rotate(1turn)}}
+@keyframes remind-item-idle{0%,100%{transform:translateY(0) rotate(-1deg) scale(1);filter:drop-shadow(0 8px 12px rgba(20,10,24,.28))}50%{transform:translateY(-4px) rotate(1deg) scale(1.035);filter:drop-shadow(0 12px 16px rgba(245,130,48,.35))}}
+@keyframes remind-item-sheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes remind-item-activate{0%{transform:scale(1) rotate(0)}38%{transform:scale(1.13) rotate(-5deg);filter:drop-shadow(0 0 18px rgba(255,177,75,.9))}100%{transform:scale(1) rotate(0)}}
+@keyframes remind-spirit-glow{0%,100%{filter:drop-shadow(0 0 16px rgba(244,147,69,.38))}50%{filter:drop-shadow(0 0 28px rgba(255,191,95,.72))}}
+@keyframes remind-spirit-card-idle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)}}
+@keyframes remind-spirit-unlock{0%{transform:scale(1)}45%{transform:scale(1.2) rotate(-5deg);filter:drop-shadow(0 0 14px rgba(255,198,104,.95))}100%{transform:scale(1) rotate(0)}}
+@keyframes arena-boss-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.018)}}
+@keyframes arena-boss-core-pulse{0%,100%{transform:scale(.88);opacity:.58}50%{transform:scale(1.22);opacity:1}}
+@keyframes arena-boss-hit{0%{transform:translateX(0) rotate(0)}18%{transform:translateX(-18px) rotate(-4deg) scale(1.04)}46%{transform:translateX(12px) rotate(3deg)}100%{transform:translateX(0) rotate(0)}}
+@keyframes arena-boss-strike{0%{transform:translateX(0) scale(1)}38%{transform:translateX(-32px) scale(1.1)}72%{transform:translateX(12px) scale(.98)}100%{transform:translateX(0) scale(1)}}
+@keyframes arena-hero-cast{0%{transform:translateX(0) scale(1)}38%{transform:translateX(30px) scale(1.14);filter:drop-shadow(0 0 22px rgba(255,192,88,.95))}100%{transform:translateX(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.item-illustration::before,.item-illustration .item-image,.item-illustration .item-svg,.fire-relic-setting>img,.spirit-relic-art img,.spirit-current-art img,.spirit-form-card img,.spirit-memorial-card img,.spirit-species-choice img,.arena-enemy-art.boss .arena-art-stage,.arena-enemy-art.boss .arena-art-aura,.arena-player-art .arena-hero-image{animation:none!important;transform:none!important}}
