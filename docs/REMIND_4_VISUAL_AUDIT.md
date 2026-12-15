@@ -54,7 +54,7 @@ Other asset families include additional shop items, subject icons, shop banner/b
 | Full runtime usage map | Shop items, Spirit forms, Arena hero and Boss integrated; remaining surfaces still need review |
 | Premium item art | All 13 Shop and Spirit relic icons refreshed and routed through the manager |
 | Unique animated monster/Boss art | Static dedicated Hỏa Long art is integrated; additional enemy variants and animated Boss states remain |
-| Combat VFX | Not started |
+| Combat VFX | Impact flash, Boss ember aura and reduced-motion-safe behavior implemented; final visual tuning remains |
 | Runtime Asset Manager | Implemented: immutable local registry, preload/cache, missing-image fallback and safe static fallback |
 | Versioned local asset bundle | Implemented: `4.0.0-visual.4` manifest metadata |
 | Offline/production asset validation | Local path and fallback tests added; latest Windows package run pending |
