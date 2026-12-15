@@ -97,3 +97,5 @@ test('question consumption migrates older saved combat states without a question
   state.enemyIndex = 1;
   assert.deepEqual(arena.consumeQuestion(state, 4), { ok: true, exhausted: false, questionIndex: 2 });
 });
+
+test('wave question selection cannot repeat IDs already used in the run',()=>{const pool=[{id:'q1'},{id:'q2'},{id:'q3'},{id:'q4'},{id:'q5'},{id:'q6'}];const first=arena.selectUnusedQuestions(pool,[],5);assert.deepEqual(first.map(q=>q.id),['q1','q2','q3','q4','q5']);const next=arena.selectUnusedQuestions(pool,first.map(q=>q.id),5);assert.deepEqual(next.map(q=>q.id),['q6'])});
