@@ -17,7 +17,7 @@ function loadManager(extra = {}) {
 
 test('Asset Manager exposes stable local-only IDs and a safe fallback', () => {
   const assets = loadManager();
-  assert.equal(assets.version, '4.0.0-visual.3');
+  assert.equal(assets.version, '4.0.0-visual.4');
   assert.ok(assets.getInfo().count >= 30);
   assert.equal(assets.resolve('item.fireCharm'), './assets/items/fire-charm.svg');
   assert.equal(assets.resolve('spirit.phoenix.4'), './assets/spirits/phoenix-stage-4.svg');
@@ -116,4 +116,14 @@ test('broken local images retry a same-family static fallback without looping', 
   assert.equal(attrs['data-remind-fallback'], '1');
   errorHandler({ target: image });
   assert.equal(image.src, './assets/spirits/phoenix-stage-1.svg');
+});
+
+test('all current Store and Spirit relic icons use the refreshed fantasy SVG set', () => {
+  const paths = ['heart','help','skip','time30','time60','time300','double-gold','xp-potion','xp-boost','streak-shield','fire-charm','phoenix-feather','fire-heart'];
+  for (const name of paths) {
+    const svg = fs.readFileSync(path.join(root, 'app/assets/items/' + name + '.svg'), 'utf8');
+    assert.match(svg, /<svg[^>]*viewBox="0 0 160 160"/);
+    assert.match(svg, /<linearGradient id="core"/);
+    assert.match(svg, /<circle cx="80" cy="80" r="62"/);
+  }
 });

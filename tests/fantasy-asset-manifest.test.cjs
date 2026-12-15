@@ -39,9 +39,9 @@ test('manifest requires local assets and reduced-motion-safe static fallback', (
 
 test('manifest carries local asset bundle metadata and valid fallbacks', () => {
   assert.equal(manifest.runtimePolicy.networkRequests, false);
-  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.3');
+  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.4');
   for (const asset of manifest.assets) {
-    assert.equal(asset.assetVersion, '4.0.0-visual.3');
+    assert.equal(asset.assetVersion, '4.0.0-visual.4');
     assert.equal(asset.format, 'svg');
     assert.ok([1, 2, 3].includes(asset.preloadPriority));
     assert.equal(typeof asset.fallback, 'string');
@@ -58,4 +58,10 @@ test('Arena background is the upgraded local Vườn Lửa illustration', () => 
   assert.match(svg, /<svg[^>]*viewBox="0 0 1600 900"/);
   assert.match(svg, /Đấu trường Vườn Lửa/);
   assert.equal(/<image[^>]+href="https?:/i.test(svg), false);
+});
+
+test('all registered item assets are marked as upgraded fantasy artwork', () => {
+  const items = manifest.assets.filter(asset => asset.kind === 'item');
+  assert.ok(items.length >= 13);
+  for (const asset of items) assert.equal(asset.quality, 'upgraded', asset.id);
 });

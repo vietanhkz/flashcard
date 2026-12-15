@@ -6,7 +6,7 @@
     "neverMutateSaveData": true,
     "respectReducedMotion": true,
     "fallback": "static",
-    "assetManager": "4.0.0-visual.3",
+    "assetManager": "4.0.0-visual.4",
     "cache": "in-memory",
     "networkRequests": false
   },
@@ -21,7 +21,7 @@
         "ambient-fog",
         "light-shift"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 1,
       "fallback": "app/assets/challenge-arena.svg"
@@ -38,7 +38,7 @@
         "hit",
         "recover"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/spirits/phoenix-stage-1.svg"
@@ -55,7 +55,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -73,7 +73,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/spirits/dragon-stage-4.svg"
@@ -89,7 +89,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -105,7 +105,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -121,7 +121,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -137,7 +137,7 @@
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -146,10 +146,10 @@
       "id": "item.fireCharm",
       "kind": "item",
       "current": "app/assets/items/fire-charm.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -158,10 +158,10 @@
       "id": "item.phoenixFeather",
       "kind": "item",
       "current": "app/assets/items/phoenix-feather.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -170,10 +170,10 @@
       "id": "item.reviveHeart",
       "kind": "item",
       "current": "app/assets/items/fire-heart.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -188,7 +188,7 @@
         "ambient-particles",
         "light-shift"
       ],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 1,
       "fallback": "app/assets/challenge-arena.svg"
@@ -197,10 +197,10 @@
       "id": "item.heart",
       "kind": "item",
       "current": "app/assets/items/heart.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -209,10 +209,10 @@
       "id": "item.help",
       "kind": "item",
       "current": "app/assets/items/help.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -221,10 +221,10 @@
       "id": "item.skip",
       "kind": "item",
       "current": "app/assets/items/skip.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -233,10 +233,10 @@
       "id": "item.time30",
       "kind": "item",
       "current": "app/assets/items/time30.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -245,10 +245,10 @@
       "id": "item.time60",
       "kind": "item",
       "current": "app/assets/items/time60.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -257,10 +257,10 @@
       "id": "item.time300",
       "kind": "item",
       "current": "app/assets/items/time300.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -269,10 +269,10 @@
       "id": "item.doubleGold",
       "kind": "item",
       "current": "app/assets/items/double-gold.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -281,10 +281,10 @@
       "id": "item.xpPotion",
       "kind": "item",
       "current": "app/assets/items/xp-potion.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -293,10 +293,10 @@
       "id": "item.xpBoost",
       "kind": "item",
       "current": "app/assets/items/xp-boost.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -305,10 +305,10 @@
       "id": "item.streakShield",
       "kind": "item",
       "current": "app/assets/items/streak-shield.svg",
-      "quality": "placeholder",
-      "target": "high-resolution-icon",
+      "quality": "upgraded",
+      "target": "ornate-fantasy-item-icon",
       "motion": [],
-      "assetVersion": "4.0.0-visual.3",
+      "assetVersion": "4.0.0-visual.4",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
