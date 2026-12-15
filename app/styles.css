@@ -1719,3 +1719,40 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
  .toolbar #card-type-filter,.toolbar #card-filter{width:100%;min-width:0}
  .card-filter-summary{margin-top:2px}
 }
+
+
+/* ReMind 4.0 · Endless Arena */
+.arena-entry{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:22px;margin:22px 0;padding:22px;background:radial-gradient(circle at 8% 50%,rgba(249,115,22,.18),transparent 38%),linear-gradient(120deg,#17131b,#251713 58%,#17131b);border:1px solid rgba(245,158,11,.32);color:#fff;overflow:hidden}
+.arena-entry-art{position:relative;display:grid;place-items:center;min-height:100px}
+.arena-entry-rune{position:absolute;inset:0;display:grid;place-items:center;color:rgba(251,191,36,.45);font-size:94px;animation:arena-rune-pulse 4s ease-in-out infinite}
+.arena-entry-orb{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;font-size:34px;background:radial-gradient(circle at 35% 28%,#fff7c2,#fb923c 35%,#9a3412 72%,#3b160d);box-shadow:0 0 24px rgba(249,115,22,.55),inset 0 0 14px rgba(255,255,255,.35)}
+.arena-entry-copy h3{margin:5px 0 8px;color:#fbbf24;font-size:22px}
+.arena-entry-copy p{margin:0 0 8px;color:#e7d7c8;line-height:1.55}
+.arena-entry-copy small{color:#f6ad55}
+.arena-start-btn{border:1px solid #f59e0b;border-radius:12px;padding:13px 18px;background:linear-gradient(135deg,#f97316,#b45309);color:#fff;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 8px 24px rgba(194,65,12,.24)}
+.arena-start-btn:disabled{opacity:.4;cursor:not-allowed}
+.arena-page{display:grid;gap:18px}
+.arena-battlefield{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:260px;padding:24px;border:1px solid rgba(245,158,11,.25);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,rgba(194,65,12,.28),transparent 55%),linear-gradient(135deg,#17131b,#241713 55%,#111827)}
+.arena-battle-glow{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 34px,rgba(251,191,36,.025) 35px 36px)}
+.arena-enemy-art,.arena-player-art{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;color:#fff}
+.arena-enemy-rank{font-size:11px;letter-spacing:.16em;color:#fdba74;font-weight:900}
+.arena-monster{font-size:88px;line-height:1.2;filter:drop-shadow(0 0 18px rgba(249,115,22,.5));animation:arena-monster-float 3s ease-in-out infinite}
+.arena-enemy-art.boss .arena-monster{font-size:112px;filter:drop-shadow(0 0 24px rgba(239,68,68,.65))}
+.arena-enemy-hp,.arena-player-hp{width:min(220px,85%);height:9px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.arena-enemy-hp i,.arena-player-hp i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .25s ease}
+.arena-enemy-art small,.arena-player-art small{color:#f4d6bd}
+.arena-spirit-orb{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;font-size:40px;background:radial-gradient(circle at 35% 25%,#fff7c2,#fb923c 42%,#7c2d12 80%);box-shadow:0 0 28px rgba(249,115,22,.55);animation:arena-rune-pulse 2.8s ease-in-out infinite}
+.arena-player-art b{color:#fcd34d}
+.arena-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.arena-hud>div{padding:13px 15px;border:1px solid rgba(245,158,11,.2);border-radius:12px;background:var(--panel,#fff)}
+.arena-hud small{display:block;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.1em}
+.arena-hud b{display:block;margin-top:5px;font-size:18px}
+.arena-debuff{padding:10px 14px;border:1px solid rgba(168,85,247,.35);border-radius:10px;background:rgba(126,34,206,.09);color:#c084fc;font-weight:800}
+.arena-question{border-color:rgba(245,158,11,.28)}
+.arena-actions{display:flex;flex-wrap:wrap;gap:10px}
+.arena-surge-btn{padding:11px 15px;border-radius:10px;border:1px solid rgba(245,158,11,.35);background:rgba(180,83,9,.1);color:var(--text);font-weight:800;cursor:pointer}
+.arena-surge-btn:disabled{opacity:.4;cursor:not-allowed}
+.arena-result .challenge-result-card{border-color:rgba(245,158,11,.35);background:radial-gradient(circle at top,rgba(249,115,22,.14),transparent 48%),var(--panel)}
+@keyframes arena-monster-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes arena-rune-pulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.07);opacity:1}}
+@media(max-width:760px){.arena-entry{grid-template-columns:74px 1fr}.arena-entry-art{min-height:80px}.arena-entry-orb{width:58px;height:58px}.arena-entry-rune{font-size:70px}.arena-start-btn{grid-column:1/-1}.arena-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.arena-battlefield{min-height:220px;padding:15px}.arena-monster{font-size:62px}.arena-enemy-art.boss .arena-monster{font-size:78px}}
