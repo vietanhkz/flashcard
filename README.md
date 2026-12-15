@@ -31,11 +31,11 @@ ReMind là ứng dụng học tập desktop tập trung vào Flashcards, ôn t�
 ## Endless Arena (4.0 Dev)
 
 - Arena có kho câu hỏi riêng, nhập từ JSON hoặc CSV; không lấy flashcard làm nguồn câu hỏi cho trận mới.
-- Mỗi đợt cần tối thiểu 10 câu trắc nghiệm hợp lệ, tối đa 20 câu; câu không có lựa chọn hoặc đáp án không nằm trong lựa chọn bị loại.
-- Mỗi đợt có 4 quái thường và 1 Boss; Boss có HP riêng tăng theo đợt.
-- Trả lời đúng gây sát thương, trả lời sai bị phản công; mỗi câu chỉ được dùng một lần trong đợt.
+- Để mở trận cần ít nhất 10 câu trắc nghiệm hợp lệ; mỗi đợt lấy tối đa 20 câu chưa dùng. Câu không có lựa chọn hoặc đáp án không nằm trong lựa chọn bị loại.
+- Mỗi đợt có 4 quái thường với hình dạng/đòn đánh riêng và 1 Boss; HP Boss tăng theo đợt, có telegraph báo trước đòn phản công.
+- Trả lời đúng gây sát thương, trả lời sai bị phản công; câu đã trả lời không xuất hiện lại trong toàn bộ lượt sinh tồn. Boss cần nhiều câu đúng để bị hạ.
 - Có HP người chơi, HP kẻ địch, Tempo, Spark, debuff và phần thưởng theo từng kẻ địch.
-- Có thể tạm rời trận rồi tiếp tục; chuyển đợt giữ sinh lực và thành tích tích lũy.
+- Có thể tạm rời trận rồi tiếp tục; chuyển đợt giữ sinh lực và thành tích tích lũy. Nếu kho không còn đủ câu mới cho đợt kế tiếp, lượt sinh tồn kết thúc thay vì lặp câu.
 - Chế độ Challenge tính giờ cũ vẫn dùng flashcard và giữ nguyên luật hiện tại.
 
 Đây là chế độ sinh tồn mới, tách biệt với Challenge Mode dạng bài kiểm tra có thời gian. Cả hai không ghi đè lẫn nhau.
@@ -57,7 +57,7 @@ JSON mẫu (mỗi câu phải có ít nhất hai lựa chọn và đáp án ph�
 }
 ```
 
-CSV dùng các cột: `question,choice1,choice2,choice3,choice4,answer`. Arena cần tối thiểu 10 câu hợp lệ để mở trận. Câu điền khuyết không có danh sách lựa chọn sẽ bị loại khi nhập.
+CSV dùng các cột: `question,choice1,choice2,choice3,choice4,answer`; bộ nhập cũng nhận diện tiêu đề tiếng Việt có dấu như `Câu hỏi`, `Lựa chọn 1`, `Phương án A`, `Đáp án`. Tệp CSV UTF-8 có BOM được hỗ trợ. Arena cần tối thiểu 10 câu hợp lệ để mở trận. Câu điền khuyết không có danh sách lựa chọn sẽ bị loại khi nhập.
 
 ## Gacha Engine (4.0 Dev)
 
@@ -76,6 +76,7 @@ Lõi Gacha hỗ trợ:
 - Sao lưu dữ liệu gốc trước khi chuyển đổi.
 - Ghi dữ liệu mới vào vùng tạm và xác minh trước khi thay thế.
 - Có thể khôi phục payload tạm hợp lệ sau khi ứng dụng bị dừng giữa quá trình lưu.
+- Payload tạm của schema mới hơn được cách ly, không bị bản cũ ghi đè; phiên bản tương thích sau này có thể tiếp nhận lại payload đó.
 - Không tự xóa flashcards, bộ thẻ, lịch sử học, XP, xu, vật phẩm hoặc tiến độ cây.
 
 Dù có cơ chế bảo vệ, người dùng vẫn nên xuất một bản sao lưu JSON trước khi cài bản Dev.
