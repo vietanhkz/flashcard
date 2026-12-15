@@ -7,14 +7,16 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 
 function makeHarness(initial,store){
- const nodes={};
+ const nodes={},collections={};
  const document={
   querySelector(selector){return nodes[selector]||null},
   querySelectorAll(selector){
-   if(selector==='[data-arena-answer]')return [0,1].map(index=>({dataset:{arenaAnswer:String(index)}}));
-   if(selector==='[data-arena-exit]')return [{dataset:{},onclick:null}];
-   if(selector==='[data-arena-surge]')return [{dataset:{arenaSurge:'double-progress'},onclick:null}];
-   return [];
+   if(collections[selector])return collections[selector];
+   if(selector==='[data-arena-answer]')collections[selector]=[0,1].map(index=>({dataset:{arenaAnswer:String(index)},onclick:null}));
+   else if(selector==='[data-arena-exit]')collections[selector]=[{dataset:{},onclick:null}];
+   else if(selector==='[data-arena-surge]')collections[selector]=[{dataset:{arenaSurge:'double-progress'},onclick:null}];
+   else collections[selector]=[];
+   return collections[selector];
   }
  };
  const sandbox={console,Date,Math,Intl,Set,Map,JSON,Number,String,Object,Array,Boolean,RegExp,Error,confirm:()=>true,document,window:{}};
