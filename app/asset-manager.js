@@ -9,6 +9,7 @@
     'arena.background': './assets/challenge-arena.svg',
     'arena.hero': './assets/arena/hero-spirit.svg',
     'arena.boss.dragon': './assets/arena/boss-dragon.svg',
+    'arena.monster': './assets/arena/monster-slime.svg',
     'arena.monster.slime': './assets/arena/monster-slime.svg',
     'arena.monster.wolf': './assets/arena/monster-wolf.svg',
     'arena.monster.guardian': './assets/arena/monster-guardian.svg',
