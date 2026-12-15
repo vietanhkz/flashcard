@@ -39,9 +39,9 @@ test('manifest requires local assets and reduced-motion-safe static fallback', (
 
 test('manifest carries local asset bundle metadata and valid fallbacks', () => {
   assert.equal(manifest.runtimePolicy.networkRequests, false);
-  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.4');
+  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.6');
   for (const asset of manifest.assets) {
-    assert.equal(asset.assetVersion, '4.0.0-visual.4');
+    assert.equal(asset.assetVersion, '4.0.0-visual.6');
     assert.equal(asset.format, 'svg');
     assert.ok([1, 2, 3].includes(asset.preloadPriority));
     assert.equal(typeof asset.fallback, 'string');
