@@ -31,8 +31,8 @@ The current development line is being stabilized as a reusable base, not declare
 | Priority | Area | Current estimate | Evidence / remaining work |
 |---:|---|---:|---|
 | 1 | Data safety and regression tests | 75% | Backup, staged write, interruption recovery, corrupt/stale rejection and future-schema quarantine are implemented and covered. CI passed; app-level restore check remains. |
-| 2 | ReMind Arena combat | 75% | Dedicated JSON/CSV pool, one-use-per-run question tracking, boss question budget, multi-hit Boss, pause/resume, abandon and save-failure rollback are integrated. Manual playthrough remains. |
-| 3 | Bosses and monsters | 75% | Four data-driven monster profiles, distinct SVG silhouettes, per-enemy telegraphs, Boss HP scaling and acceptance tests are integrated. Visual playthrough remains. |
+| 2 | ReMind Arena combat | 85% | Dedicated JSON/CSV pool, cross-wave unique-question tracking, multi-hit Boss, Endless wave progression, pause/reopen/resume, idempotent rewards and save-failure rollback are covered by integration tests. Manual Windows playthrough remains. |
+| 3 | Bosses and monsters | 80% | Four data-driven monster profiles, distinct SVG silhouettes, per-enemy telegraphs, Boss HP scaling and a complete four-monster-plus-Boss wave are covered by integration tests. Visual playthrough remains. |
 | 4 | Fire Spirit | 75% | Tested daily progress, streak, protection, memorial/revival, relic rewards, species forms and mood reactions are integrated. Final UI/persistence playthrough remains. |
 | 5 | Companion animations | 75% | Idle float, happy/support reactions and reduced-motion fallback are integrated for the staged SVG companions. Manual visual check remains. |
 | 6 | Knowledge-tree animation | 75% | Seedling, growing, mature and dormant states now have stage-aware motion plus reduced-motion fallback. Manual visual check remains. |
@@ -78,3 +78,12 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 - The installer was verified as a Windows PE/NSIS executable and silently installed successfully on the Windows runner. This environment cannot launch an interactive Windows playthrough, so manual gameplay acceptance is still pending.
 - No release has been created. The stable `v3.6.0` tag and release remain untouched.
 - Acceptance is not 100% until the built Windows app completes a manual playthrough.
+
+
+## 8. Arena end-to-end integration hardening (15 Dec 2026)
+
+- \`answerArena\` now commits combat state, player HP, question consumption, rewards, tree progress and unique-question progress as one save operation. If the safe save fails, the turn and its related rewards/progress are rolled back in memory so the same question can be retried without losing or duplicating rewards.
+- Arena surge activation now restores Tempo and effect state when persistence fails.
+- Fixed a cross-wave selection bug: \`nextArenaWave\` previously passed a \`Set\` to a selector that accepts arrays, which could cause previously answered questions to appear again. It now passes the deduplicated IDs as an array.
+- Added \`tests/arena-integration.test.cjs\`. The integration harness covers start, one-question progress, pause, JSON save/reload, resume, defeating four monsters and a multi-hit Boss, exact reward totals, entering and clearing later Endless waves, cross-wave no-repeat behavior, and rollback after failed answer/surge saves.
+- Current Windows workflow run #421: JavaScript syntax checks and the complete Node test suite passed; Windows packaging and installer smoke test are still running. Do not call the acceptance target complete until the workflow finishes and a manual Windows playthrough is performed.
