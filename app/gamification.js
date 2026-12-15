@@ -623,7 +623,7 @@ function startArena(){
  const pool=shuffle(bank());if(pool.length<10){notify('Đấu trường cần ít nhất 10 câu hỏi hợp lệ.');return}
  const count=Math.min(20,pool.length),wave=1,questionIds=pool.slice(0,count).map(c=>c.id);
  const combat=window.ReMindArenaCombat.createState({encounters:arenaEncounters(count,wave),playerHp:100,maxPlayerHp:100,wave});
- data.arenaState={status:'running',combat,questionIds,questionCount:count,surgeBonus:false,startedAt:now()};
+ data.arenaState={status:'running',combat,questionIds,questionCount:count,question:buildQuestion(pool[0]),surgeBonus:false,startedAt:now()};
  if(!save()){data.arenaState=null;return}
  render();
 }
@@ -634,7 +634,7 @@ function arenaCurrentCard(){
 function arenaPlayMarkup(){
  const a=data.arenaState,c=a.combat,enemy=window.ReMindArenaCombat.currentEnemy(c),card=arenaCurrentCard();
  if(!enemy||!card)return '<section class="panel"><h3>Không tìm thấy câu hỏi của lượt này</h3><button class="secondary-btn" data-arena-exit>Thoát đấu trường</button></section>';
- const q=buildQuestion(card),activeDebuff=c.debuffs.find(x=>!x.cleansed);
+ const q=a.question||(a.question=buildQuestion(card)),activeDebuff=c.debuffs.find(x=>!x.cleansed);
  const hp=Math.max(0,Math.min(100,c.playerHp/c.maxPlayerHp*100));
  return '<div class="challenge-page arena-page"><header class="challenge-live-head"><div><span class="challenge-eyebrow">REMIND ARENA · WAVE '+c.wave+'</span><h2>ĐẤU TRƯỜNG LINH HỎA</h2></div><button class="secondary-btn" data-arena-exit>Rời đấu trường</button></header>'+
  '<div class="arena-battlefield"><div class="arena-battle-glow"></div><div class="arena-enemy-art '+(enemy.isBoss?'boss':'')+'"><span class="arena-enemy-rank">'+(enemy.isBoss?'BOSS · '+enemy.name:'QUÁI VẬT')+'</span><div class="arena-monster">'+(enemy.isBoss?'🐉':'👹')+'</div><div class="arena-enemy-hp"><i style="width:'+Math.round(enemy.hp/enemy.maxHp*100)+'%"></i></div><small>HP '+enemy.hp+'/'+enemy.maxHp+'</small></div><div class="arena-player-art"><div class="arena-spirit-orb">🔥</div><b>Hỏa linh chiến binh</b><small>Chuỗi đúng: '+c.correctStreak+' · Spark cấp '+c.sparkTier+'</small></div></div>'+
@@ -649,7 +649,7 @@ function arenaResultMarkup(){
 }
 function answerArena(index){
  const a=data.arenaState;if(!a||a.status!=='running')return;
- const card=arenaCurrentCard(),q=buildQuestion(card),chosen=q.choices[index];if(chosen===undefined)return;
+ const card=arenaCurrentCard(),q=a.question||(a.question=buildQuestion(card)),chosen=q.choices[index];if(chosen===undefined)return;
  const correct=normalizeAnswer(chosen)===normalizeAnswer(q.answer),combat=window.ReMindArenaCombat,enemy=combat.currentEnemy(a.combat);
  const result=combat.answerTurn(a.combat,{correct,playerDamage:enemy?.isBoss?2:1,counterDamage:enemy?.isBoss?15:10,tempoGain:enemy?.isBoss?2:1});
  if(correct){
@@ -665,7 +665,8 @@ function answerArena(index){
   }
  }
  if(a.combat.status==='wave-cleared')a.status='wave-cleared';
- if(a.combat.status==='defeated')a.status='defeated';
+ else if(a.combat.status==='defeated')a.status='defeated';
+ else if(correct){const nextCard=arenaCurrentCard();a.question=nextCard?buildQuestion(nextCard):null;}
  save();render();
 }
 function useArenaSurge(type){
@@ -681,7 +682,7 @@ function nextArenaWave(){
  const count=Math.min(20,pool.length),wave=a.combat.wave+1;
  const nextIds=pool.slice(0,count).map(c=>c.id);
  if(!window.ReMindArenaCombat.beginNextWave(a.combat,arenaEncounters(count,wave)))return;
- a.questionIds=nextIds;a.questionCount=count;a.status='running';
+ a.questionIds=nextIds;a.questionCount=count;a.question=buildQuestion(data.cards.find(c=>c.id===nextIds[0]));a.status='running';
  if(wave%2===0)window.ReMindArenaCombat.addDebuff(a.combat,{id:'Sương mù linh lực',requiredProgress:3});
  save();render();
 }
