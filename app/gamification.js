@@ -48,7 +48,9 @@ function icon(id){
  const key=files[id];
  if(!key)return '<svg viewBox="0 0 128 128" class="item-svg" aria-hidden="true"><path d="M65 108C17 96 24 46 64 20c40 26 47 76 1 88Z" fill="#45a66c" stroke="#d8ffe5" stroke-width="4"/><path d="M64 105Q62 65 91 39M64 78Q43 56 32 53" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
  const alt=({heart:'Trái tim',help:'Trợ giúp',skip:'Skip',time30:'30 giây',time60:'1 phút',time300:'5 phút',gold:'Nhân đôi xu',potion:'Thuốc XP 1,5x',boost:'Thuốc XP 3x',shield:'Khiên streak'})[id]||'Vật phẩm';
- return '<img class="item-svg item-image" src="./assets/items/'+key+'.svg" alt="'+alt+'" loading="lazy">';
+ const assetKey=({'double-gold':'doubleGold','xp-potion':'xpPotion','xp-boost':'xpBoost','streak-shield':'streakShield'})[key]||key;
+ const src=window.ReMindAssets?window.ReMindAssets.resolve('item.'+assetKey):'./assets/items/'+key+'.svg';
+ return '<img class="item-svg item-image" src="'+src+'" alt="'+alt+'" loading="lazy" decoding="async">';
 }
 function palette(s){const p={'Thường':['#8bd29d','#32865d','#9d754e'],'Đặc biệt':['#f7c5d9','#9d72b7','#77543d'],'Hiếm':['#8de4d0','#317f8d','#694c77'],'Sử thi':['#ffd68b','#d46aa6','#6650a8'],'Huyền thoại':['#9ee9ff','#f5d68a','#7755c7']}[s.rarity],n=+(s.id.split('-')[1]||1)%3;return[p[n],p[(n+1)%3],p[(n+2)%3]]}
 function specialTreeArt(s,level,locked){
