@@ -3,7 +3,7 @@
 
   // Local-only visual asset registry. It deliberately has no storage or gameplay
   // dependencies: resolving or preloading art must never alter a player save.
-  const VERSION = '4.0.0-visual.5';
+  const VERSION = '4.0.0-visual.7';
   const FALLBACK = './assets/challenge-arena.svg';
   const registry = Object.freeze({
     'arena.background': './assets/challenge-arena.svg',

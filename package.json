@@ -35,7 +35,8 @@
       "app/**/*",
       "package.json",
       "node_modules/**/*",
-      "community/**/*"
+      "community/**/*",
+      "Sprite Hỏa Long Thần phun lửa.png"
     ],
     "win": {
       "target": [

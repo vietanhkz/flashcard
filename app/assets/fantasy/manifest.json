@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "note": "Asset inventory only. Existing SVGs remain placeholders; no gameplay or economy data is defined here.",
+  "note": "Inventory only. Premium image production is tracked separately from CSS motion. Legacy creature/hero/companion SVGs remain placeholders until final approved art is integrated.",
   "runtimePolicy": {
     "localFilesOnly": true,
     "neverMutateSaveData": true,
     "respectReducedMotion": true,
     "fallback": "static",
-    "assetManager": "4.0.0-visual.5",
+    "assetManager": "4.0.0-visual.7",
     "cache": "in-memory",
     "networkRequests": false
   },
@@ -21,7 +21,7 @@
         "ambient-fog",
         "light-shift"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 1,
       "fallback": "app/assets/challenge-arena.svg"
@@ -30,15 +30,15 @@
       "id": "arena.hero",
       "kind": "character",
       "current": "app/assets/arena/hero-spirit.svg",
-      "quality": "upgraded",
-      "target": "reusable-character-art",
+      "quality": "placeholder",
+      "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
         "hit",
         "recover"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/spirits/phoenix-stage-1.svg"
@@ -47,15 +47,15 @@
       "id": "arena.monster",
       "kind": "enemy",
       "current": "app/assets/arena/monster-slime.svg",
-      "quality": "upgraded",
-      "target": "four-distinct-premium-monster-illustrations",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -65,15 +65,15 @@
       "kind": "enemy-variant",
       "name": "Molten crystal slime",
       "current": "app/assets/arena/monster-slime.svg",
-      "quality": "upgraded",
-      "target": "Molten crystal slime · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -83,15 +83,15 @@
       "kind": "enemy-variant",
       "name": "Magma dire wolf",
       "current": "app/assets/arena/monster-wolf.svg",
-      "quality": "upgraded",
-      "target": "Magma dire wolf · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -101,15 +101,15 @@
       "kind": "enemy-variant",
       "name": "Ancient rune guardian",
       "current": "app/assets/arena/monster-guardian.svg",
-      "quality": "upgraded",
-      "target": "Ancient rune guardian · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -119,15 +119,15 @@
       "kind": "enemy-variant",
       "name": "Ember wraith knight",
       "current": "app/assets/arena/monster-knight.svg",
-      "quality": "upgraded",
-      "target": "Ember wraith knight · layered fantasy illustration",
+      "quality": "placeholder",
+      "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "attack",
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
@@ -136,8 +136,8 @@
       "id": "arena.boss.dragon",
       "kind": "boss",
       "current": "app/assets/arena/boss-dragon.svg",
-      "quality": "upgraded",
-      "target": "reusable-boss-art",
+      "quality": "placeholder",
+      "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "telegraph",
@@ -145,7 +145,7 @@
         "hit",
         "defeat"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/spirits/dragon-stage-4.svg"
@@ -155,13 +155,13 @@
       "kind": "companion",
       "current": "app/assets/spirits/cat-stage-1.svg",
       "quality": "placeholder",
-      "target": "layered-companion-art",
+      "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -171,13 +171,13 @@
       "kind": "companion",
       "current": "app/assets/spirits/dog-stage-1.svg",
       "quality": "placeholder",
-      "target": "layered-companion-art",
+      "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -187,13 +187,13 @@
       "kind": "companion",
       "current": "app/assets/spirits/dragon-stage-1.svg",
       "quality": "placeholder",
-      "target": "layered-companion-art",
+      "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -203,13 +203,13 @@
       "kind": "companion",
       "current": "app/assets/spirits/phoenix-stage-1.svg",
       "quality": "placeholder",
-      "target": "layered-companion-art",
+      "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
         "idle",
         "happy",
         "support"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 2,
       "fallback": "app/assets/challenge-arena.svg"
@@ -220,8 +220,12 @@
       "current": "app/assets/items/fire-charm.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -232,8 +236,12 @@
       "current": "app/assets/items/phoenix-feather.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -244,8 +252,12 @@
       "current": "app/assets/items/fire-heart.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -260,7 +272,7 @@
         "ambient-particles",
         "light-shift"
       ],
-      "assetVersion": "4.0.0-visual.5",
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 1,
       "fallback": "app/assets/challenge-arena.svg"
@@ -271,8 +283,12 @@
       "current": "app/assets/items/heart.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -283,8 +299,12 @@
       "current": "app/assets/items/help.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -295,8 +315,12 @@
       "current": "app/assets/items/skip.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -307,8 +331,12 @@
       "current": "app/assets/items/time30.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -319,8 +347,12 @@
       "current": "app/assets/items/time60.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -331,8 +363,12 @@
       "current": "app/assets/items/time300.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -343,8 +379,12 @@
       "current": "app/assets/items/double-gold.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -355,8 +395,12 @@
       "current": "app/assets/items/xp-potion.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -367,8 +411,12 @@
       "current": "app/assets/items/xp-boost.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
@@ -379,11 +427,303 @@
       "current": "app/assets/items/streak-shield.svg",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
-      "motion": [],
-      "assetVersion": "4.0.0-visual.5",
+      "motion": [
+        "idle",
+        "hover-shine",
+        "activate"
+      ],
+      "assetVersion": "4.0.0-visual.7",
       "format": "svg",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
+    },
+    {
+      "id": "spirit.cat.1",
+      "kind": "companion-stage",
+      "name": "cat stage 1",
+      "current": "app/assets/spirits/cat-stage-1.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/cat-stage-1.svg"
+    },
+    {
+      "id": "spirit.cat.2",
+      "kind": "companion-stage",
+      "name": "cat stage 2",
+      "current": "app/assets/spirits/cat-stage-2.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/cat-stage-1.svg"
+    },
+    {
+      "id": "spirit.cat.3",
+      "kind": "companion-stage",
+      "name": "cat stage 3",
+      "current": "app/assets/spirits/cat-stage-3.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/cat-stage-1.svg"
+    },
+    {
+      "id": "spirit.cat.4",
+      "kind": "companion-stage",
+      "name": "cat stage 4",
+      "current": "app/assets/spirits/cat-stage-4.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/cat-stage-1.svg"
+    },
+    {
+      "id": "spirit.dog.1",
+      "kind": "companion-stage",
+      "name": "dog stage 1",
+      "current": "app/assets/spirits/dog-stage-1.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dog-stage-1.svg"
+    },
+    {
+      "id": "spirit.dog.2",
+      "kind": "companion-stage",
+      "name": "dog stage 2",
+      "current": "app/assets/spirits/dog-stage-2.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dog-stage-1.svg"
+    },
+    {
+      "id": "spirit.dog.3",
+      "kind": "companion-stage",
+      "name": "dog stage 3",
+      "current": "app/assets/spirits/dog-stage-3.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dog-stage-1.svg"
+    },
+    {
+      "id": "spirit.dog.4",
+      "kind": "companion-stage",
+      "name": "dog stage 4",
+      "current": "app/assets/spirits/dog-stage-4.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dog-stage-1.svg"
+    },
+    {
+      "id": "spirit.dragon.1",
+      "kind": "companion-stage",
+      "name": "dragon stage 1",
+      "current": "app/assets/spirits/dragon-stage-1.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dragon-stage-1.svg"
+    },
+    {
+      "id": "spirit.dragon.2",
+      "kind": "companion-stage",
+      "name": "dragon stage 2",
+      "current": "app/assets/spirits/dragon-stage-2.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dragon-stage-1.svg"
+    },
+    {
+      "id": "spirit.dragon.3",
+      "kind": "companion-stage",
+      "name": "dragon stage 3",
+      "current": "app/assets/spirits/dragon-stage-3.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dragon-stage-1.svg"
+    },
+    {
+      "id": "spirit.dragon.4",
+      "kind": "companion-stage",
+      "name": "dragon stage 4",
+      "current": "app/assets/spirits/dragon-stage-4.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/dragon-stage-1.svg"
+    },
+    {
+      "id": "spirit.phoenix.1",
+      "kind": "companion-stage",
+      "name": "phoenix stage 1",
+      "current": "app/assets/spirits/phoenix-stage-1.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/phoenix-stage-1.svg"
+    },
+    {
+      "id": "spirit.phoenix.2",
+      "kind": "companion-stage",
+      "name": "phoenix stage 2",
+      "current": "app/assets/spirits/phoenix-stage-2.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/phoenix-stage-1.svg"
+    },
+    {
+      "id": "spirit.phoenix.3",
+      "kind": "companion-stage",
+      "name": "phoenix stage 3",
+      "current": "app/assets/spirits/phoenix-stage-3.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/phoenix-stage-1.svg"
+    },
+    {
+      "id": "spirit.phoenix.4",
+      "kind": "companion-stage",
+      "name": "phoenix stage 4",
+      "current": "app/assets/spirits/phoenix-stage-4.svg",
+      "quality": "placeholder",
+      "target": "premium-companion-artwork-with-four-distinct-growth-stages",
+      "motion": [
+        "idle",
+        "happy",
+        "support",
+        "evolution"
+      ],
+      "assetVersion": "4.0.0-visual.7",
+      "format": "svg",
+      "preloadPriority": 2,
+      "fallback": "app/assets/spirits/phoenix-stage-1.svg"
     }
   ]
 }
