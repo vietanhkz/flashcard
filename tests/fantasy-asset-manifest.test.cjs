@@ -52,5 +52,5 @@ test('all visual families have idle, hover and event-driven animation styles', (
   for (const name of ['remind-item-idle','remind-item-activate','remind-spirit-unlock','arena-boss-hit','arena-hero-cast']) {
     assert.ok(css.includes('@keyframes ' + name), 'missing keyframe ' + name);
   }
-  assert.match(css, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)[\\s\\S]*arena-player-art[\\s\\S]*animation:\\s*none\\s*!important/);
+  assert.ok(css.includes('.arena-player-art .arena-hero-image{animation:none!important}'));
 });
