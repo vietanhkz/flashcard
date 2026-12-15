@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const arena = require('../app/arena-combat.js');
+const questionPool = require('../app/arena-question-pool.js');
 
 test('correct answers damage enemies and claim their reward exactly once', () => {
   const state = arena.createState({ encounters: [{ id: 'slime', hp: 2, reward: { xp: 10, currency: 3 } }] });
@@ -105,3 +106,5 @@ test('data-driven encounters contain four distinct telegraphed monsters and a sc
 test('combat state preserves enemy telegraph and counterattack profile',()=>{const [enemy]=arena.createArenaEncounters(2),state=arena.createState({encounters:[enemy]});const current=arena.currentEnemy(state);assert.equal(current.kind,enemy.kind);assert.equal(current.attackName,enemy.attackName);assert.equal(current.telegraph,enemy.telegraph);assert.equal(current.counterDamage,enemy.counterDamage)});
 
 test('enemy profile tuning preserves the existing reward and counterattack baselines',()=>{const first=arena.createArenaEncounters(1),later=arena.createArenaEncounters(5);assert.deepEqual(first.slice(0,4).map(x=>x.reward),later.slice(0,4).map(x=>x.reward));assert.ok(first.slice(0,4).every(x=>x.counterDamage===10));assert.equal(first[4].counterDamage,15);assert.equal(later[4].counterDamage,15)});
+
+test('a perfect first-wave playthrough defeats four monsters and the multi-hit boss without reusing questions',()=>{const questions=questionPool.normalizePool(Array.from({length:10},(_,i)=>({id:'run-q'+i,question:'Question '+i,choices:['A','B'],answer:'A'}))).questions;const selected=questionPool.selectUnusedQuestions(questions,[],20),state=arena.createState({encounters:arena.createArenaEncounters(1)}),used=[];while(state.status==='running'){const question=selected[state.questionIndex],enemy=arena.currentEnemy(state);assert.ok(question,'a unique question must be available for every combat turn');used.push(question.id);arena.answerTurn(state,{correct:true,playerDamage:enemy.isBoss?2:1,counterDamage:enemy.counterDamage});if(state.status==='wave-cleared')state.questionIndex++;else assert.equal(arena.consumeQuestion(state,selected.length).ok,true)}assert.equal(state.status,'wave-cleared');assert.equal(state.defeated.length,5);assert.equal(used.length,7);assert.equal(new Set(used).size,used.length);assert.equal(state.pendingRewards.length,5);assert.equal(state.questionIndex,7)});
