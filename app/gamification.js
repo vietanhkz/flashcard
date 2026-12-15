@@ -654,7 +654,14 @@ function arenaMonsterArt(enemy){
   const src=window.ReMindAssets?window.ReMindAssets.resolve('arena.boss.dragon'):'./assets/arena/boss-dragon.svg';
   return '<img class="arena-character-image" src="'+src+'" alt="Rồng Boss Hỏa Long" loading="eager" decoding="async">';
  }
- const kind=enemy?.kind||'slime',skins={
+ const kind=enemy?.kind||'slime';
+ const monsterAssetIds={slime:'arena.monster.slime',wolf:'arena.monster.wolf',guardian:'arena.monster.guardian',knight:'arena.monster.knight'};
+ const monsterAsset=monsterAssetIds[kind]||monsterAssetIds.slime;
+ if(window.ReMindAssets){
+  const src=window.ReMindAssets.resolve(monsterAsset);
+  return '<img class="arena-character-image arena-monster-image" src="'+src+'" alt="'+esc(enemy?.name||'Quái vật linh hỏa')+'" loading="eager" decoding="async">';
+ }
+ const skins={
   slime:{main:'#fb923c',light:'#ffedd5',dark:'#9a3412',accent:'#fde68a'},
   wolf:{main:'#94a3b8',light:'#e2e8f0',dark:'#334155',accent:'#fb923c'},
   guardian:{main:'#22a06b',light:'#bbf7d0',dark:'#14532d',accent:'#facc15'},
