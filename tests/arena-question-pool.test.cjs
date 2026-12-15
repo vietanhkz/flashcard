@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),pool=require('../app/arena-question-pool.js');
+test('accepts only multiple-choice questions with answer in options and removes duplicates',()=>{const r=pool.normalizePool([{question:'2+2?',answer:'4',choices:['3','4','5','6']},{question:'Fill blank',answer:'word'},{question:'Same',answer:'A',choices:['A','B']},{question:'Same',answer:'B',choices:['A','B']}]);assert.equal(r.questions.length,2);assert.equal(r.rejected,2)});
+test('parses JSON pools',()=>{const r=pool.parseFile(JSON.stringify({questions:[{id:'q1',question:'Capital?',answer:'Hanoi',choices:['Hanoi','Hue','Da Nang','Can Tho']}]}),'arena.json');assert.equal(r.questions[0].id,'q1')});
+test('parses quoted CSV and excludes rows without options',()=>{const csv='question,choice1,choice2,choice3,choice4,answer\n"What is 2, plus 2?","3","4","5","6","4"\n"Name a color","","","","","Blue"';const r=pool.parseFile(csv,'arena.csv');assert.equal(r.questions.length,1);assert.equal(r.questions[0].question,'What is 2, plus 2?')});
