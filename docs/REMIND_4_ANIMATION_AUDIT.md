@@ -103,3 +103,14 @@ The GitHub connector can write binary blobs using Base64, but this run has no re
 - No Actions workflow run is associated with upload commit `3a98731...`; prior successful CI runs do not count as verification of this upload commit.
 - The GitHub connector can retrieve the ZIP as Base64 and can create Git binary blobs. The remaining work is to extract/inspect the archive contents and obtain the complete transparent/layered production package for the full 35-item batch. Do not claim production integration from this reference-only ZIP.
 
+
+## Handoff archive inspection — 2026-12-15 22:14 +07:00
+
+- Re-checked branch v4.0-artwork before this update: HEAD e830677ddaaf0a51f446932579f186c337d1b775. PR #7 is open, draft and unmerged; head e830677ddaaf0a51f446932579f186c337d1b775, base v4.0-visual.
+- Latest successful workflow for this branch is #509 (49564387205), conclusion success, on 5d5daefa683520fa7aa551d5f16e5fa2eaeeb8d7. It predates the current branch head and does not verify the uploaded handoff commit.
+- The uploaded ReMind_4.0_artwork_handoff.zip is present on the artwork branch (2,122,293 bytes). Its ZIP central directory was inspected from the GitHub Base64 file response: exactly two entries exist: README.md (939 bytes) and references/arena/slime-dung-nham-concept.png (2,177,042 bytes). It contains no PSD/KRA/ORA/Spine/rig source and only one PNG. This is a Slime concept-reference handoff, not the full production package.
+- Added tests/artwork-handoff-archive.test.cjs to verify the ZIP entry set, read the README and prevent this reference-only archive from being mistaken for layered/rigged production delivery. This snapshot test must be revised when the complete production package replaces this archive.
+- The requested arithmetic says 36, but the enumerated scope totals 35 (4 + 1 + 1 + 13 + 16). The manifest correctly retains 35; no 36th object was invented.
+- Binary transport is available: GitHub fetch_file with encoding=base64 retrieves the ZIP bytes, and Git Database blob/tree/commit operations support binary commits. The remaining blocker is package content, not binary transport.
+- Safety refs read before changes: main=8e0441645c7abc3cf8241a28f2d65ec00b0dc58d; v4.0-dev=232a2cbf2da747a3cb25c5897b20c65c3b05853c; tag v3.6.0=de88ab0f1efa9b9ea06f4871a126e1afecbb1d80. This update targets only v4.0-artwork.
+- No PR merge, release, gameplay, economy or save-schema change.
