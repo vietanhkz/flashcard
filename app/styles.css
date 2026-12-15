@@ -1802,6 +1802,15 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
  filter:drop-shadow(0 10px 18px rgba(124,45,18,.48));
 }
 .arena-enemy-art.boss .arena-monster img.arena-character-image{width:min(290px,74vw);max-height:235px}
+.arena-monster-image{
+ width:min(340px,78vw);max-height:260px;object-fit:contain;
+ filter:drop-shadow(0 0 12px rgba(255,150,54,.28)) drop-shadow(0 15px 22px rgba(18,8,18,.58));
+ transform-origin:50% 78%;
+ animation:arena-monster-float 3.4s ease-in-out infinite;
+}
+.arena-enemy-art.boss .arena-monster img.arena-character-image{width:min(330px,82vw);max-height:270px}
+@keyframes arena-monster-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.012)}}
+@media(prefers-reduced-motion:reduce){.arena-monster-image{animation:none;transform:none}}
 .arena-spirit-orb img.arena-character-image{
  display:block;width:100%;height:100%;object-fit:contain;
  filter:drop-shadow(0 0 12px rgba(249,115,22,.65));
