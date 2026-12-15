@@ -1911,3 +1911,17 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 @keyframes arena-boss-strike{0%{transform:translateX(0) scale(1)}38%{transform:translateX(-32px) scale(1.1)}72%{transform:translateX(12px) scale(.98)}100%{transform:translateX(0) scale(1)}}
 @keyframes arena-hero-cast{0%{transform:translateX(0) scale(1)}38%{transform:translateX(30px) scale(1.14);filter:drop-shadow(0 0 22px rgba(255,192,88,.95))}100%{transform:translateX(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.item-illustration::before,.item-illustration .item-image,.item-illustration .item-svg,.fire-relic-setting>img,.spirit-relic-art img,.spirit-current-art img,.spirit-form-card img,.spirit-memorial-card img,.spirit-species-choice img,.arena-enemy-art.boss .arena-art-stage,.arena-enemy-art.boss .arena-art-aura,.arena-player-art .arena-hero-image{animation:none!important;transform:none!important}}
+
+
+/* ReMind 4.0 — Hỏa Long Thần 4×4 sprite animation */
+.arena-dragon-sprite-stage{width:min(100%,560px);min-height:260px;display:grid;place-items:center;position:relative;overflow:visible}
+.arena-dragon-sprite{width:min(100%,520px);height:260px;position:relative;z-index:2;background-image:url("../Sprite%20H%E1%BB%8Fa%20Long%20Th%E1%BA%A7n%20phun%20l%E1%BB%ADa.png");background-repeat:no-repeat;background-size:400% 400%;background-position:0 0;image-rendering:auto;animation:remind-dragon-idle 1.1s steps(4,end) infinite;filter:drop-shadow(0 12px 22px rgba(255,80,12,.35))}
+.arena-dragon-sprite-glow{position:absolute;inset:15% 20%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,93,20,.22),transparent 68%);filter:blur(18px);pointer-events:none}
+@keyframes remind-dragon-idle{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes remind-dragon-roar{from{background-position:0 33.333%}to{background-position:100% 33.333%}}
+@keyframes remind-dragon-fire{from{background-position:0 66.666%}to{background-position:100% 66.666%}}
+@keyframes remind-dragon-recover{from{background-position:0 100%}to{background-position:100% 100%}}
+.arena-battle.is-player-striking .arena-dragon-sprite{animation:remind-dragon-roar .58s steps(4,end) 1 forwards}
+.arena-battle.is-countered .arena-dragon-sprite{animation:remind-dragon-fire .68s steps(4,end) 1 forwards}
+.arena-battle.is-enemy-defeated .arena-dragon-sprite{animation:remind-dragon-recover .9s steps(4,end) 1 forwards;filter:grayscale(.25) drop-shadow(0 8px 14px rgba(255,80,12,.2))}
+@media(prefers-reduced-motion:reduce){.arena-dragon-sprite{animation:none!important;background-position:0 0!important}.arena-dragon-sprite-glow{display:none}}
