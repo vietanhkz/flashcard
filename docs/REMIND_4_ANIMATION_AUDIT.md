@@ -65,7 +65,7 @@ Generated concept sheets are art-direction references only. They are not yet pro
 
 ## Current production-art blocker
 
-A separate molten-slime art direction render has been generated for review, but it is not a production runtime asset: its checkerboard background is baked into the image, it has no independently editable rig layers, and it has not been integrated or visually tested in the app. The available GitHub file-write actions accept UTF-8 text only and do not provide binary repository uploads. Therefore the generated render must remain a reference until a supported binary asset-upload path and proper transparent/layered exports are available. No monster or companion is promoted from `placeholder` on the strength of this render.
+A separate molten-slime art direction render has been generated for review, but it is not a production runtime asset: its checkerboard background is baked into the image, it has no independently editable rig layers, and it has not been integrated or visually tested in the app. The earlier text-only assessment was incomplete: the connected GitHub Git Database API supports Base64 binary blobs plus tree/commit/ref writes. The remaining blocker is the absence of repository-ready binary bytes and editable layer/rig exports from the image-generation path. Therefore the generated render must remain a reference until proper transparent/layered exports are available. No monster or companion is promoted from `placeholder` on the strength of this render.
 
 **Next object remains:** Slime Dung Nham. Its gate is still open; do not advance to Sói Lửa until production art, layered motion sources, runtime integration and visual QA are complete.
 
