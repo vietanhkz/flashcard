@@ -651,21 +651,30 @@ function arenaCurrentCard(){
 }
 function arenaMonsterArt(enemy){
  if(enemy?.isBoss){
- const src=window.ReMindAssets?window.ReMindAssets.resolve('arena.boss.dragon'):'./assets/arena/boss-dragon.svg';
- return '<img class="arena-character-image" src="'+src+'" alt="Rồng Boss Hỏa Long" loading="eager" decoding="async">';
-}
+  const src=window.ReMindAssets?window.ReMindAssets.resolve('arena.boss.dragon'):'./assets/arena/boss-dragon.svg';
+  return '<img class="arena-character-image" src="'+src+'" alt="Rồng Boss Hỏa Long" loading="eager" decoding="async">';
+ }
  const kind=enemy?.kind||'slime',skins={
   slime:{main:'#fb923c',light:'#ffedd5',dark:'#9a3412',accent:'#fde68a'},
   wolf:{main:'#94a3b8',light:'#e2e8f0',dark:'#334155',accent:'#fb923c'},
   guardian:{main:'#22a06b',light:'#bbf7d0',dark:'#14532d',accent:'#facc15'},
   knight:{main:'#b45309',light:'#fde68a',dark:'#451a03',accent:'#fca5a5'}
  },skin=skins[kind]||skins.slime;
- let silhouette='';
- if(kind==='slime')silhouette='<path d="M35 137Q34 89 70 70Q91 56 110 37Q130 59 153 68Q190 83 185 137Q163 160 110 163Q57 160 35 137Z"/><path d="M76 71Q54 41 75 20Q99 41 100 59M139 60Q143 31 166 22Q178 48 153 73" fill="'+skin.dark+'"/>';
- else if(kind==='wolf')silhouette='<path d="M42 76 25 15 79 48Q110 33 141 48L195 15 178 79 185 130 151 161 110 171 69 161 35 130Z"/><path d="M72 120Q110 97 148 120L137 151 110 162 83 151Z" fill="'+skin.light+'"/>';
- else if(kind==='guardian')silhouette='<path d="M110 28 174 51 185 112 158 153 110 171 62 153 35 112 46 51Z"/><path d="M110 28 110 171 62 153 35 112 46 51Z" fill="'+skin.dark+'"/><path d="m47 55 63-24 63 24-63 22Z" fill="'+skin.accent+'"/>';
- else silhouette='<path d="M49 73 35 27 91 43 110 24 129 43 185 27 171 73 181 126 151 160 110 171 69 160 39 126Z"/><path d="M81 36 110 10 139 36 130 61 90 61Z" fill="'+skin.dark+'"/>';
- return '<svg viewBox="0 0 220 180" role="img" aria-label="'+esc(enemy?.name||'Quái vật linh hỏa')+'"><defs><linearGradient id="arena-beast-'+kind+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+skin.light+'"/><stop offset=".48" stop-color="'+skin.main+'"/><stop offset="1" stop-color="'+skin.dark+'"/></linearGradient></defs><ellipse cx="110" cy="165" rx="64" ry="8" fill="#431407" opacity=".22"/><g fill="url(#arena-beast-'+kind+')" stroke="'+skin.accent+'" stroke-width="4" stroke-linejoin="round">'+silhouette+'</g><path d="M67 93 98 84 91 113 64 116ZM153 93 122 84 129 113 156 116Z" fill="'+skin.light+'"/><ellipse cx="81" cy="100" rx="5" ry="8" fill="'+skin.dark+'"/><ellipse cx="139" cy="100" rx="5" ry="8" fill="'+skin.dark+'"/><path d="M92 133q18 14 36 0" fill="none" stroke="'+skin.dark+'" stroke-width="5" stroke-linecap="round"/><path d="m99 137 6 13 6-10 6 10 6-13" fill="'+skin.light+'"/><circle cx="35" cy="87" r="5" fill="'+skin.accent+'"/><circle cx="185" cy="87" r="5" fill="'+skin.accent+'"/></svg>';
+ let silhouette='',detail='';
+ if(kind==='slime'){
+  silhouette='<path d="M35 137Q34 89 70 70Q91 56 110 37Q130 59 153 68Q190 83 185 137Q163 160 110 163Q57 160 35 137Z"/><path d="M76 71Q54 41 75 20Q99 41 100 59M139 60Q143 31 166 22Q178 48 153 73" fill="'+skin.dark+'"/>';
+  detail='<ellipse cx="110" cy="102" rx="42" ry="38" fill="#fff" opacity=".1"/><path d="M64 88Q72 69 91 67M125 65Q148 70 156 91" fill="none" stroke="'+skin.light+'" stroke-width="7" stroke-linecap="round" opacity=".7"/><circle cx="110" cy="78" r="13" fill="'+skin.accent+'" opacity=".8"/><circle cx="110" cy="78" r="5" fill="#fff7ed"/><circle cx="55" cy="119" r="4" fill="'+skin.light+'"/><circle cx="166" cy="117" r="4" fill="'+skin.light+'"/>';
+ }else if(kind==='wolf'){
+  silhouette='<path d="M42 76 25 15 79 48Q110 33 141 48L195 15 178 79 185 130 151 161 110 171 69 161 35 130Z"/><path d="M72 120Q110 97 148 120L137 151 110 162 83 151Z" fill="'+skin.light+'"/>';
+  detail='<path d="M40 52 66 67 56 35ZM180 52 154 67 164 35Z" fill="#e9a7a1" opacity=".8"/><path d="M48 112 65 125 54 135M172 112 155 125 166 135" fill="none" stroke="'+skin.light+'" stroke-width="7" stroke-linecap="round"/><path d="M82 133Q110 118 138 133" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/><path d="M110 145v11" stroke="'+skin.dark+'" stroke-width="3"/>';
+ }else if(kind==='guardian'){
+  silhouette='<path d="M110 28 174 51 185 112 158 153 110 171 62 153 35 112 46 51Z"/><path d="M110 28 110 171 62 153 35 112 46 51Z" fill="'+skin.dark+'"/><path d="m47 55 63-24 63 24-63 22Z" fill="'+skin.accent+'"/>';
+  detail='<path d="m110 77 17 17-17 17-17-17Z" fill="'+skin.accent+'" stroke="#fff3b0" stroke-width="4"/><path d="M110 81v26M97 94h26" stroke="#fff7d6" stroke-width="3"/><path d="M52 119q18-15 31 0m54 0q13-15 31 0" fill="none" stroke="'+skin.light+'" stroke-width="5" stroke-linecap="round"/><path d="m68 145 15-9m54 9-15-9" stroke="'+skin.accent+'" stroke-width="4"/>';
+ }else{
+  silhouette='<path d="M49 73 35 27 91 43 110 24 129 43 185 27 171 73 181 126 151 160 110 171 69 160 39 126Z"/><path d="M81 36 110 10 139 36 130 61 90 61Z" fill="'+skin.dark+'"/>';
+  detail='<path d="M74 83h72l-9 15h-54Z" fill="'+skin.dark+'" stroke="'+skin.accent+'" stroke-width="3"/><path d="M82 88h17m22 0h17" stroke="'+skin.light+'" stroke-width="5" stroke-linecap="round"/><path d="M110 35 110 57m-12-11h24" stroke="#fff1c2" stroke-width="4"/><path d="M80 137h60l-10 17h-40Z" fill="'+skin.dark+'" stroke="'+skin.accent+'" stroke-width="3"/><path d="M110 138v15" stroke="'+skin.light+'" stroke-width="3"/>';
+ }
+ return '<svg viewBox="0 0 220 180" role="img" aria-label="'+esc(enemy?.name||'Quái vật linh hỏa')+'"><defs><linearGradient id="arena-beast-'+kind+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+skin.light+'"/><stop offset=".48" stop-color="'+skin.main+'"/><stop offset="1" stop-color="'+skin.dark+'"/></linearGradient><radialGradient id="arena-beast-halo-'+kind+'"><stop stop-color="'+skin.accent+'" stop-opacity=".5"/><stop offset="1" stop-color="'+skin.accent+'" stop-opacity="0"/></radialGradient><filter id="arena-beast-glow-'+kind+'"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="110" cy="93" r="88" fill="url(#arena-beast-halo-'+kind+')" opacity=".7"/><ellipse cx="110" cy="165" rx="64" ry="8" fill="#431407" opacity=".22"/><g fill="url(#arena-beast-'+kind+')" stroke="'+skin.accent+'" stroke-width="4" stroke-linejoin="round" filter="url(#arena-beast-glow-'+kind+')">'+silhouette+'</g>'+detail+'<path d="M67 93 98 84 91 113 64 116ZM153 93 122 84 129 113 156 116Z" fill="'+skin.light+'"/><ellipse cx="81" cy="100" rx="5" ry="8" fill="'+skin.dark+'"/><ellipse cx="139" cy="100" rx="5" ry="8" fill="'+skin.dark+'"/><circle cx="82" cy="97" r="2" fill="#fff"/><circle cx="140" cy="97" r="2" fill="#fff"/><path d="M92 133q18 14 36 0" fill="none" stroke="'+skin.dark+'" stroke-width="5" stroke-linecap="round"/><path d="m99 137 6 13 6-10 6 10 6-13" fill="'+skin.light+'"/><circle cx="35" cy="87" r="5" fill="'+skin.accent+'"/><circle cx="185" cy="87" r="5" fill="'+skin.accent+'"/></svg>';
 }
 function arenaSpiritArt(){
  const src=window.ReMindAssets?window.ReMindAssets.resolve('arena.hero'):'./assets/arena/hero-spirit.svg';
