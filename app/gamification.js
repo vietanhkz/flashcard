@@ -650,6 +650,7 @@ function startArena(){
 }
 function arenaCurrentCard(){
  const a=data.arenaState;if(!a||!a.combat)return null;
+ if(!Number.isInteger(a.combat.questionIndex))a.combat.questionIndex=Math.max(0,Number(a.combat.enemyIndex)||0);
  return data.cards.find(c=>c.id===a.questionIds[a.combat.questionIndex])||null;
 }
 function arenaMonsterArt(enemy){
