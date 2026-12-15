@@ -87,20 +87,30 @@ test('Arena persists an active fight, reopens paused, resumes, clears a Boss wav
  assert.equal(reopened.data.coins,15);
  assert.equal(reopened.data.arenaState.usedQuestionIds.length,7);
 
- const previouslyUsed=new Set(reopened.data.arenaState.usedQuestionIds);
- reopened.bind('[data-arena-next]').onclick();
- assert.equal(reopened.data.arenaState.status,'running');
- assert.equal(reopened.data.arenaState.combat.wave,2);
+ reopened.extension.bindPage('challenge');
+ reopened.sandbox.document.querySelectorAll('[data-arena-exit]')[0].onclick();
+ assert.equal(reopened.data.arenaState.status,'paused');
+ assert.equal(reopened.data.arenaState.resumeStatus,'wave-cleared');
+ const afterResultReopen=makeHarness(JSON.parse(JSON.stringify(store.value)),store);
+ afterResultReopen.extension.onStartup();
+ assert.match(afterResultReopen.extension.challengePage(),/TRẬN ĐẤU ĐANG TẠM DỪNG/);
+ afterResultReopen.bind('[data-arena-resume]').onclick();
+ assert.equal(afterResultReopen.data.arenaState.status,'wave-cleared');
+ assert.match(afterResultReopen.extension.challengePage(),/ĐỢT QUÁI ĐÃ BỊ ĐÁNH BẠI/);
+
+ const previouslyUsed=new Set(afterResultReopen.data.arenaState.usedQuestionIds);
+ afterResultReopen.bind('[data-arena-next]').onclick();
+ assert.equal(afterResultReopen.data.arenaState.status,'running');
+ assert.equal(afterResultReopen.data.arenaState.combat.wave,2);
  assert.ok(reopened.data.arenaState.questionIds.every(id=>!previouslyUsed.has(id)),'a later wave must not reuse any previously answered question');
- for(let i=0;i<8;i++)clickAnswer(reopened);
- assert.equal(reopened.data.arenaState.status,'wave-cleared');
- assert.equal(reopened.data.arenaState.status,'wave-cleared');
- assert.equal(reopened.data.arenaState.combat.wave,2);
- reopened.bind('[data-arena-next]').onclick();
- assert.equal(reopened.data.arenaState.status,'running');
- assert.equal(reopened.data.arenaState.combat.wave,3);
- assert.equal(reopened.data.arenaState.combat.questionIndex,0);
- assert.equal(new Set(reopened.data.arenaState.questionIds).size,reopened.data.arenaState.questionIds.length);
+ for(let i=0;i<8;i++)clickAnswer(afterResultReopen);
+ assert.equal(afterResultReopen.data.arenaState.status,'wave-cleared');
+ assert.equal(afterResultReopen.data.arenaState.combat.wave,2);
+ afterResultReopen.bind('[data-arena-next]').onclick();
+ assert.equal(afterResultReopen.data.arenaState.status,'running');
+ assert.equal(afterResultReopen.data.arenaState.combat.wave,3);
+ assert.equal(afterResultReopen.data.arenaState.combat.questionIndex,0);
+ assert.equal(new Set(afterResultReopen.data.arenaState.questionIds).size,afterResultReopen.data.arenaState.questionIds.length);
 });
 
 test('Arena rolls back HP, question cursor, rewards and garden progress when a turn cannot be saved',()=>{
