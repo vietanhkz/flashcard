@@ -6,7 +6,7 @@
  const stageFromStreak=n=>{const x=Math.max(0,num(n));return x>=30?4:x>=10?3:x>=3?2:1};
  const stageInfo=n=>STAGES[Math.max(1,Math.min(4,Math.floor(num(n,1))))-1];
  const speciesKey=s=>SPECIES[String(s||'Mèo lửa')]||'cat';
- const artPath=(s,n)=>'./assets/spirits/'+speciesKey(s)+'-stage-'+stageInfo(n).id+'.svg';
+ const artPath=(s,n)=>{const key=speciesKey(s),stage=stageInfo(n).id,id='spirit.'+key+'.'+stage,manager=typeof globalThis!=='undefined'?globalThis.ReMindAssets:null;return manager?manager.resolve(id):'./assets/spirits/'+key+'-stage-'+stage+'.svg'};
  function recordForm(f,at=Date.now()){
   if(!f)return null;f.collection=Array.isArray(f.collection)?f.collection:[];
   const stage=stageFromStreak(f.streak),species=SPECIES[f.pet?.species]?f.pet.species:'Mèo lửa',formId=speciesKey(species)+'-'+stage;
