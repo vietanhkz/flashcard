@@ -119,3 +119,10 @@ No uncertain rule above is silently implemented in this baseline audit.
 - The manifest records stable asset IDs, visual roles, intended production-art targets and non-gameplay motion state names. It does not define combat timing, rewards, item values or progression rules.
 - Added regression tests that verify unique IDs, existing local paths, safe repository-relative paths, explicit planned entries, and the static/reduced-motion fallback policy.
 - This is asset-pipeline groundwork, not a completed high-resolution art pack or runtime animation implementation. Existing SVG assets remain unchanged.
+
+
+## 13. Arena CSV header regression (15 Dec 2026)
+
+- Windows CI run #365 exposed a real regression in the Vietnamese CSV header mapper: normalized `Phương án B` becomes `phuonganb`, but the alias table only recognized the different spelling `phuongban`. The reordered-header regression test failed (121 passed, 1 failed), so the Windows packaging step was correctly skipped.
+- Updated the option-B alias to recognize the normalized header. This is an import-compatibility fix only; it does not change Arena question eligibility, combat rules, encounter schedule, rewards or economy.
+- CI run #367 was still in progress when this note was prepared and targets the immediately preceding Arena UI commit, not the CSV fix. The fix has been committed separately and requires its own CI confirmation.
