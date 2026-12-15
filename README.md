@@ -10,14 +10,15 @@ ReMind là ứng dụng học tập desktop tập trung vào Flashcards, ôn t�
 
 | Hạng mục | Trạng thái | Ghi chú |
 |---|---|---|
-| Bảo vệ dữ liệu | Đã triển khai nền tảng | Backup bản gốc, ghi tạm, xác minh và phục hồi sau gián đoạn |
+| Bảo vệ dữ liệu | Đã mở rộng kiểm thử | Backup, ghi tạm, phục hồi gián đoạn và cách ly payload từ schema mới hơn |
 | Challenge Mode hiện tại | Giữ nguyên | Không thay luật 300 câu, vật phẩm và phần thưởng cũ |
-| Endless Arena | Đã tích hợp bản đầu | Quái, Boss, HP, phản công, Tempo, Spark, debuff và phần thưởng theo quái |
-| Đồ họa Arena | Đang phát triển | SVG fantasy và animation CSS; chưa phải art pack độ phân giải cao cuối cùng |
+| Endless Arena | Đã tích hợp lõi chiến đấu | Kho câu hỏi riêng, 4 quái + Boss nhiều HP, câu hỏi không lặp, pause/resume |
+| Đồ họa Arena | Đã tích hợp bản SVG động | Quái có hình dạng riêng, telegraph và hỗ trợ reduced-motion; còn chờ kiểm tra trực quan |
+| Fire Spirit | Đã tích hợp tiến trình | Mục tiêu ngày, streak, bảo vệ, memorial/revival, relic và phản ứng cảm xúc |
+| Hoạt ảnh cây tri thức | Đã tích hợp theo stage | Seedling/growing/mature/dormant và reduced-motion |
 | Gacha Engine | Đã có lõi kiểm thử | Pity, thứ tự ưu tiên, chống giao dịch lặp và đổi vật phẩm trùng thành mảnh |
 | Gacha UI / trang bị | Chưa hoàn thiện | Chờ cấu hình tỷ lệ, mốc pity, luật reset và danh mục trang bị |
-| Hoạt ảnh nhân vật chất lượng cao | Chưa hoàn thiện | Cần bộ tài nguyên hình ảnh và animation riêng |
-| Kiểm thử Windows | Đang tiếp tục | Chạy test và build qua GitHub Actions |
+| Kiểm thử Windows | Đang chạy | CI run #402 đang kiểm tra cú pháp, test và build installer; manual playthrough còn chờ |
 
 ## Tính năng đã có trong nền tảng
 
