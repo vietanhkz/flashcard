@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142c3b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>ReMind 3.6.0 - Smart Learning</title>
-<link rel="stylesheet" href="./styles.css?v=3.6.0">
+<title>ReMind 4.0 Dev - Smart Learning</title>
+<link rel="stylesheet" href="./styles.css?v=4.0.0-dev.1">
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brandmark">📘</div><div><b>ReMind</b><small>SMART LEARNING · V3.5.3</small></div></div>
+  <div class="brand"><div class="brandmark">📘</div><div><b>ReMind</b><small>SMART LEARNING · V4.0 DEV</small></div></div>
   <div class="navcaption">KHÔNG GIAN HỌC TẬP</div>
   <nav id="nav">
     <button data-page="overview" class="active"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Tổng quan</button>
@@ -37,6 +37,7 @@
 <div id="toast" class="toast hidden"></div>
 <button id="music-bubble" class="music-bubble" aria-label="Mở trình phát nhạc">♫</button>
 <section id="music-dock" class="music-dock hidden"><header><b>Nhạc nền ReMind</b><button id="music-dock-close">×</button></header><p id="music-current-track">Chưa phát bài nhạc nào</p><div class="music-controls"><button id="music-prev">|◀</button><button id="music-play">▶</button><button id="music-next">▶|</button></div><label>Âm lượng <input id="music-global-volume" type="range" min="0" max="100" value="65"></label><select id="music-global-mode"><option value="sequential">Tuần tự</option><option value="random">Ngẫu nhiên</option><option value="repeat">Lặp danh sách</option><option value="repeat-one">Lặp một bài</option></select><textarea id="music-global-note" rows="2" placeholder="Note nhanh..."></textarea><button id="music-save-note">Lưu Note</button></section><audio id="remind-global-audio" preload="none"></audio>
+<script defer src="./storage-safety.js"></script>
 <script defer src="./boot-diagnostics.js"></script>
 <script defer src="./study-utils.js"></script>
 <script defer src="./manual-card-input.js"></script>
