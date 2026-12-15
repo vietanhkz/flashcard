@@ -50,3 +50,12 @@ test('manifest carries local asset bundle metadata and valid fallbacks', () => {
     assert.ok(fs.statSync(fallback).isFile(), 'missing fallback for ' + asset.id);
   }
 });
+
+test('Arena background is the upgraded local Vườn Lửa illustration', () => {
+  const arena = manifest.assets.find(asset => asset.id === 'arena.background');
+  assert.equal(arena.quality, 'upgraded');
+  const svg = fs.readFileSync(path.join(root, arena.current), 'utf8');
+  assert.match(svg, /<svg[^>]*viewBox="0 0 1600 900"/);
+  assert.match(svg, /Đấu trường Vườn Lửa/);
+  assert.equal(/<image[^>]+href="https?:/i.test(svg), false);
+});
