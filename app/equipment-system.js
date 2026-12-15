@@ -69,6 +69,35 @@
     return { ok: true, changed: true, slot, previous };
   }
 
+  function getLoadoutView(state, catalog, owned) {
+    validateCatalog(catalog);
+    const inventory = owned && typeof owned === 'object' && !Array.isArray(owned) ? owned : {};
+    const byId = new Map(catalog.map(item => [item.id, item]));
+    return SLOTS.map(slot => {
+      const equippedId = state?.equipped?.[slot] || null;
+      const equippedItem = equippedId ? byId.get(equippedId) : null;
+      const items = catalog
+        .filter(item => item.slot === slot)
+        .map(item => ({
+          id: item.id,
+          name: typeof item.name === 'string' && item.name.trim() ? item.name : item.id,
+          rarity: typeof item.rarity === 'string' ? item.rarity : null,
+          description: typeof item.description === 'string' ? item.description : '',
+          stats: { ...(item.stats || {}) },
+          ownedCount: Math.max(0, Math.floor(Number(inventory[item.id]) || 0)),
+          equipped: item.id === equippedId
+        }));
+      return {
+        slot,
+        equipped: equippedItem ? {
+          id: equippedItem.id,
+          name: typeof equippedItem.name === 'string' && equippedItem.name.trim() ? equippedItem.name : equippedItem.id
+        } : null,
+        items
+      };
+    });
+  }
+
   function getBonuses(state, catalog) {
     validateCatalog(catalog);
     const byId = new Map(catalog.map(item => [item.id, item]));
@@ -86,5 +115,5 @@
     return { equippedItems, totals };
   }
 
-  return { SLOTS, createState, validateCatalog, equip, unequip, getBonuses };
+  return { SLOTS, createState, validateCatalog, equip, unequip, getBonuses, getLoadoutView };
 });
