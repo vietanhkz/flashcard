@@ -211,3 +211,5 @@ test('Daily mission rewards stay locked until persisted activity reaches the exa
  assert.equal(data.xp,mission.xp,'duplicate claim must not pay twice');
  assert.equal(data.coins,mission.coins,'duplicate claim must not pay twice');
 });
+
+test('knowledge tree exposes growth states and reduced-motion-safe animation rules',()=>{data.activeTree={speciesId:'tree-01',stage:1,exp:0,plantedAt:Date.now(),effectId:'normal',effectMultiplier:1,completionRewardClaimed:false};const markup=extension.knowledgeTreeMarkup();assert.match(markup,/data-growth="seedling"/);data.activeTree.stage=2;assert.match(extension.knowledgeTreeMarkup(),/data-growth="growing"/);data.activeTree.stage=3;assert.match(extension.knowledgeTreeMarkup(),/data-growth="mature"/);const css=fs.readFileSync(path.join(root,'app/styles.css'),'utf8');assert.match(css,/@keyframes treeSprout/);assert.match(css,/@keyframes treeSway/);assert.match(css,/@keyframes treeBloom/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/)});
