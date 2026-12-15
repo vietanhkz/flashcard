@@ -1,6 +1,6 @@
 # ReMind 4.0 Official Visual Audit
 
-**Status:** Initial audit complete; visual replacement not started.  
+**Status:** Runtime foundation implemented; staged visual migration and production verification in progress.  
 **Working branch:** `v4.0-visual`  
 **Base:** `686d119ba3d061114ca60f64a0416ae2955af515` (`v4.0-dev` at branch creation)  
 **Safety:** This branch is isolated from `v4.0-dev`. No gameplay logic, save schema, item IDs, enemy IDs, economy values, or production assets were changed.
@@ -51,15 +51,25 @@ Other asset families include additional shop items, subject icons, shop banner/b
 | Requirement | Status |
 |---|---|
 | Initial repository asset inventory | Complete for current tracked tree |
-| Full runtime usage map | In progress |
-| Premium item art | Not started |
-| Unique animated monster/Boss art | Not started |
+| Full runtime usage map | Partial: Shop item and Spirit artwork paths integrated; other surfaces remain |
+| Premium item art | Existing item art routed through the manager; full art refresh remains |
+| Unique animated monster/Boss art | Not started; existing procedural SVG remains active |
 | Combat VFX | Not started |
-| Runtime Asset Manager | Not implemented |
-| Versioned local asset bundle | Not implemented |
-| Offline/production asset validation | Not verified |
+| Runtime Asset Manager | Implemented: immutable local registry, preload/cache, missing-image fallback and safe static fallback |
+| Versioned local asset bundle | Implemented: `4.0.0-visual.2` manifest metadata |
+| Offline/production asset validation | Local path and fallback tests added; latest Windows package run pending |
 | Save/gameplay compatibility | No gameplay/save code changed |
-| Challenge compatibility | Not tested |
+| Challenge compatibility | No Challenge/gameplay logic changed; latest integration build pending |
 | 60 FPS / memory target | Not measured |
 
-**Conclusion:** This is a substantive art and rendering upgrade, not a cosmetic icon swap. The safe first implementation milestone is a tested local Asset Manager and a single isolated asset-family migration, while the Basic branch remains untouched.
+## Implemented in the visual branch
+
+- Added `app/asset-manager.js` and loaded it before the game renderers.
+- Registered existing item icons, all 16 Spirit stage illustrations, the Arena background and Vườn Lửa environment.
+- Routed Shop item icons and Spirit stage art through stable Asset IDs.
+- Added local-only preload/cache behavior, reduced-motion preference detection, same-family image fallback and loop protection.
+- Repainted `app/assets/challenge-arena.svg` as a volcanic Vườn Lửa arena scene.
+- Added automated checks for duplicate IDs, local paths, manifest/runtime consistency, missing-image fallbacks and the Arena SVG.
+- Added the `v4.0-visual` branch to the Windows CI workflow. CI must complete on the latest commit before this milestone is considered verified.
+
+**Conclusion:** The Asset Manager foundation and first Arena/Shop/Spirit integrations are implemented. This is not yet the completed visual redesign: premium item art replacement, unique monster/Boss art, combat VFX, full runtime call-site mapping, visual review, performance measurement and final packaged-build verification remain. `v4.0-dev` remains untouched.
