@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const renderer=fs.readFileSync(path.join(root,'app/renderer.js'),'utf8');
+const gamification=fs.readFileSync(path.join(root,'app/gamification.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'app/index.html'),'utf8');
 const css=fs.readFileSync(path.join(root,'app/styles.css'),'utf8');
 const main=fs.readFileSync(path.join(root,'electron/main.cjs'),'utf8');
@@ -65,4 +66,4 @@ test('new interface styles are present for timer, matrix, short answers and Fire
 });
 
 test('Fire Spirit reacts to correct, wrong and completed study sessions',()=>{assert.match(renderer,/data\.fireSpirit\.mood=correct===true\?'happy':'support'/);assert.ok(renderer.includes('data-mood="'+mood+'"'));assert.match(renderer,/f\.mood=achieved\?'happy':'support'/);assert.match(css,/@keyframes spiritCheer/);assert.match(css,/@keyframes spiritEncourage/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/)});
-test('Arena displays unique per-enemy telegraphs and real question progress during boss turns',()=>{assert.match(renderer,/enemy\.attackName\|\|'Đòn phản công'/);assert.match(renderer,/enemy\.telegraph\|\|'Quái đang chuẩn bị phản công\.'/);assert.match(renderer,/CÂU HỎI '\+\(c\.questionIndex\+1\)/);assert.match(renderer,/arenaMonsterArt\(enemy\)/);assert.match(css,/\.arena-telegraph/)});
+test('Arena displays unique per-enemy telegraphs and real question progress during boss turns',()=>{assert.match(gamification,/enemy\.attackName\|\|'Đòn phản công'/);assert.match(gamification,/enemy\.telegraph\|\|'Quái đang chuẩn bị phản công\.'/);assert.match(gamification,/CÂU HỎI '\+\(c\.questionIndex\+1\)/);assert.match(gamification,/arenaMonsterArt\(enemy\)/);assert.match(css,/\.arena-telegraph/)});
