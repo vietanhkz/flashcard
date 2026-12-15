@@ -473,8 +473,8 @@ function gardenPage(){
 function bank(){const seen=new Set(),out=[];for(const c of data.cards){const q=String(c.question||'').trim(),a=String(c.answer||'').trim(),key=q.normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();if(q&&a&&key&&!seen.has(key)){seen.add(key);out.push(c)}}return out}
 function arenaPool(){const api=window.ReMindArenaQuestionPool;return api?.normalizePool?api.normalizePool(data.arenaQuestionPool).questions:[]}
 function buildArenaQuestion(item){if(Array.isArray(item?.choices)&&item.choices.length>=2)return{cardId:item.id,question:item.question,answer:item.answer,choices:shuffle([...item.choices]),helpUsed:false};return buildQuestion(item)}
-function offers(force){if(!Array.isArray(data.seedShop.offers))data.seedShop.offers=[];if(!force&&data.seedShop.offers.length===3)return;const result=[],weights={'Thường':50,'Đặc biệt':25,'Hiếm':15,'Sử thi':8,'Huyền thoại':2};while(result.length<3){const pool=trees().filter(t=>!result.includes(t.id));if(!pool.length)break;const rarityList=Object.keys(weights).filter(r=>pool.some(t=>t.rarity===r)),total=rarityList.reduce((n,r)=>n+weights[r],0);let roll=Math.random()*total,rarity=rarityList[0];for(const r of rarityList){roll-=weights[r];if(roll<=0){rarity=r;break}}const group=pool.filter(t=>t.rarity===rarity),s=group[Math.floor(Math.random()*group.length)];result.push(s.id);discover(s.id)}data.seedShop.offers=result;if(force)data.seedShop.lastRefreshCount=Math.floor(data.seedShop.totalUniqueQuestions/100);save()}
-function onQuestionAnswered(c){if(!c||!String(c.question||'').trim())return;const key=String(c.question).normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();if(!key||data.seedShop.seenQuestionKeys.includes(key))return;data.seedShop.seenQuestionKeys.push(key);data.seedShop.totalUniqueQuestions++;if(Math.floor(data.seedShop.totalUniqueQuestions/100)>(data.seedShop.lastRefreshCount||0)){offers(true);notify('🌱 Đủ 100 câu hỏi khác nhau. Quầy hạt giống được làm mới!')}else save()}
+function offers(force,persist=true){if(!Array.isArray(data.seedShop.offers))data.seedShop.offers=[];if(!force&&data.seedShop.offers.length===3)return;const result=[],weights={'Thường':50,'Đặc biệt':25,'Hiếm':15,'Sử thi':8,'Huyền thoại':2};while(result.length<3){const pool=trees().filter(t=>!result.includes(t.id));if(!pool.length)break;const rarityList=Object.keys(weights).filter(r=>pool.some(t=>t.rarity===r)),total=rarityList.reduce((n,r)=>n+weights[r],0);let roll=Math.random()*total,rarity=rarityList[0];for(const r of rarityList){roll-=weights[r];if(roll<=0){rarity=r;break}}const group=pool.filter(t=>t.rarity===rarity),s=group[Math.floor(Math.random()*group.length)];result.push(s.id);discover(s.id)}data.seedShop.offers=result;if(force)data.seedShop.lastRefreshCount=Math.floor(data.seedShop.totalUniqueQuestions/100);if(persist)save()}
+function onQuestionAnswered(c,persist=true){if(!c||!String(c.question||'').trim())return;const key=String(c.question).normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim();if(!key||data.seedShop.seenQuestionKeys.includes(key))return;data.seedShop.seenQuestionKeys.push(key);data.seedShop.totalUniqueQuestions++;if(Math.floor(data.seedShop.totalUniqueQuestions/100)>(data.seedShop.lastRefreshCount||0)){offers(true,persist);notify('🌱 Đủ 100 câu hỏi khác nhau. Quầy hạt giống được làm mới!')}else if(persist)save()}
 function supportedDailyMissions(){
  return missions().filter(item=>item&&Number.isInteger(Number(item.id))&&Number(item.target)>0&&['questions','cards'].includes(item.kind));
 }
@@ -684,6 +684,7 @@ function arenaResultMarkup(){
 function answerArena(index){
  const a=data.arenaState;if(!a||a.status!=='running')return;
  const card=arenaCurrentCard(),q=a.question||(a.question=buildArenaQuestion(card)),chosen=q.choices[index];if(chosen===undefined)return;
+ const snapshot={arenaState:JSON.parse(JSON.stringify(a)),xp:data.xp,coins:data.coins,activeTree:data.activeTree===undefined?undefined:JSON.parse(JSON.stringify(data.activeTree)),treeCollection:JSON.parse(JSON.stringify(data.treeCollection||{})),treeGarden:JSON.parse(JSON.stringify(data.treeGarden||[])),seedShop:JSON.parse(JSON.stringify(data.seedShop||{}))};
  const correct=normalizeAnswer(chosen)===normalizeAnswer(q.answer),combat=window.ReMindArenaCombat,enemy=combat.currentEnemy(a.combat);
  const equipmentStats=combat.normalizeEquipmentStats(a.equipmentStats);
  const baseDamage=enemy?.isBoss?2:1,baseCounterDamage=Number.isFinite(Number(enemy?.counterDamage))?Number(enemy.counterDamage):(enemy?.isBoss?15:10);
@@ -718,8 +719,14 @@ function answerArena(index){
   else {const nextCard=arenaCurrentCard();a.question=nextCard?buildArenaQuestion(nextCard):null;}
  }
  a.surgeBonus=false;
- if(correct)onQuestionAnswered(card);
- save();render();
+ if(correct)onQuestionAnswered(card,false);
+ if(!save()){
+  data.arenaState=snapshot.arenaState;data.xp=snapshot.xp;data.coins=snapshot.coins;
+  if(snapshot.activeTree===undefined)delete data.activeTree;else data.activeTree=snapshot.activeTree;
+  data.treeCollection=snapshot.treeCollection;data.treeGarden=snapshot.treeGarden;data.seedShop=snapshot.seedShop;
+  notify('Không thể lưu lượt đánh. Câu hỏi, HP và phần thưởng đã được hoàn tác; hãy thử lại.');render();return;
+ }
+ render();
 }
 function useArenaSurge(type){
  const a=data.arenaState;if(!a||a.status!=='running')return;
