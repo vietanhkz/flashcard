@@ -18,7 +18,7 @@ ReMind là ứng dụng học tập desktop tập trung vào Flashcards, ôn t�
 | Hoạt ảnh cây tri thức | Đã tích hợp theo stage | Seedling/growing/mature/dormant và reduced-motion |
 | Gacha Engine | Đã có lõi kiểm thử | Pity, thứ tự ưu tiên, chống giao dịch lặp và đổi vật phẩm trùng thành mảnh |
 | Gacha UI / trang bị | Chưa hoàn thiện | Chờ cấu hình tỷ lệ, mốc pity, luật reset và danh mục trang bị |
-| Kiểm thử Windows | Đang chạy | CI run #402 đang kiểm tra cú pháp, test và build installer; manual playthrough còn chờ |
+| Kiểm thử Windows | Đang chạy | CI run #406 đã qua cú pháp và toàn bộ test; Windows installer đang build, manual playthrough còn chờ |
 
 ## Tính năng đã có trong nền tảng
 
