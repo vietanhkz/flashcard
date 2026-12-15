@@ -78,6 +78,10 @@ Windows x64 installer được tạo tại thư mục `release/`. GitHub Actions
 - `v4.0-dev`: nhánh phát triển tính năng mới.
 - Chỉ phát hành ReMind 4.0 sau khi hoàn tất tích hợp UI, kiểm thử hồi quy, kiểm tra dữ liệu cũ và xác minh chất lượng installer.
 
+## Kế hoạch ưu tiên ReMind 4.0
+
+Theo dõi 6 hạng mục đã chọn, mức hoàn thiện ban đầu và các phiên làm việc 30–60 phút tại [docs/PRIORITY_ROADMAP_V4.md](docs/PRIORITY_ROADMAP_V4.md).
+
 ## Repository
 
 https://github.com/vietanhkz/flashcard
