@@ -6,6 +6,8 @@
 
 ReMind là ứng dụng học tập desktop tập trung vào Flashcards, ôn tập lặp lại ngắt quãng, quản lý tiến độ và gamification. Nhánh 4.0 phát triển thế giới Fantasy / Vườn Lửa, đấu trường sinh tồn và hệ thống sưu tầm.
 
+> **Bản nền:** [v4.0-base](https://github.com/vietanhkz/flashcard/tree/v4.0-base) là snapshot để tham chiếu. Tiếp tục phát triển trên nhánh `v4.0-dev`.
+
 ## Hướng dẫn cho người mới
 
 Tài liệu giới thiệu đầy đủ các khu vực, cách tạo và nhập flashcards, các dạng câu hỏi, ôn tập FSRS, Challenge Mode, Endless Arena, Vườn cây, Fire Spirit, cửa hàng, trang bị, Gacha và tình trạng phát triển: [docs/USER_GUIDE_V4.md](docs/USER_GUIDE_V4.md).
