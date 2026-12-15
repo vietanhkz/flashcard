@@ -86,3 +86,11 @@ No uncertain rule above is silently implemented in this baseline audit.
 - Gacha configuration validation was tightened after review: priority rarities must be unique, every configured pity rarity must appear in the explicit priority order, and at least one weighted rarity must have an item in the active pool. This prevents a configuration from appearing valid while silently making a pity tier unreachable or leaving weighted selection with no candidate. No odds, thresholds, reset policy, or duplicate shard values were changed.
 
 - Gacha pool validation now requires each item to have a non-empty string ID and rejects duplicate IDs before a draw. This prevents ambiguous collection ownership, duplicate detection and grant accounting when malformed pool data is supplied. Added regression coverage for duplicate and non-string IDs; no drop weights, pity rules or shard values changed.
+
+
+## 9. Equipment inventory read model (15 Dec 2026)
+
+- Added a read-only inventory projection for UI consumers. It exposes owned quantity, slot, rarity, description, stats and equipped state without changing the save payload.
+- Unknown inventory IDs are retained in the view as orphaned entries instead of being silently dropped, protecting legacy or future item data from disappearing in the UI.
+- Invalid, negative, fractional and zero quantities are excluded from the display projection; the source inventory is never mutated.
+- Added regression coverage for equipped markers, quantity handling, orphan preservation and immutability. This is a view model only; inventory UI and item-grant transactions remain separate work.
