@@ -1,0 +1,57 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const arena = require('../app/arena-combat.js');
+
+test('correct answers damage enemies and claim their reward exactly once', () => {
+  const state = arena.createState({ encounters: [{ id: 'slime', hp: 2, reward: { xp: 10, currency: 3 } }] });
+  assert.equal(arena.answerTurn(state, { correct: true, playerDamage: 1 }).outcome, 'hit');
+  const result = arena.answerTurn(state, { correct: true, playerDamage: 1 });
+  assert.equal(result.outcome, 'enemy-defeated');
+  assert.equal(state.status, 'wave-cleared');
+  assert.equal(state.pendingRewards.length, 1);
+  assert.equal(state.pendingRewards[0].xp, 10);
+});
+
+test('wrong answers miss and trigger an enemy counterattack', () => {
+  const state = arena.createState({ encounters: [{ id: 'boss', hp: 10, isBoss: true }], playerHp: 20 });
+  const result = arena.answerTurn(state, { correct: false, counterDamage: 7 });
+  assert.equal(result.outcome, 'miss-countered');
+  assert.equal(state.encounters[0].hp, 10);
+  assert.equal(state.playerHp, 13);
+  assert.equal(state.tempo, 0);
+});
+
+test('tempo surge spends the required amount and cannot spend on invalid effects', () => {
+  const state = arena.createState({ encounters: [{ id: 'enemy', hp: 10 }] });
+  state.tempo = 3;
+  assert.deepEqual(arena.useSurge(state, 'cleanse-step'), { ok: false, reason: 'no-debuff' });
+  assert.equal(state.tempo, 3);
+  arena.addDebuff(state, { id: 'fog', requiredProgress: 2 });
+  assert.equal(arena.useSurge(state, 'cleanse-step').ok, true);
+  assert.equal(state.tempo, 0);
+  assert.equal(state.debuffs[0].progress, 1);
+});
+
+test('cleansing a debuff grants one tempo and Spark tiers follow streak thresholds', () => {
+  const state = arena.createState({ encounters: [{ id: 'enemy', hp: 20 }] });
+  arena.addDebuff(state, { id: 'hourglass', requiredProgress: 1 });
+  assert.equal(arena.cleanseProgress(state, 'hourglass').cleansed, true);
+  assert.equal(state.tempo, 1);
+  for (let i = 0; i < 6; i++) arena.answerTurn(state, { correct: true, playerDamage: 1 });
+  assert.equal(state.sparkTier, 2);
+  arena.answerTurn(state, { correct: false });
+  assert.equal(state.sparkTier, 1);
+});
+
+test('Endless wave transition preserves player HP, earned rewards and cumulative stats', () => {
+  const state = arena.createState({ encounters: [{ id: 'wave1', hp: 1, reward: { xp: 5 } }], playerHp: 75 });
+  arena.answerTurn(state, { correct: true });
+  assert.equal(state.status, 'wave-cleared');
+  assert.equal(arena.beginNextWave(state, [{ id: 'wave2', hp: 3 }]), true);
+  assert.equal(state.wave, 2);
+  assert.equal(state.playerHp, 75);
+  assert.equal(state.pendingRewards.length, 1);
+  assert.equal(state.totalCorrect, 1);
+  assert.equal(state.status, 'running');
+});
