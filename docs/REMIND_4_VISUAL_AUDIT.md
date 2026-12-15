@@ -75,7 +75,7 @@ Remaining asset families include subject icons, shop banner/background, mountain
 - Added automated checks for duplicate IDs, local paths, manifest/runtime consistency, missing-image fallbacks and the Arena SVG.
 - Added the `v4.0-visual` branch to the Windows CI workflow. CI run [#468](https://github.com/vietanhkz/flashcard/actions/runs/49545458224) passed on the tested code commit: 158 tests passed, Windows installer built, silently installed and `ReMind.exe` was found.
 
-**Conclusion:** The requested first visual scope (13 item icons, Arena environment, four procedural enemy families, dedicated Boss/player art and combat VFX) is implemented on the isolated branch and passed 155 automated tests plus the Windows installer smoke test. This is code/build verified, not manually visually or performance certified. Remaining work before official integration: review on target screen sizes/devices, measure FPS/memory, refresh the 16 Spirit stage illustrations if they are in the final art scope, and add animated Boss states if desired. `v4.0-dev` remains untouched.
+**Conclusion:** The requested first visual scope (13 item icons, Arena environment, four procedural enemy families, dedicated Boss/player art and combat VFX) is implemented on the isolated branch and passed 158 automated tests plus the Windows installer smoke test. This is code/build verified, not manually visually or performance certified. Remaining work before official integration: review on target screen sizes/devices, measure FPS/memory, refresh the 16 Spirit stage illustrations if they are in the final art scope, and add animated Boss states if desired. `v4.0-dev` remains untouched.
 
 
 ## Latest verified Windows build
