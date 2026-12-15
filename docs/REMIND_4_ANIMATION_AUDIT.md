@@ -91,3 +91,15 @@ The GitHub connector can write binary blobs using Base64, but this run has no re
 - Latest existing Windows run: #508, success on `d6c01ff799af54e2b93578abade55d9229aa4c27`; this is not a pass for current HEAD.
 - No workflow run or combined status exists for pre-change HEAD `a4bd1a84c023020d67eb4efcf2e3a184f3412827`.
 - `main` and `v4.0-dev` were read-only checked and not targeted by this batch.
+
+## User handoff received — 2026-12-15
+
+- The user uploaded `ReMind_4.0_artwork_handoff.zip` to the correct branch `v4.0-artwork`.
+- Upload commit: `3a98731d5ce49c8e222721742530bbd9d03870b4`.
+- The archive is 2,122,293 bytes. It is the previously prepared handoff package containing a Slime Dung Nham concept reference and README, not the complete 35-asset production package.
+- The concept render is not suitable as a runtime asset: its checkerboard background is baked in and it has no editable layers or rig/animation data. Keep it as reference only; do not replace the existing Slime runtime asset.
+- Confirmed `main` currently points to `8e0441645c7abc3cf8241a28f2d65ec00b0dc58d` and its root no longer contains the ZIP. `v4.0-dev` remains at `232a2cbf2da747a3cb25c5897b20c65c3b05853c`.
+- PR #7 remains open and draft. No merge or release.
+- No Actions workflow run is associated with upload commit `3a98731...`; prior successful CI runs do not count as verification of this upload commit.
+- The GitHub connector can retrieve the ZIP as Base64 and can create Git binary blobs. The remaining work is to extract/inspect the archive contents and obtain the complete transparent/layered production package for the full 35-item batch. Do not claim production integration from this reference-only ZIP.
+
