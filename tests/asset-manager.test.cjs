@@ -127,3 +127,21 @@ test('all current Store and Spirit relic icons use the refreshed fantasy SVG set
     assert.match(svg, /<circle cx="80" cy="80" r="62"/);
   }
 });
+
+test('Asset Manager honors reduced-motion preference when enabled', () => {
+  const assets = loadManager({ matchMedia: () => ({ matches: true }) });
+  assert.equal(assets.prefersReducedMotion(), true);
+});
+
+test('registered visual assets stay within a compact offline size budget', () => {
+  const assets = loadManager();
+  const paths = [...new Set(assets.list().map(item => item.src))];
+  let total = 0;
+  for (const relative of paths) {
+    const absolute = path.resolve(root, 'app', relative.slice(2));
+    const size = fs.statSync(absolute).size;
+    assert.ok(size <= 64 * 1024, relative + ' exceeds the per-asset budget');
+    total += size;
+  }
+  assert.ok(total <= 512 * 1024, 'registered visual bundle exceeds 512 KiB');
+});
