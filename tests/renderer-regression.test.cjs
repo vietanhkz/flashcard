@@ -67,3 +67,5 @@ test('new interface styles are present for timer, matrix, short answers and Fire
 
 test('Fire Spirit reacts to correct, wrong and completed study sessions',()=>{assert.match(renderer,/data\.fireSpirit\.mood=correct===true\?'happy':'support'/);assert.match(renderer,/data-mood="'\+mood\+'"/);assert.match(renderer,/f\.mood=achieved\?'happy':'support'/);assert.match(css,/@keyframes spiritCheer/);assert.match(css,/@keyframes spiritEncourage/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/)});
 test('Arena displays unique per-enemy telegraphs and real question progress during boss turns',()=>{assert.match(gamification,/enemy\.attackName\|\|'Đòn phản công'/);assert.match(gamification,/enemy\.telegraph\|\|'Quái đang chuẩn bị phản công\.'/);assert.match(gamification,/CÂU HỎI '\+\(c\.questionIndex\+1\)/);assert.match(gamification,/arenaMonsterArt\(enemy\)/);assert.match(css,/\.arena-telegraph/)});
+
+test('Arena idle animations respect reduced-motion preferences',()=>{assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.arena-monster,\.arena-spirit-orb\{animation:none!important\}\}/)});
