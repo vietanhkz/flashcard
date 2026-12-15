@@ -121,3 +121,14 @@ test('a staged object without the current schema is rejected safely', () => {
   assert.equal(storage.getItem(manager.pendingKey), null);
 });
 
+test('a staged payload from a newer app version is preserved but not promoted', () => {
+  const active = JSON.stringify({ schemaVersion: CURRENT_SCHEMA, cards: [{ id: 'keep-current' }] });
+  const future = JSON.stringify({ schemaVersion: CURRENT_SCHEMA + 1, cards: [{ id: 'future-save' }] });
+  const storage = memoryStorage({ [KEY]: active, [KEY + '.v4-pending']: future });
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(data.cards[0].id, 'keep-current');
+  assert.equal(storage.getItem(KEY), active);
+  assert.equal(storage.getItem(manager.pendingKey), future);
+});
+
