@@ -54,6 +54,15 @@ Generated concept sheets are art-direction references only. They are not yet pro
 - `v4.0-dev` remains at `232a2cbf2da747a3cb25c5897b20c65c3b05853c`; `main` remains at `456cc231172e0c295c0d35efbf1962c7d1470aa0`.
 - PR #7 remains open as a draft against `v4.0-visual`.
 
+## Binary asset integration capability check — 2026-12-15
+
+- The connected GitHub Git Database write API exposes base64 blob creation, tree creation and commit/ref operations. Therefore it is inaccurate to say GitHub itself has no binary-write route.
+- The remaining blocker in this workflow is obtaining the actual production asset bytes and editable layered source exports from the image-generation/rendering path. The available image-generation response is a rendered preview, not a repository-ready layered package or a directly addressable binary file in this run.
+- Do not synthesize a fake transparent asset from the checkerboard render, do not promote a concept render, and do not use an SVG/CSS approximation to satisfy the premium-art gate. A real handoff must provide transparent production exports plus source layers/rig data, then upload those bytes through the base64 Git blob path (or a verified binary upload integration).
+- Current v4.0-artwork HEAD at this audit: b224f9a8ed372ca3425b88964a87a3ae7278aeef. No workflow run is associated with that exact HEAD. The latest successful Windows run is 49556834326 (run #508), built from d6c01ff799af54e2b93578abade55d9229aa4c27; it is not a pass for the current HEAD.
+- PR #7 is still open and draft, with head b224f9a8ed372ca3425b88964a87a3ae7278aeef, base v4.0-visual, and no merge performed.
+- Safety check: main remains 456cc231172e0c295c0d35efbf1962c7d1470aa0; v4.0-dev remains 232a2cbf2da747a3cb25c5897b20c65c3b05853c; tag v3.6.0 remains de88ab0f1efa9b9ea06f4871a126e1afecbb1d80.
+
 ## Current production-art blocker
 
 A separate molten-slime art direction render has been generated for review, but it is not a production runtime asset: its checkerboard background is baked into the image, it has no independently editable rig layers, and it has not been integrated or visually tested in the app. The available GitHub file-write actions accept UTF-8 text only and do not provide binary repository uploads. Therefore the generated render must remain a reference until a supported binary asset-upload path and proper transparent/layered exports are available. No monster or companion is promoted from `placeholder` on the strength of this render.
