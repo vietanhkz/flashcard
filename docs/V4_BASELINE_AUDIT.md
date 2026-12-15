@@ -94,3 +94,11 @@ No uncertain rule above is silently implemented in this baseline audit.
 - Unknown inventory IDs are retained in the view as orphaned entries instead of being silently dropped, protecting legacy or future item data from disappearing in the UI.
 - Invalid, negative, fractional and zero quantities are excluded from the display projection; the source inventory is never mutated.
 - Added regression coverage for equipped markers, quantity handling, orphan preservation and immutability. This is a view model only; inventory UI and item-grant transactions remain separate work.
+
+
+## 10. Equipment inventory UI wiring (15 Dec 2026)
+
+- Added an equipment section to the existing inventory page. It reads the validated loadout and inventory projections from `equipment-system.js` and displays the four slots, equipped item state, owned quantities and derived bonuses.
+- Added equip and unequip actions with save rollback: if the existing transactional storage save fails, the previous equipment state is restored in memory and the user is not shown a success message.
+- The view uses an explicitly supplied `data.equipmentCatalog` and `data.equipmentInventory`. Both default to empty values; no item definitions, Gacha drop odds, rarity balance or equipment stats are invented. Unknown inventory entries remain visible as preserved legacy items.
+- This is the first UI integration layer. Gacha reward grants, approved equipment catalog, item art and combat stat application remain unfinished.
