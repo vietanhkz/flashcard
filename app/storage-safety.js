@@ -15,14 +15,13 @@
     return !!value && typeof value === 'object' && !Array.isArray(value);
   }
 
-  function isValidPending(value) {
-    return isRecord(value) && Number(value.schemaVersion) === CURRENT_SCHEMA;
-  }
-
-  function create(storage, key) {
-    const backupKey = key + '.pre-v4-backup';
-    const pendingKey = key + '.v4-pending';
+  function create(storage, key, schemaVersion = CURRENT_SCHEMA) {
+    const activeSchema = Math.max(1, Math.floor(Number(schemaVersion) || CURRENT_SCHEMA));
+    const backupKey = key + '.pre-v' + activeSchema + '-backup';
+    const pendingKey = key + '.v' + activeSchema + '-pending';
+    const legacyPendingKey = key + '.v4-pending';
     const futurePendingKey = key + '.future-pending';
+    const isValidPending = value => isRecord(value) && Number(value.schemaVersion) === activeSchema;
     let futurePendingProtected = false;
     let backupRequired = false;
     let backupReady = true;
@@ -40,31 +39,42 @@
     }
 
     function recoverPending(raw) {
-      let pending;
       try {
-        pending = storage.getItem(pendingKey);
-        if (pending == null) return raw;
-        const parsed = JSON.parse(pending);
-        const pendingVersion = Number(parsed.schemaVersion) || 0;
-        if (pendingVersion > CURRENT_SCHEMA) {
-          try {
-            const existingFuture = storage.getItem(futurePendingKey);
-            if (existingFuture == null) storage.setItem(futurePendingKey, pending);
-            if (storage.getItem(futurePendingKey) === pending) storage.removeItem(pendingKey);
-            else futurePendingProtected = true;
-          } catch {
-            futurePendingProtected = true;
+        const candidates = [...new Set([pendingKey, futurePendingKey, legacyPendingKey])];
+        let pending = null, sourceKey = null;
+        for (const candidate of candidates) {
+          const value = storage.getItem(candidate);
+          if (value == null) continue;
+          let parsed;
+          try { parsed = JSON.parse(value); }
+          catch { storage.removeItem(candidate); continue; }
+          const pendingVersion = Number(parsed.schemaVersion) || 0;
+          if (pendingVersion > activeSchema) {
+            if (candidate === pendingKey) {
+              try {
+                const existingFuture = storage.getItem(futurePendingKey);
+                if (existingFuture == null) storage.setItem(futurePendingKey, value);
+                if (storage.getItem(futurePendingKey) === value) storage.removeItem(pendingKey);
+                else futurePendingProtected = true;
+              } catch {
+                futurePendingProtected = true;
+              }
+            }
+            return raw;
           }
-          return raw;
+          if (!isValidPending(parsed)) {
+            storage.removeItem(candidate);
+            continue;
+          }
+          pending = value;
+          sourceKey = candidate;
+          break;
         }
-        if (!isValidPending(parsed)) {
-          storage.removeItem(pendingKey);
-          return raw;
-        }
+        if (pending == null) return raw;
         if (!preserve(raw)) return raw;
         storage.setItem(key, pending);
         if (storage.getItem(key) !== pending) return raw;
-        storage.removeItem(pendingKey);
+        storage.removeItem(sourceKey);
         return pending;
       } catch {
         return raw;
@@ -84,7 +94,7 @@
 
       if (raw == null) {
         const fresh = clone(fallback);
-        fresh.schemaVersion = CURRENT_SCHEMA;
+        fresh.schemaVersion = activeSchema;
         return fresh;
       }
 
@@ -104,10 +114,10 @@
       }
 
       const version = Number(parsed.schemaVersion) || 0;
-      if (version < CURRENT_SCHEMA) {
+      if (version < activeSchema) {
         backupRequired = true;
         backupReady = preserve(raw);
-        if (backupReady) parsed.schemaVersion = CURRENT_SCHEMA;
+        if (backupReady) parsed.schemaVersion = activeSchema;
       }
       return parsed;
     }
