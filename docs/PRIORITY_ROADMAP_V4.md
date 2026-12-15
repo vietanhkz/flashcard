@@ -73,7 +73,7 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 - Arena CSV parser hardening commit: `cc3babd2e42a4bc352938d7a58f4045ab5ed2e56`; regression tests: `83000494c204a74b7589db314f2ceea9e011f6a9`.
 - Data-safety implementation and tests, including future-schema quarantine and later-schema recovery, passed in CI run #407.
 - GitHub Actions run #401 failed because one regression test still expected the old inline Fire Spirit progression logic. Run #402 exposed two additional stale assertions after the tree/Spirit refactors. Those tests were corrected.
-- GitHub Actions run #407 completed successfully: JavaScript syntax checks, all 137/137 tests, Windows installer build, silent installation smoke test and artifact upload all passed. Run: https://github.com/vietanhkz/flashcard/actions/runs/49530652991.
+- GitHub Actions run #409 completed successfully: JavaScript syntax checks, all 139/139 tests, Windows installer build, silent installation smoke test and artifact upload all passed. Run: https://github.com/vietanhkz/flashcard/actions/runs/49536025013.
 - Installer artifact: `ReMind-4.0.0-dev.1-Setup.exe` (artifact ID `16877739858`, 152,662,449 bytes, SHA-256 `d67e6b6516c330eb5d5b0c91741016a4c1ab37f26edac367948f07c5e1dd1839`). The artifact expires on 2026-12-29.
 - The installer was verified as a Windows PE/NSIS executable and silently installed successfully on the Windows runner. This environment cannot launch an interactive Windows playthrough, so manual gameplay acceptance is still pending.
 - No release has been created. The stable `v3.6.0` tag and release remain untouched.
