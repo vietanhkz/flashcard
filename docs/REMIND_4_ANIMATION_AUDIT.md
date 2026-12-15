@@ -1,29 +1,48 @@
-# ReMind 4.0 Arena Animation Audit
+# ReMind 4.0 Visual Quality & Animation Audit
 
-## Scope of this pass
+## Current scope
 
-- Arena character animation states are now driven by combat outcomes, not random timers.
-- Correct answers trigger enemy impact and player strike states.
-- Incorrect answers trigger enemy counterattack and player recoil states.
-- Enemy defeat triggers a dedicated fall/fade state.
-- Local ember, aura, slash, counter and defeat effects are CSS-only and require no network access.
-- Reduced-motion preferences disable the added motion effects.
-- No combat values, save schema, reward rules, question selection or economy logic are changed.
+The visual branch is isolated as `v4.0-artwork`. The ReMind 4.0 development branch remains untouched.
 
-## Current visual-art status
+### Runtime animation foundation implemented
+- Arena enemy impact, counterattack, defeat, player strike and recoil are driven by the current combat outcome.
+- Boss has separate idle breathing, aura pulse, hit and attack motion.
+- Player art responds to strike and hit outcomes.
+- All item illustrations have idle motion, a hover sheen and an activation pulse.
+- All spirit companion growth cards and memorial/species cards have idle and unlock motion.
+- Ember, aura, slash, counter and defeat VFX are local CSS effects.
+- Reduced-motion preferences disable the new motion layer.
+- No combat numbers, economy rules, study data or save schema are changed.
 
-The four existing monster SVGs are still legacy vector placeholders. They are deliberately marked `placeholder` in the asset manifest and must not be described as premium artwork. The premium target is painterly fantasy game art with layered, rig-ready parts and distinct silhouettes for slime, wolf, guardian and knight. A static illustration alone is not a substitute for a rigged animation source.
+## Complete asset inventory
 
-## Required next production stage
+- Arena enemies: slime, wolf, guardian and knight.
+- Boss: Fire Dragon.
+- Player: Hỏa Linh warrior artwork slot.
+- Items: 13 item SVGs tracked in the manifest and Asset Manager.
+- Companions: cat, dog, dragon and phoenix, four growth stages each (16 files).
 
-1. Produce four distinct high-resolution creature illustrations and a separate Boss illustration.
-2. Prepare layered source files for head, torso, limbs, armor, weapon, cape, eyes and emissive effects.
-3. Rig the layers and author Idle, Attack, Hit, Death and Boss phase animations.
-4. Export optimized local runtime assets and integrate them through Asset Manager.
-5. Verify actual Arena screenshots, reduced-motion behavior, offline loading and Windows packaging.
+## Quality gate: not yet complete
+
+The current monster, boss, hero and 16 companion SVGs are legacy vector assets. They are explicitly marked `placeholder` in the manifest. They do not yet meet the approved Premium Fantasy RPG / Dark Fantasy / Cinematic 3D reference standard. Do not describe them as finished premium artwork.
+
+The 13 item SVGs are tracked as upgraded ornate fantasy icons. The animation layer is in place, but each icon still needs visual QA against the approved reference and correction if its material rendering, silhouette or distinctiveness falls short.
+
+Generated concept sheets are art-direction references only. They are not yet production assets, are not rigged, and are not wired into the runtime. They must not be mistaken for completed implementation.
+
+## Production art and animation requirements
+
+1. Create separate high-resolution production art for each of the four monsters, the Boss and the player character.
+2. Prepare editable layered source assets for body, head, limbs, armor, weapon, cape, eyes, emissive cracks and VFX.
+3. Build four distinct companion species across all 16 evolution stages, preserving silhouette and progression.
+4. Review and, where needed, repaint all 13 item icons so metal, crystal, leather, fire and magic materials are clearly differentiated.
+5. Rig and author Idle, Attack, Hit, Death, Victory, Skill and Boss phase transitions where appropriate.
+6. Export optimized offline assets and integrate through Asset Manager without external runtime network dependencies.
+7. Inspect actual in-app screenshots at desktop and mobile sizes; verify contrast, silhouette, clipping, load performance and reduced-motion behavior.
+8. Run all unit tests and Windows installer smoke tests on the final branch head.
 
 ## Verification
-
-- `tests/arena-animation.test.cjs` checks event-state hooks, animation keyframes and reduced-motion support.
-- `tests/fantasy-asset-manifest.test.cjs` verifies the asset inventory and local fallbacks.
-- CI must pass on the final branch head before this pass is considered verified.
+- `tests/arena-animation.test.cjs`: event-state and motion keyframe coverage.
+- `tests/fantasy-asset-manifest.test.cjs`: inventory and local fallback coverage.
+- `tests/asset-manager.test.cjs`: registry and file-path integrity.
+- GitHub Actions Windows build and installer smoke test must pass on the final commit before declaring completion.
