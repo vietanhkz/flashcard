@@ -1,0 +1,109 @@
+(() => {
+  'use strict';
+
+  // Local-only visual asset registry. It deliberately has no storage or gameplay
+  // dependencies: resolving or preloading art must never alter a player save.
+  const VERSION = '4.0.0-visual.1';
+  const FALLBACK = './assets/challenge-arena.svg';
+  const registry = Object.freeze({
+    'arena.background': './assets/challenge-arena.svg',
+    'world.vuonLua': './assets/shops/vuon-lua-bg.svg',
+    'item.heart': './assets/items/heart.svg',
+    'item.help': './assets/items/help.svg',
+    'item.skip': './assets/items/skip.svg',
+    'item.time30': './assets/items/time30.svg',
+    'item.time60': './assets/items/time60.svg',
+    'item.time300': './assets/items/time300.svg',
+    'item.doubleGold': './assets/items/double-gold.svg',
+    'item.xpPotion': './assets/items/xp-potion.svg',
+    'item.xpBoost': './assets/items/xp-boost.svg',
+    'item.streakShield': './assets/items/streak-shield.svg',
+    'item.fireCharm': './assets/items/fire-charm.svg',
+    'item.phoenixFeather': './assets/items/phoenix-feather.svg',
+    'item.reviveHeart': './assets/items/fire-heart.svg',
+    'spirit.cat.1': './assets/spirits/cat-stage-1.svg',
+    'spirit.cat.2': './assets/spirits/cat-stage-2.svg',
+    'spirit.cat.3': './assets/spirits/cat-stage-3.svg',
+    'spirit.cat.4': './assets/spirits/cat-stage-4.svg',
+    'spirit.dog.1': './assets/spirits/dog-stage-1.svg',
+    'spirit.dog.2': './assets/spirits/dog-stage-2.svg',
+    'spirit.dog.3': './assets/spirits/dog-stage-3.svg',
+    'spirit.dog.4': './assets/spirits/dog-stage-4.svg',
+    'spirit.dragon.1': './assets/spirits/dragon-stage-1.svg',
+    'spirit.dragon.2': './assets/spirits/dragon-stage-2.svg',
+    'spirit.dragon.3': './assets/spirits/dragon-stage-3.svg',
+    'spirit.dragon.4': './assets/spirits/dragon-stage-4.svg',
+    'spirit.phoenix.1': './assets/spirits/phoenix-stage-1.svg',
+    'spirit.phoenix.2': './assets/spirits/phoenix-stage-2.svg',
+    'spirit.phoenix.3': './assets/spirits/phoenix-stage-3.svg',
+    'spirit.phoenix.4': './assets/spirits/phoenix-stage-4.svg'
+  });
+
+  const cache = new Map();
+  const isSafeLocalPath = value =>
+    typeof value === 'string' &&
+    value.startsWith('./assets/') &&
+    !value.includes('..') &&
+    !/^(?:https?:|data:|blob:|file:|\\\\)/i.test(value);
+
+  function resolve(id, options = {}) {
+    const candidate = registry[id];
+    if (isSafeLocalPath(candidate)) return candidate;
+    const fallback = options.fallback;
+    return isSafeLocalPath(fallback) ? fallback : FALLBACK;
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(globalThis.matchMedia &&
+        globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function preload(ids) {
+    const list = Array.isArray(ids) ? ids : [ids];
+    if (typeof globalThis.Image !== 'function') {
+      return Promise.resolve(list.map(id => ({ id, status: 'skipped' })));
+    }
+    return Promise.all(list.map(id => {
+      const src = resolve(id);
+      if (cache.has(src)) return cache.get(src);
+      const task = new Promise(resolveResult => {
+        const image = new globalThis.Image();
+        image.onload = () => resolveResult({ id, src, status: 'loaded' });
+        image.onerror = () => resolveResult({ id, src, status: 'fallback' });
+        image.src = src;
+      });
+      cache.set(src, task);
+      return task;
+    }));
+  }
+
+  function imageAttributes(id, options = {}) {
+    const src = resolve(id, options);
+    const alt = typeof options.alt === 'string' ? options.alt : '';
+    const loading = options.loading === 'eager' ? 'eager' : 'lazy';
+    return { src, alt, loading, decoding: 'async' };
+  }
+
+  function getInfo() {
+    return Object.freeze({
+      version: VERSION,
+      count: Object.keys(registry).length,
+      cached: cache.size,
+      reducedMotion: prefersReducedMotion(),
+      localOnly: true
+    });
+  }
+
+  globalThis.ReMindAssets = Object.freeze({
+    version: VERSION,
+    resolve,
+    preload,
+    imageAttributes,
+    prefersReducedMotion,
+    getInfo
+  });
+})();
