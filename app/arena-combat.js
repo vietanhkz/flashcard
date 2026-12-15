@@ -55,6 +55,30 @@
     };
   }
 
+  function normalizeEquipmentStats(stats) {
+    const source = stats && typeof stats === 'object' && !Array.isArray(stats) ? stats : {};
+    const keys = ['attack', 'defense', 'fire', 'hp'];
+    return Object.fromEntries(keys.map(key => {
+      const value = Number(source[key]);
+      return [key, Number.isFinite(value) ? Math.max(0, value) : 0];
+    }));
+  }
+
+  function resolveEquipmentDamage(baseDamage, stats) {
+    const bonus = normalizeEquipmentStats(stats);
+    return Math.max(1, Math.floor(finite(baseDamage, 1) + bonus.attack + bonus.fire));
+  }
+
+  function resolveCounterDamage(baseDamage, stats) {
+    const bonus = normalizeEquipmentStats(stats);
+    return Math.max(0, Math.floor(finite(baseDamage, 0) - bonus.defense));
+  }
+
+  function resolveMaxHealth(baseHealth, stats) {
+    const bonus = normalizeEquipmentStats(stats);
+    return Math.max(1, Math.floor(finite(baseHealth, 1) + bonus.hp));
+  }
+
   function currentEnemy(state) {
     return state?.encounters?.[state.enemyIndex] || null;
   }
@@ -177,5 +201,5 @@
     return true;
   }
 
-  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, currentEnemy, answerTurn, useSurge, addDebuff, cleanseProgress, beginNextWave };
+  return { TEMPO_MAX, SPARK_THRESHOLDS, createState, currentEnemy, answerTurn, useSurge, addDebuff, cleanseProgress, beginNextWave, normalizeEquipmentStats, resolveEquipmentDamage, resolveCounterDamage, resolveMaxHealth };
 });
