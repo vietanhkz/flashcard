@@ -13,6 +13,7 @@ function makeHarness(initial,store){
   querySelectorAll(selector){
    if(selector==='[data-arena-answer]')return [0,1].map(index=>({dataset:{arenaAnswer:String(index)}}));
    if(selector==='[data-arena-exit]')return [{dataset:{},onclick:null}];
+   if(selector==='[data-arena-surge]')return [{dataset:{arenaSurge:'double-progress'},onclick:null}];
    return [];
   }
  };
@@ -101,4 +102,20 @@ test('Arena rolls back HP, question cursor, rewards and garden progress when a t
  assert.equal(h.data.coins,0);
  assert.equal(h.data.seedShop.totalUniqueQuestions,0);
  assert.equal(h.data.arenaState.combat.pendingRewards.length,0);
+});
+
+
+test('Arena restores spent Tempo and surge state when the surge transaction cannot be saved',()=>{
+ const store={value:null};
+ const h=makeHarness(seed(),store);
+ h.extension.onStartup();
+ h.bind('[data-arena-start]').onclick();
+ h.data.arenaState.combat.tempo=2;
+ const before=JSON.stringify(h.data.arenaState);
+ h.fail();
+ h.extension.bindPage('challenge');
+ h.sandbox.document.querySelectorAll('[data-arena-surge]')[0].onclick();
+ assert.equal(JSON.stringify(h.data.arenaState),before);
+ assert.equal(h.data.arenaState.combat.tempo,2);
+ assert.equal(h.data.arenaState.surgeBonus,false);
 });
