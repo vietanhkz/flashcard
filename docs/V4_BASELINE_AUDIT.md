@@ -74,3 +74,7 @@ No uncertain rule above is silently implemented in this baseline audit.
 - Added focused Node tests for configurable hard pity, priority, duplicate conversion, transaction idempotency and invalid/missing pity configuration.
 - Gacha UI, equipment inventory integration, and the high-resolution animated asset pack remain unfinished. The Arena uses custom SVG placeholders and CSS motion for now, not the final production character animation set.
 - Latest work is on branch `v4.0-dev`; the existing `v3.6.0` tag and release remain unchanged.
+
+- Added `app/equipment-system.js` as a validated equipment-domain layer with fixed slots (weapon, armor, charm, companion), ownership checks, safe equip/unequip operations, revision tracking, and derived stat aggregation. The module does not invent equipment definitions or balance values; stats are supplied by a future approved catalog.
+- Initialized the versioned equipment state in the existing renderer save object, so it is persisted through the current save path without replacing or rewriting existing cards, XP, coins, inventory, or Spirit Fire data. Added the script to the app shell and syntax-check workflow.
+- Added focused tests for ownership gating, slot replacement, idempotency, derived bonuses, and invalid catalog rejection. Equipment presentation, item catalog, Gacha-to-collection grant wiring, and balance remain future integration work.
