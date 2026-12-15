@@ -21,18 +21,22 @@
     'item.fireCharm': './assets/items/fire-charm.svg',
     'item.phoenixFeather': './assets/items/phoenix-feather.svg',
     'item.reviveHeart': './assets/items/fire-heart.svg',
+    'spirit.cat': './assets/spirits/cat-stage-1.svg',
     'spirit.cat.1': './assets/spirits/cat-stage-1.svg',
     'spirit.cat.2': './assets/spirits/cat-stage-2.svg',
     'spirit.cat.3': './assets/spirits/cat-stage-3.svg',
     'spirit.cat.4': './assets/spirits/cat-stage-4.svg',
+    'spirit.dog': './assets/spirits/dog-stage-1.svg',
     'spirit.dog.1': './assets/spirits/dog-stage-1.svg',
     'spirit.dog.2': './assets/spirits/dog-stage-2.svg',
     'spirit.dog.3': './assets/spirits/dog-stage-3.svg',
     'spirit.dog.4': './assets/spirits/dog-stage-4.svg',
+    'spirit.dragon': './assets/spirits/dragon-stage-1.svg',
     'spirit.dragon.1': './assets/spirits/dragon-stage-1.svg',
     'spirit.dragon.2': './assets/spirits/dragon-stage-2.svg',
     'spirit.dragon.3': './assets/spirits/dragon-stage-3.svg',
     'spirit.dragon.4': './assets/spirits/dragon-stage-4.svg',
+    'spirit.phoenix': './assets/spirits/phoenix-stage-1.svg',
     'spirit.phoenix.1': './assets/spirits/phoenix-stage-1.svg',
     'spirit.phoenix.2': './assets/spirits/phoenix-stage-2.svg',
     'spirit.phoenix.3': './assets/spirits/phoenix-stage-3.svg',
@@ -88,6 +92,10 @@
     return { src, alt, loading, decoding: 'async' };
   }
 
+  function list() {
+    return Object.freeze(Object.entries(registry).map(([id, src]) => Object.freeze({ id, src })));
+  }
+
   function getInfo() {
     return Object.freeze({
       version: VERSION,
@@ -103,6 +111,7 @@
     resolve,
     preload,
     imageAttributes,
+    list,
     prefersReducedMotion,
     getInfo
   });
