@@ -77,3 +77,12 @@ test('configuration rejects weights that cannot select any item in the pool', ()
   const noReachableRarity = { ...config, weights: { 'Thường': 0, 'Đặc biệt': 100, 'Hiếm': 0, 'Sử thi': 0, 'Huyền thoại': 0 } };
   assert.throws(() => gacha.draw(state, noReachableRarity, pool, { transactionId: 'unreachable', rng: () => 0.1 }), /trọng số.*bể/);
 });
+
+
+test('configuration rejects duplicate or non-string item identifiers', () => {
+  const state = gacha.createState();
+  const duplicateIds = [...pool, { id: 'ember-common', name: 'Second Ember', rarity: 'Thường' }];
+  assert.throws(() => gacha.draw(state, config, duplicateIds, { transactionId: 'duplicate-pool-id', rng: () => 0.1 }), /ID vật phẩm.*trùng/);
+  const invalidId = [{ id: 42, rarity: 'Thường' }];
+  assert.throws(() => gacha.draw(state, config, invalidId, { transactionId: 'numeric-pool-id', rng: () => 0.1 }), /id hoặc rarity hợp lệ/);
+});
