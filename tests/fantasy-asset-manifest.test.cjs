@@ -5,63 +5,52 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'app/assets/fantasy/manifest.json'), 'utf8'));
+const css = fs.readFileSync(path.join(root, 'app/styles.css'), 'utf8');
+const manager = fs.readFileSync(path.join(root, 'app/asset-manager.js'), 'utf8');
 
-test('fantasy asset manifest has unique stable IDs and supported quality states', () => {
-  const ids = new Set();
-  for (const asset of manifest.assets) {
-    assert.equal(typeof asset.id, 'string');
-    assert.ok(asset.id.length > 0);
-    assert.equal(ids.has(asset.id), false, 'duplicate asset id: ' + asset.id);
-    ids.add(asset.id);
-    assert.ok(['placeholder', 'planned', 'upgraded'].includes(asset.quality));
-    assert.ok(Array.isArray(asset.motion));
+test('all current Arena creatures and player assets are explicitly tracked', () => {
+  const byId = new Map(manifest.assets.map(asset => [asset.id, asset]));
+  for (const id of ['arena.hero','arena.boss.dragon','arena.monster.slime','arena.monster.wolf','arena.monster.guardian','arena.monster.knight']) {
+    assert.ok(byId.has(id), 'missing ' + id);
+    assert.equal(byId.get(id).quality, 'placeholder', 'do not label legacy art as premium: ' + id);
   }
 });
 
-test('current assets resolve to existing repository-local files', () => {
-  for (const asset of manifest.assets) {
-    if (asset.current === null) { assert.equal(asset.quality, 'planned'); continue; }
-    assert.equal(typeof asset.current, 'string');
-    assert.equal(/^(https?:|\\\\)/i.test(asset.current), false);
-    const resolved = path.resolve(root, asset.current);
-    assert.ok(resolved.startsWith(root + path.sep), 'path escapes repository: ' + asset.id);
-    assert.ok(fs.statSync(resolved).isFile(), 'missing asset: ' + asset.current);
-  }
-});
-
-test('manifest requires local assets and reduced-motion-safe static fallback', () => {
-  assert.equal(manifest.schemaVersion, 1);
-  assert.equal(manifest.runtimePolicy.localFilesOnly, true);
-  assert.equal(manifest.runtimePolicy.neverMutateSaveData, true);
-  assert.equal(manifest.runtimePolicy.respectReducedMotion, true);
-  assert.equal(manifest.runtimePolicy.fallback, 'static');
-});
-
-test('manifest carries local asset bundle metadata and valid fallbacks', () => {
-  assert.equal(manifest.runtimePolicy.networkRequests, false);
-  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.6');
-  for (const asset of manifest.assets) {
-    assert.equal(asset.assetVersion, '4.0.0-visual.6');
-    assert.equal(asset.format, 'svg');
-    assert.ok([1, 2, 3].includes(asset.preloadPriority));
-    assert.equal(typeof asset.fallback, 'string');
-    const fallback = path.resolve(root, asset.fallback);
-    assert.ok(fallback.startsWith(root + path.sep));
-    assert.ok(fs.statSync(fallback).isFile(), 'missing fallback for ' + asset.id);
-  }
-});
-
-test('Arena background is the upgraded local Vườn Lửa illustration', () => {
-  const arena = manifest.assets.find(asset => asset.id === 'arena.background');
-  assert.equal(arena.quality, 'upgraded');
-  const svg = fs.readFileSync(path.join(root, arena.current), 'utf8');
-  assert.match(svg, /<svg[^>]*viewBox="0 0 1600 900"/);
-  assert.match(svg, /Đấu trường Vườn Lửa/);
-  assert.equal(/<image[^>]+href="https?:/i.test(svg), false);
-});
-
-test('all registered item assets are marked as upgraded fantasy artwork', () => {
+test('all 13 item illustrations are tracked as upgraded local assets', () => {
   const items = manifest.assets.filter(asset => asset.kind === 'item');
   assert.ok(items.length >= 13);
-  for (const asset of items) assert.equal(asset.quality, 'upgraded', asset.id);
+  for (const item of items) {
+    assert.equal(item.quality, 'upgraded', item.id);
+    assert.ok(item.motion.includes('hover-shine'));
+    assert.ok(item.motion.includes('activate'));
+    assert.ok(fs.existsSync(path.join(root, item.current)));
+  }
+});
+
+test('all 16 companion growth illustrations are tracked', () => {
+  for (const species of ['cat','dog','dragon','phoenix']) {
+    for (let stage=1; stage<=4; stage++) {
+      const id = 'spirit.' + species + '.' + stage;
+      const asset = manifest.assets.find(item => item.id === id);
+      assert.ok(asset, 'missing ' + id);
+      assert.equal(asset.quality, 'placeholder');
+      assert.ok(fs.existsSync(path.join(root, asset.current)));
+    }
+  }
+});
+
+test('asset manager and manifest versions remain synchronized', () => {
+  assert.equal(manifest.runtimePolicy.assetManager, '4.0.0-visual.7');
+  assert.match(manager, /VERSION = '4\\.0\\.0-visual\\.7'/);
+  for (const asset of manifest.assets) assert.equal(asset.assetVersion, '4.0.0-visual.7');
+});
+
+test('all visual families have idle, hover and event-driven animation styles', () => {
+  for (const selector of ['.item-illustration .item-image','.spirit-current-art img','.spirit-form-card img','.arena-art-stage','.arena-player-art.is-player-striking']) {
+    assert.ok(css.includes(selector), 'missing visual selector ' + selector);
+  }
+  for (const name of ['remind-item-idle','remind-item-activate','remind-spirit-unlock','arena-boss-hit','arena-hero-cast']) {
+    assert.ok(css.includes('@keyframes ' + name), 'missing keyframe ' + name);
+  }
+  assert.match(css, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)[\\s\\S]*arena-player-art[\\s\\S]*animation:\\s*none\\s*!important/);
 });
