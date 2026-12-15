@@ -129,7 +129,8 @@ test('a staged payload from a newer app version is preserved but not promoted', 
   const data = manager.load(seed);
   assert.equal(data.cards[0].id, 'keep-current');
   assert.equal(storage.getItem(KEY), active);
-  assert.equal(storage.getItem(manager.pendingKey), future);
+  assert.equal(storage.getItem(manager.pendingKey), null);
+  assert.equal(storage.getItem(manager.futurePendingKey), future);
 });
 
 
