@@ -145,3 +145,10 @@ test('registered visual assets stay within a compact offline size budget', () =>
   }
   assert.ok(total <= 512 * 1024, 'registered visual bundle exceeds 512 KiB');
 });
+
+test('Asset Manager exposes immutable registry snapshots', () => {
+  const assets = loadManager();
+  const entries = assets.list();
+  assert.ok(Object.isFrozen(entries));
+  assert.ok(entries.every(Object.isFrozen));
+});
