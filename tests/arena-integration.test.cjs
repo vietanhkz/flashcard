@@ -46,7 +46,7 @@ function seed(){
   decks:[],cards:[],logs:[],xp:0,coins:0,inventory:{},activeBoost:{},
   dailyMissions:{},seedInventory:{},treeCollection:{},treeGarden:[],
   seedShop:{totalUniqueQuestions:0,lastRefreshCount:0,offers:[],seenQuestionKeys:[]},
-  challengeHistory:[],challengePrefs:{loadout:{}},equipment:{equipped:{},revision:0},
+  challengeHistory:[],challengePrefs:{loadout:{}},challengeState:{id:'legacy-challenge-fixture',mode:'normal',status:'completed',questionIds:['legacy-q'],index:42,points:37,rewardGranted:true,xp:300,coins:30},equipment:{equipped:{},revision:0},
   equipmentCatalog:[],equipmentInventory:{},
   arenaQuestionPool:Array.from({length:30},(_,i)=>({id:'q-'+i,question:'Question '+i,choices:['A','B'],answer:'A'}))
  };
@@ -61,6 +61,7 @@ test('Arena persists an active fight, reopens paused, resumes, clears a Boss wav
  const store={value:null};
  const first=makeHarness(seed(),store);
  first.extension.onStartup();
+ const legacyChallenge=JSON.stringify(first.data.challengeState);
  first.bind('[data-arena-start]').onclick();
  assert.equal(first.data.arenaState.status,'running');
  clickAnswer(first);
@@ -111,6 +112,7 @@ test('Arena persists an active fight, reopens paused, resumes, clears a Boss wav
  assert.equal(afterResultReopen.data.arenaState.combat.wave,3);
  assert.equal(afterResultReopen.data.arenaState.combat.questionIndex,0);
  assert.equal(new Set(afterResultReopen.data.arenaState.questionIds).size,afterResultReopen.data.arenaState.questionIds.length);
+ assert.equal(JSON.stringify(afterResultReopen.data.challengeState),legacyChallenge,'Endless Arena must not mutate the legacy Challenge save');
 });
 
 test('Arena rolls back HP, question cursor, rewards and garden progress when a turn cannot be saved',()=>{
