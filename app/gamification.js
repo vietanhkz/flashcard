@@ -728,6 +728,7 @@ function useArenaSurge(type){
 function nextArenaWave(){
  const a=data.arenaState;if(!a||a.status!=='wave-cleared')return;
  const legacyUsed=(a.questionIds||[]).slice(0,Math.max(0,Number(a.combat.questionIndex)||0));
+ if(a.status==='wave-cleared'&&a.question?.cardId)legacyUsed.push(a.question.cardId);
  const used=new Set([...(Array.isArray(a.usedQuestionIds)?a.usedQuestionIds:[]),...legacyUsed].map(String));
  a.usedQuestionIds=[...used];
  const pool=shuffle(window.ReMindArenaQuestionPool.selectUnusedQuestions(arenaPool(),used,5));
