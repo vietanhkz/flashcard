@@ -63,3 +63,6 @@ test('music deletion is wired from renderer through preload to a trusted IPC han
 test('new interface styles are present for timer, matrix, short answers and Fire Spirit progress',()=>{
  for(const selector of ['.question-countdown','.matrix-row','.short-answer-input','.fire-goal-progress','.fire-goal-track'])assert.ok(css.includes(selector),'missing CSS '+selector);
 });
+
+test('Fire Spirit reacts to correct, wrong and completed study sessions',()=>{assert.match(renderer,/data\.fireSpirit\.mood=correct===true\?'happy':'support'/);assert.ok(renderer.includes('data-mood="'+mood+'"'));assert.match(renderer,/f\.mood=achieved\?'happy':'support'/);assert.match(css,/@keyframes spiritCheer/);assert.match(css,/@keyframes spiritEncourage/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/)});
+test('Arena displays unique per-enemy telegraphs and real question progress during boss turns',()=>{assert.match(renderer,/enemy\.attackName\|\|'Đòn phản công'/);assert.match(renderer,/enemy\.telegraph\|\|'Quái đang chuẩn bị phản công\.'/);assert.match(renderer,/CÂU HỎI '\+\(c\.questionIndex\+1\)/);assert.match(renderer,/arenaMonsterArt\(enemy\)/);assert.match(css,/\.arena-telegraph/)});
