@@ -22,6 +22,8 @@
   function create(storage, key) {
     const backupKey = key + '.pre-v4-backup';
     const pendingKey = key + '.v4-pending';
+    const futurePendingKey = key + '.future-pending';
+    let futurePendingProtected = false;
     let backupRequired = false;
     let backupReady = true;
 
@@ -44,7 +46,17 @@
         if (pending == null) return raw;
         const parsed = JSON.parse(pending);
         const pendingVersion = Number(parsed.schemaVersion) || 0;
-        if (pendingVersion > CURRENT_SCHEMA) return raw;
+        if (pendingVersion > CURRENT_SCHEMA) {
+          try {
+            const existingFuture = storage.getItem(futurePendingKey);
+            if (existingFuture == null) storage.setItem(futurePendingKey, pending);
+            if (storage.getItem(futurePendingKey) === pending) storage.removeItem(pendingKey);
+            else futurePendingProtected = true;
+          } catch {
+            futurePendingProtected = true;
+          }
+          return raw;
+        }
         if (!isValidPending(parsed)) {
           storage.removeItem(pendingKey);
           return raw;
@@ -101,6 +113,7 @@
     }
 
     function save(value) {
+      if (futurePendingProtected) return false;
       let serialized;
       try {
         serialized = JSON.stringify(value);
@@ -133,7 +146,7 @@
       }
     }
 
-    return { load, save, backupKey, pendingKey };
+    return { load, save, backupKey, pendingKey, futurePendingKey };
   }
 
   return { CURRENT_SCHEMA, create };
