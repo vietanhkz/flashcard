@@ -86,3 +86,26 @@ test('loadout view safely handles absent ownership and stale equipped IDs', () =
   assert.equal(view.find(section => section.slot === 'weapon').equipped, null);
   assert.equal(view.find(section => section.slot === 'weapon').items[0].ownedCount, 0);
 });
+
+test('inventory view groups owned entries, marks equipped items and preserves unknown inventory', () => {
+  const state = equipment.createState({ equipped: { weapon: 'ember-sword' } });
+  const view = equipment.getInventoryView(catalog, {
+    'ember-sword': 1, 'ash-armor': 2, 'removed-legacy-item': 3, invalid: -1, fractional: 1.5
+  }, state);
+  assert.equal(view.length, 3);
+  assert.equal(view.find(item => item.id === 'ember-sword').equipped, true);
+  assert.equal(view.find(item => item.id === 'ash-armor').quantity, 2);
+  const orphan = view.find(item => item.id === 'removed-legacy-item');
+  assert.equal(orphan.orphaned, true);
+  assert.equal(orphan.quantity, 3);
+  assert.equal(view.some(item => item.id === 'invalid' || item.id === 'fractional'), false);
+});
+
+test('inventory view does not mutate ownership, catalog or equipment state', () => {
+  const owned = { 'ember-sword': 1 };
+  const state = equipment.createState({ equipped: { weapon: 'ember-sword' } });
+  const before = JSON.stringify({ owned, state, catalog });
+  equipment.getInventoryView(catalog, owned, state);
+  assert.equal(JSON.stringify({ owned, state, catalog }), before);
+});
+
