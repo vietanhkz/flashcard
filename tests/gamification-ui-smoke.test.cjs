@@ -225,4 +225,8 @@ test('Arena Boss and player Spirit use versioned local artwork assets', () => {
  assert.ok(index.indexOf('./asset-manager.js')<index.indexOf('./gamification.js'));
  assert.ok(css.includes('arena-monster img.arena-character-image'));
  assert.ok(css.includes('arena-spirit-orb img.arena-character-image'));
+ assert.ok(css.includes('@keyframes arena-impact-flash'));
+ assert.ok(css.includes('.arena-enemy-art.boss::before'));
+ assert.ok(css.includes('.arena-battlefield.is-hit::after'));
+ assert.ok(css.includes('.arena-battle-glow,.arena-battlefield::after,.arena-enemy-art.boss::before{animation:none!important}'));
 });
