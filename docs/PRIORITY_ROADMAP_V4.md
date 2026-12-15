@@ -18,7 +18,7 @@ Percentages below are current progress estimates, not a claim that the feature h
 
 The current development line is being stabilized as a reusable base, not declared a public production release.
 
-- Base branch target: `v4.0-base` (created only after CI passes for the exact source commit).
+- Frozen snapshot branch: `v4.0-base` (created from the tested source plus documentation snapshot; do not use it for ongoing feature commits).
 - Active development branch: `v4.0-dev`.
 - Stable line `v3.6.0`, its tag and release are not modified.
 - No GitHub Release is created from this baseline.
