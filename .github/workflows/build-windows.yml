@@ -56,6 +56,22 @@ jobs:
         run: npm test
       - name: Build Windows installer
         run: npm run dist:win
+      - name: Smoke-test Windows installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem release -Filter '*-Setup.exe' | Select-Object -First 1
+          if (-not $installer) { throw 'Windows setup executable was not produced.' }
+          $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Silent installer exited with code $($install.ExitCode)." }
+          $installedExe = Join-Path $env:LOCALAPPDATA 'Programs\ReMind\ReMind.exe'
+          if (-not (Test-Path $installedExe)) {
+            $found = Get-ChildItem -Path $env:LOCALAPPDATA -Filter 'ReMind.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($found) { $installedExe = $found.FullName }
+          }
+          if (-not (Test-Path $installedExe)) { throw 'Installer completed but ReMind.exe was not found in the user install directory.' }
+          $info = (Get-Item $installedExe).VersionInfo
+          Write-Host "Installed executable: $installedExe"
+          Write-Host "Product: $($info.ProductName) | Version: $($info.ProductVersion)"
       - name: Upload setup executable
         uses: actions/upload-artifact@v4
         with:
