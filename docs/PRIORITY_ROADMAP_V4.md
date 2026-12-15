@@ -24,7 +24,7 @@ The current development line is being stabilized as a reusable base, not declare
 - No GitHub Release is created from this baseline.
 - Beginner guide: [docs/USER_GUIDE_V4.md](./USER_GUIDE_V4.md).
 - Recent hardening: Arena CSV import now handles escaped quotes, commas, CRLF and quoted multi-line cells, and rejects malformed quote placement with a readable error. Dedicated regression tests cover these cases.
-- Build/test acceptance for this source change is pending GitHub Actions run #408. The base branch must point only to a commit whose workflow succeeds.
+- GitHub Actions run #409 completed successfully: 139/139 tests, Windows installer build, silent installation smoke test and artifact upload. Manual interactive gameplay acceptance remains open.
 
 ## Selected priorities and current status
 
@@ -50,13 +50,13 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 | 4 | 45–60 min | Fire Spirit | Centralize daily progress, goal rewards, streak, protection and memorial transitions; add state-driven companion reactions and tests. | Code and tests committed; CI run #407 succeeded with the final changes |
 | 5 | 45–60 min | Companion animation | Add happy/support reactions on top of idle motion and reduced-motion fallback while preserving SVG fallback. | Code and tests committed; CI run #407 succeeded with the final changes |
 | 6 | 45–60 min | Knowledge-tree animation | Add seedling/growing/mature/dormant motion and reduced-motion fallback. | Code and tests committed; CI run #407 succeeded with the final changes |
-| 7 | 45–60 min | Integration regression | Run the full test suite and Windows installer workflow; inspect artifacts and regressions. | CI run #407 succeeded; installer artifact uploaded and verified; manual Windows playthrough still required |
+| 7 | 45–60 min | Integration regression | Run the full test suite and Windows installer workflow; inspect artifacts and regressions. | CI run #409 succeeded; installer artifact uploaded and verified; manual Windows playthrough still required |
 
 ## Additional stabilization work
 
 | Area | Change | Acceptance |
 |---|---|---|
-| Arena CSV import | Strict quote-state parser; escaped quotes and embedded newlines supported; malformed quotes rejected instead of silently corrupting question rows. | Regression tests added; CI run #409 must pass. |
+| Arena CSV import | Strict quote-state parser; escaped quotes and embedded newlines supported; malformed quotes rejected instead of silently corrupting question rows. | Regression tests added; CI run #409 passed (139/139 tests). |
 
 ## Working rules
 
@@ -70,11 +70,11 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 
 ## Current baseline verification
 
-- Latest feature-code commit at this update: `2b02e54596b040192a8858ef3950577a2fdf236f`; the later workflow and documentation commits do not change app code.
+- Arena CSV parser hardening commit: `cc3babd2e42a4bc352938d7a58f4045ab5ed2e56`; regression tests: `83000494c204a74b7589db314f2ceea9e011f6a9`.
 - Data-safety implementation and tests, including future-schema quarantine and later-schema recovery, passed in CI run #407.
 - GitHub Actions run #401 failed because one regression test still expected the old inline Fire Spirit progression logic. Run #402 exposed two additional stale assertions after the tree/Spirit refactors. Those tests were corrected.
 - GitHub Actions run #407 completed successfully: JavaScript syntax checks, all 137/137 tests, Windows installer build, silent installation smoke test and artifact upload all passed. Run: https://github.com/vietanhkz/flashcard/actions/runs/49530652991.
-- Installer artifact: `ReMind-4.0.0-dev.1-Setup.exe` (artifact ID `16873671457`, 152,662,226 bytes, SHA-256 `9d7a51708b119ed4cb5b4f8cd502975b28b331eeda883657b40a4606077a1be8`). The artifact expires on 2026-12-29.
+- Installer artifact: `ReMind-4.0.0-dev.1-Setup.exe` (artifact ID `16877739858`, 152,662,449 bytes, SHA-256 `d67e6b6516c330eb5d5b0c91741016a4c1ab37f26edac367948f07c5e1dd1839`). The artifact expires on 2026-12-29.
 - The installer was verified as a Windows PE/NSIS executable and silently installed successfully on the Windows runner. This environment cannot launch an interactive Windows playthrough, so manual gameplay acceptance is still pending.
 - No release has been created. The stable `v3.6.0` tag and release remain untouched.
 - Acceptance is not 100% until the built Windows app completes a manual playthrough.
