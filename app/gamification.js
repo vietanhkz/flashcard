@@ -632,7 +632,7 @@ function challengePage(){
  '<section class="challenge-history panel"><h3>🏅 Bảng thành tích</h3><div class="challenge-leaderboard-group"><h4>Thuần kỹ năng</h4>'+(rows(pure,'pure')||'<p class="sub">Chưa có lượt thuần kỹ năng.</p>')+'</div><div class="challenge-leaderboard-group"><h4>Có dùng trợ giúp</h4>'+(rows(assisted,'assisted')||'<p class="sub">Chưa có lượt mang trợ giúp.</p>')+'</div>'+(legacy.length?'<details class="challenge-legacy-records"><summary>Lịch sử cũ chưa phân loại ('+legacy.length+')</summary>'+rows(legacy,'unknown')+'</details>':'')+'</section></div>';
 }
 function arenaEncounters(count,wave){
- const out=[],total=Math.max(1,Math.min(5,Math.floor(Number(count)||5)));
+ const out=[],total=5;
  const profiles=[{name:'Slime Hỏa',hp:1,xp:5,coins:1},{name:'Sói Tro',hp:1,xp:7,coins:1},{name:'Hộ Vệ Than Hồng',hp:1,xp:8,coins:2},{name:'Kỵ Sĩ Tro Tàn',hp:1,xp:10,coins:2}];
  for(let i=0;i<total;i++){
   const boss=i===total-1,profile=profiles[(i+wave-1)%profiles.length];
@@ -642,7 +642,7 @@ function arenaEncounters(count,wave){
 }
 function startArena(){
  const pool=shuffle(arenaPool());if(pool.length<10){notify('Hãy tải lên ít nhất 10 câu trắc nghiệm hợp lệ cho kho Arena.');return}
- const count=Math.min(5,pool.length),wave=1,questionIds=pool.slice(0,count).map(c=>c.id);
+ const count=Math.min(20,pool.length),wave=1,questionIds=pool.slice(0,count).map(c=>c.id);
  const equipmentStats=window.ReMindArenaCombat.normalizeEquipmentStats(window.ReMindEquipment?.getBonuses(data.equipment,data.equipmentCatalog||[]).totals);
  const maxPlayerHp=window.ReMindArenaCombat.resolveMaxHealth(100,equipmentStats);
  const combat=window.ReMindArenaCombat.createState({encounters:arenaEncounters(count,wave),playerHp:maxPlayerHp,maxPlayerHp,wave});
@@ -676,7 +676,7 @@ function arenaPlayMarkup(){
 }
 function arenaResultMarkup(){
  const a=data.arenaState,c=a.combat,cleared=c.status==='wave-cleared',exhausted=c.status==='questions-exhausted';
- return '<div class="challenge-page arena-result"><div class="challenge-result-card"><div class="challenge-trophy">'+(cleared?'🔥':'⚔')+'</div><span class="challenge-eyebrow">ENDLESS SURVIVAL · WAVE '+c.wave+'</span><h2>'+(cleared?'ĐỢT QUÁI ĐÃ BỊ ĐÁNH BẠI':exhausted?'HẾT CÂU HỎI':'LỬA LINH ĐÃ TẮT')+'</h2><p>'+(cleared?'Bạn đã dọn sạch đợt quái. Sinh lực được giữ nguyên cho đợt tiếp theo.':exhausted?'Đã dùng hết câu hỏi của đợt này. Phần thưởng từ quái đã hạ vẫn được giữ.':'Bạn đã gục ngã trong đấu trường. Phần thưởng đã hạ được vẫn được giữ.')+'</p><div class="challenge-result-stats"><div><b>'+c.defeated.length+'</b><small>Quái đã hạ</small></div><div><b>'+c.totalCorrect+'</b><small>Câu đúng</small></div><div><b>'+c.totalWrong+'</b><small>Câu sai</small></div></div><div class="challenge-payout"><b>+'+c.pendingRewards.reduce((n,x)=>n+x.xp,0)+' EXP · +'+c.pendingRewards.reduce((n,x)=>n+x.currency,0)+' xu</b><small>Phần thưởng đã cộng ngay khi hạ quái, không bị mất khi kết thúc lượt.</small></div>'+(cleared?'<button class="arena-start-btn" data-arena-next>TIẾP TỤC ĐỢT '+(c.wave+1)+' →</button>':'<button class="arena-start-btn" data-arena-restart>CHƠI LẠI</button>')+'<button class="secondary-btn" data-arena-exit>Rời đấu trường</button></div></div>';
+ return '<div class="challenge-page arena-result"><div class="challenge-result-card"><div class="challenge-trophy">'+(cleared?'🔥':'⚔')+'</div><span class="challenge-eyebrow">ENDLESS SURVIVAL · WAVE '+c.wave+'</span><h2>'+(cleared?'ĐỢT QUÁI ĐÃ BỊ ĐÁNH BẠI':exhausted?'HẾT CÂU HỎI':'LỬA LINH ĐÃ TẮT')+'</h2><p>'+(cleared?'Bạn đã dọn sạch đợt quái. Sinh lực được giữ nguyên cho đợt tiếp theo.':exhausted?'Đã hết hoặc không còn đủ câu hỏi mới để mở đợt tiếp theo. Câu đã dùng không lặp lại; phần thưởng từ quái đã hạ vẫn được giữ.':'Bạn đã gục ngã trong đấu trường. Phần thưởng đã hạ được vẫn được giữ.')+'</p><div class="challenge-result-stats"><div><b>'+c.defeated.length+'</b><small>Quái đã hạ</small></div><div><b>'+c.totalCorrect+'</b><small>Câu đúng</small></div><div><b>'+c.totalWrong+'</b><small>Câu sai</small></div></div><div class="challenge-payout"><b>+'+c.pendingRewards.reduce((n,x)=>n+x.xp,0)+' EXP · +'+c.pendingRewards.reduce((n,x)=>n+x.currency,0)+' xu</b><small>Phần thưởng đã cộng ngay khi hạ quái, không bị mất khi kết thúc lượt.</small></div>'+(cleared?'<button class="arena-start-btn" data-arena-next>TIẾP TỤC ĐỢT '+(c.wave+1)+' →</button>':'<button class="arena-start-btn" data-arena-restart>CHƠI LẠI</button>')+'<button class="secondary-btn" data-arena-exit>Rời đấu trường</button></div></div>';
 }
 function answerArena(index){
  const a=data.arenaState;if(!a||a.status!=='running')return;
@@ -731,11 +731,12 @@ function nextArenaWave(){
  if(a.status==='wave-cleared'&&a.question?.cardId)legacyUsed.push(a.question.cardId);
  const used=new Set([...(Array.isArray(a.usedQuestionIds)?a.usedQuestionIds:[]),...legacyUsed].map(String));
  a.usedQuestionIds=[...used];
- const pool=shuffle(window.ReMindArenaQuestionPool.selectUnusedQuestions(arenaPool(),used,5));
- if(!pool.length){a.status='questions-exhausted';a.combat.status='questions-exhausted';save();render();return}
- const count=Math.min(5,pool.length),wave=a.combat.wave+1;
- const nextIds=pool.slice(0,count).map(c=>c.id);
- if(!window.ReMindArenaCombat.beginNextWave(a.combat,arenaEncounters(count,wave)))return;
+ const wave=a.combat.wave+1;
+ const pool=shuffle(window.ReMindArenaQuestionPool.selectUnusedQuestions(arenaPool(),used,20));
+ const required=window.ReMindArenaCombat.minimumWaveQuestions(wave);
+ if(pool.length<required){a.status='questions-exhausted';a.combat.status='questions-exhausted';save();render();return}
+ const count=pool.length,nextIds=pool.slice(0,count).map(c=>c.id);
+ if(!window.ReMindArenaCombat.beginNextWave(a.combat,arenaEncounters(5,wave)))return;
  a.questionIds=nextIds;a.questionCount=count;a.question=buildArenaQuestion(pool[0]);a.status='running';
  if(wave%2===0)window.ReMindArenaCombat.addDebuff(a.combat,{id:'Sương mù linh lực',requiredProgress:3});
  save();render();
