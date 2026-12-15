@@ -1795,3 +1795,14 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 .arena-telegraph small{color:#f3c9a1;font-size:9px;line-height:1.35}
 
 @media(prefers-reduced-motion:reduce){.arena-monster,.arena-spirit-orb{animation:none!important}}
+
+/* ReMind 4.0 Visual Asset Manager: externalized Arena character artwork */
+.arena-monster img.arena-character-image{
+ display:block;width:min(270px,72vw);height:auto;max-height:210px;object-fit:contain;
+ filter:drop-shadow(0 10px 18px rgba(124,45,18,.48));
+}
+.arena-enemy-art.boss .arena-monster img.arena-character-image{width:min(290px,74vw);max-height:235px}
+.arena-spirit-orb img.arena-character-image{
+ display:block;width:100%;height:100%;object-fit:contain;
+ filter:drop-shadow(0 0 12px rgba(249,115,22,.65));
+}
