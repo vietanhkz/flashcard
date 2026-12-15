@@ -57,9 +57,9 @@ Remaining asset families include subject icons, shop banner/background, mountain
 | Combat VFX | Impact flash, Boss ember aura and reduced-motion-safe behavior implemented; final visual tuning remains |
 | Runtime Asset Manager | Implemented: immutable local registry, preload/cache, missing-image fallback and safe static fallback |
 | Versioned local asset bundle | Implemented: `4.0.0-visual.4` manifest metadata |
-| Offline/production asset validation | 155 tests pass; Windows installer build and silent-install smoke test pass; installer is unsigned without a configured code-signing certificate |
+| Offline/production asset validation | 158 tests pass; Windows installer build and silent-install smoke test pass; installer is unsigned without a configured code-signing certificate |
 | Save/gameplay compatibility | No gameplay/save code changed |
-| Challenge compatibility | No Challenge/gameplay/save logic changed; all 155 automated tests pass |
+| Challenge compatibility | No Challenge/gameplay/save logic changed; all 158 automated tests pass |
 | 60 FPS / memory target | Not measured |
 
 ## Implemented in the visual branch
@@ -73,16 +73,17 @@ Remaining asset families include subject icons, shop banner/background, mountain
 - Enriched the four procedural enemy families (Slime, Wolf, Guardian and Knight) with distinct silhouettes, markings and glow details.
 - Refreshed all 13 Shop and Fire Spirit relic icons into a consistent ornate fantasy SVG set.
 - Added automated checks for duplicate IDs, local paths, manifest/runtime consistency, missing-image fallbacks and the Arena SVG.
-- Added the `v4.0-visual` branch to the Windows CI workflow. CI run [#466](https://github.com/vietanhkz/flashcard/actions/runs/49544551122) passed on the tested code commit: 155 tests passed, Windows installer built, silently installed and `ReMind.exe` was found.
+- Added the `v4.0-visual` branch to the Windows CI workflow. CI run [#468](https://github.com/vietanhkz/flashcard/actions/runs/49545458224) passed on the tested code commit: 158 tests passed, Windows installer built, silently installed and `ReMind.exe` was found.
 
 **Conclusion:** The requested first visual scope (13 item icons, Arena environment, four procedural enemy families, dedicated Boss/player art and combat VFX) is implemented on the isolated branch and passed 155 automated tests plus the Windows installer smoke test. This is code/build verified, not manually visually or performance certified. Remaining work before official integration: review on target screen sizes/devices, measure FPS/memory, refresh the 16 Spirit stage illustrations if they are in the final art scope, and add animated Boss states if desired. `v4.0-dev` remains untouched.
 
 
 ## Latest verified Windows build
 
-- Workflow run: [#466](https://github.com/vietanhkz/flashcard/actions/runs/49544551122)
-- Automated tests: **155 passed, 0 failed**.
+- Workflow run: [#468](https://github.com/vietanhkz/flashcard/actions/runs/49545458224)
+- Automated tests: **158 passed, 0 failed**.
+- Registered local visual assets: **33 files, 60.3 KiB total** (SVG-only bundle; the complete Windows installer is larger because it includes the application runtime).
 - Windows setup: built successfully, silent installation succeeded, and `ReMind.exe` was found at the expected user install path.
-- Artifact: [ReMind-Windows-Installer](https://github.com/vietanhkz/flashcard/actions/runs/49544551122/artifacts/16880998981) (about 153 MB, retained for 14 days).
+- Artifact: [ReMind-Windows-Installer](https://github.com/vietanhkz/flashcard/actions/runs/49545458224/artifacts/16881358352) (about 153 MB, retained for 14 days).
 - The installer is **not code-signed** because no signing certificate is configured in repository secrets. The workflow also reports existing dependency/action deprecation warnings; they did not fail this build.
-- The tested code commit is `ac080012`; the current branch head contains only a documentation update after that tested commit. `v4.0-dev` remains unchanged.
+- The tested code commit is `9dd53c45`; the current branch head contains only documentation updates after that tested commit. `v4.0-dev` remains unchanged.
