@@ -730,10 +730,12 @@ function answerArena(index){
 }
 function useArenaSurge(type){
  const a=data.arenaState;if(!a||a.status!=='running')return;
+ const snapshot=JSON.parse(JSON.stringify(a));
  const result=window.ReMindArenaCombat.useSurge(a.combat,type);
  if(!result.ok){notify('Chưa đủ Nhịp lực hoặc không có hiệu ứng cần hóa giải.');return}
  if(type==='double-progress')a.surgeBonus=true;
- save();render();
+ if(!save()){data.arenaState=snapshot;notify('Không thể lưu kỹ năng. Nhịp lực và hiệu ứng đã được hoàn tác; hãy thử lại.');render();return}
+ render();
 }
 function nextArenaWave(){
  const a=data.arenaState;if(!a||a.status!=='wave-cleared')return;
