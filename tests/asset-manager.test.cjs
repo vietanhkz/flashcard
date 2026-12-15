@@ -57,7 +57,7 @@ test('every manifest entry with a current file is registered at the same local p
   const registered = new Map(assets.list().map(item => [item.id, item.src]));
   for (const asset of manifest.assets) {
     if (!asset.current) continue;
-    const expected = './' + asset.current.replace(/^app\\//, '');
+    const expected = './' + asset.current.slice('app/'.length);
     assert.equal(registered.get(asset.id), expected, 'manifest/runtime mismatch: ' + asset.id);
   }
 });
