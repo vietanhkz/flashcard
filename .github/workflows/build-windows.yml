@@ -45,6 +45,7 @@ jobs:
           node --check app/manual-card-input.js
           node --check app/gamification-data.js
           node --check app/spirit-system.js
+          node --check app/arena-combat.js
           node --check app/economy-manager.js
           node --check app/gamification.js
           node --check app/renderer.js
