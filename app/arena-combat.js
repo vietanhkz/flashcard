@@ -112,14 +112,14 @@
 
   function useSurge(state, type) {
     if (!state || state.status !== 'running') return { ok: false, reason: 'not-running' };
-    const costs = { double-progress: 2, cleanse-step: 3 };
+    const costs = { 'double-progress': 2, 'cleanse-step': 3 };
     const cost = costs[type];
     if (!cost) return { ok: false, reason: 'unknown-surge' };
     if (state.tempo < cost) return { ok: false, reason: 'insufficient-tempo' };
+    const active = type === 'cleanse-step' ? state.debuffs.find(item => item && item.progress > 0 && !item.cleansed) : null;
+    if (type === 'cleanse-step' && !active) return { ok: false, reason: 'no-debuff' };
     state.tempo -= cost;
     if (type === 'double-progress') return { ok: true, effect: { progressMultiplier: 2, bonusXp: true } };
-    const active = state.debuffs.find(item => item && item.progress > 0);
-    if (!active) return { ok: false, reason: 'no-debuff' };
     active.progress = Math.max(0, active.progress - 1);
     if (active.progress === 0) active.cleansed = true;
     return { ok: true, effect: { cleansed: active.id, progress: active.progress } };
