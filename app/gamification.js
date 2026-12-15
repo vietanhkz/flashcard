@@ -692,7 +692,6 @@ function answerArena(index){
  const result=combat.answerTurn(a.combat,{correct,playerDamage,counterDamage,tempoGain:enemy?.isBoss?2:1});
  a.lastOutcome=result.outcome;
  if(correct){
-  onQuestionAnswered(card);
   const debuff=a.combat.debuffs.find(x=>!x.cleansed);
   if(debuff)combat.cleanseProgress(a.combat,debuff.id,a.surgeBonus?2:1);
   if(result.reward&&a.surgeBonus)result.reward.xp*=2;
@@ -719,6 +718,7 @@ function answerArena(index){
   else {const nextCard=arenaCurrentCard();a.question=nextCard?buildArenaQuestion(nextCard):null;}
  }
  a.surgeBonus=false;
+ if(correct)onQuestionAnswered(card);
  save();render();
 }
 function useArenaSurge(type){
