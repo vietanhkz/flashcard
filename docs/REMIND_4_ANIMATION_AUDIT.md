@@ -46,3 +46,17 @@ Generated concept sheets are art-direction references only. They are not yet pro
 - `tests/fantasy-asset-manifest.test.cjs`: inventory and local fallback coverage.
 - `tests/asset-manager.test.cjs`: registry and file-path integrity.
 - GitHub Actions Windows build and installer smoke test must pass on the final commit before declaring completion.
+
+## Latest verification — 2026-12-15
+
+- Branch head checked before this update: `d6c01ff799af54e2b93578abade55d9229aa4c27`.
+- Windows workflow run `49556834326`: **success**. JavaScript syntax, offline generator tests, Windows installer build and installer smoke test all passed. Release publication was skipped.
+- `v4.0-dev` remains at `232a2cbf2da747a3cb25c5897b20c65c3b05853c`; `main` remains at `456cc231172e0c295c0d35efbf1962c7d1470aa0`.
+- PR #7 remains open as a draft against `v4.0-visual`.
+
+## Current production-art blocker
+
+A separate molten-slime art direction render has been generated for review, but it is not a production runtime asset: its checkerboard background is baked into the image, it has no independently editable rig layers, and it has not been integrated or visually tested in the app. The available GitHub file-write actions accept UTF-8 text only and do not provide binary repository uploads. Therefore the generated render must remain a reference until a supported binary asset-upload path and proper transparent/layered exports are available. No monster or companion is promoted from `placeholder` on the strength of this render.
+
+**Next object remains:** Slime Dung Nham. Its gate is still open; do not advance to Sói Lửa until production art, layered motion sources, runtime integration and visual QA are complete.
+
