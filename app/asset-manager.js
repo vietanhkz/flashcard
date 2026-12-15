@@ -66,6 +66,28 @@
     }
   }
 
+  function fallbackFor(src) {
+    if (src.includes('/items/')) return './assets/items/heart.svg';
+    const spirit = src.match(/^\\.\\/assets\\/spirits\\/(cat|dog|dragon|phoenix)-stage-\\d+\\.svg$/);
+    if (spirit) return './assets/spirits/' + spirit[1] + '-stage-1.svg';
+    return FALLBACK;
+  }
+
+  function installImageFallbacks() {
+    const doc = globalThis.document;
+    if (!doc || typeof doc.addEventListener !== 'function') return;
+    doc.addEventListener('error', event => {
+      const target = event.target;
+      if (!target || String(target.tagName).toUpperCase() !== 'IMG') return;
+      const src = typeof target.getAttribute === 'function' ? target.getAttribute('src') : target.src;
+      if (!isSafeLocalPath(src)) return;
+      const fallback = fallbackFor(src);
+      if (src === fallback || (target.getAttribute && target.getAttribute('data-remind-fallback') === '1')) return;
+      if (typeof target.setAttribute === 'function') target.setAttribute('data-remind-fallback', '1');
+      target.src = fallback;
+    }, true);
+  }
+
   function preload(ids) {
     const list = Array.isArray(ids) ? ids : [ids];
     if (typeof globalThis.Image !== 'function') {
@@ -77,7 +99,17 @@
       const task = new Promise(resolveResult => {
         const image = new globalThis.Image();
         image.onload = () => resolveResult({ id, src, status: 'loaded' });
-        image.onerror = () => resolveResult({ id, src, status: 'fallback' });
+        image.onerror = () => {
+          const fallback = fallbackFor(src);
+          if (fallback === src) {
+            resolveResult({ id, src, status: 'missing' });
+            return;
+          }
+          const fallbackImage = new globalThis.Image();
+          fallbackImage.onload = () => resolveResult({ id, src: fallback, status: 'fallback' });
+          fallbackImage.onerror = () => resolveResult({ id, src: fallback, status: 'missing' });
+          fallbackImage.src = fallback;
+        };
         image.src = src;
       });
       cache.set(src, task);
@@ -105,6 +137,8 @@
       localOnly: true
     });
   }
+
+  installImageFallbacks();
 
   globalThis.ReMindAssets = Object.freeze({
     version: VERSION,
