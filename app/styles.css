@@ -1789,3 +1789,7 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 @keyframes treeSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
 @keyframes treeBloom{0%,100%{transform:scale(1);filter:drop-shadow(0 8px 10px rgba(30,80,50,.15))}50%{transform:scale(1.025);filter:drop-shadow(0 0 18px rgba(236,190,92,.42))}}
 @media(prefers-reduced-motion:reduce){.spirit-current-art img,.active-tree-art svg{animation:none!important;transition:none!important}}
+
+.arena-telegraph{display:grid;gap:3px;max-width:250px;margin:7px auto 0;padding:7px 10px;border:1px solid #f59e0b55;border-radius:9px;background:#451a0333;text-align:center}
+.arena-telegraph b{color:#ffdc9b;font-size:10px;letter-spacing:.3px}
+.arena-telegraph small{color:#f3c9a1;font-size:9px;line-height:1.35}
