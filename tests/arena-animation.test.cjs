@@ -18,10 +18,18 @@ test('Arena has idle, strike, hit, counter and defeat animation keyframes', () =
   for (const keyframe of [
     'arena-art-breathe', 'arena-enemy-impact', 'arena-enemy-lunge',
     'arena-enemy-fall', 'arena-player-strike', 'arena-player-recoil',
-    'arena-slash-vfx', 'arena-counter-vfx', 'arena-defeat-vfx'
+    'arena-slash-vfx', 'arena-counter-vfx', 'arena-defeat-vfx', 'arena-boss-hit', 'arena-boss-strike', 'arena-hero-cast'
   ]) assert.ok(css.includes('@keyframes ' + keyframe), 'missing ' + keyframe);
 });
 
 test('Arena animation respects reduced-motion preference', () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*arena-art-stage[\s\S]*animation:\s*none\s*!important/);
+});
+
+test('item icons and companion forms have their own idle and interaction motion', () => {
+  for (const keyframe of ['remind-item-idle','remind-item-activate','remind-spirit-unlock','remind-spirit-glow']) {
+    assert.ok(css.includes('@keyframes ' + keyframe), 'missing ' + keyframe);
+  }
+  assert.match(css, /\.item-illustration \.item-image[\s\S]*remind-item-idle/);
+  assert.match(css, /\.spirit-form-card:hover img[\s\S]*remind-spirit-unlock/);
 });
