@@ -73,3 +73,19 @@ test('equipment stats default to neutral when no equipment is configured', () =>
   assert.equal(arena.resolveCounterDamage(10, null), 10);
   assert.equal(arena.resolveMaxHealth(100, null), 100);
 });
+
+
+test('consumes each answered question once and ends when the wave question pool is exhausted', () => {
+  const state = arena.createState({ encounters: [{ id: 'enemy', hp: 5 }] });
+  assert.deepEqual(arena.consumeQuestion(state, 2), { ok: true, exhausted: false, questionIndex: 1 });
+  assert.deepEqual(arena.consumeQuestion(state, 2), { ok: true, exhausted: true, questionIndex: 2 });
+  assert.equal(state.status, 'questions-exhausted');
+  assert.equal(arena.consumeQuestion(state, 2).ok, false);
+});
+
+test('next wave resets the question cursor', () => {
+  const state = arena.createState({ encounters: [{ id: 'one', hp: 1 }] });
+  arena.answerTurn(state, { correct: true });
+  assert.equal(arena.beginNextWave(state, [{ id: 'two', hp: 2 }]), true);
+  assert.equal(state.questionIndex, 0);
+});
