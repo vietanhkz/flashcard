@@ -89,3 +89,11 @@ test('next wave resets the question cursor', () => {
   assert.equal(arena.beginNextWave(state, [{ id: 'two', hp: 2 }]), true);
   assert.equal(state.questionIndex, 0);
 });
+
+
+test('question consumption migrates older saved combat states without a question cursor', () => {
+  const state = arena.createState({ encounters: [{ id: 'one', hp: 1 }, { id: 'two', hp: 1 }] });
+  delete state.questionIndex;
+  state.enemyIndex = 1;
+  assert.deepEqual(arena.consumeQuestion(state, 4), { ok: true, exhausted: false, questionIndex: 2 });
+});
