@@ -1774,3 +1774,18 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 
 /* ReMind 4.0 · Equipment inventory and loadout */
 .equipment-inventory-section{margin-top:22px}.equipment-loadout-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.equipment-slot-card{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:76px;padding:12px;border:1px solid rgba(245,158,11,.25);border-radius:13px;background:linear-gradient(145deg,rgba(120,53,15,.08),var(--panel))}.equipment-slot-card small,.equipment-slot-card b{display:block}.equipment-slot-card small{color:var(--muted);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}.equipment-slot-card b{margin-top:5px;font-size:13px}.equipment-slot-empty{color:var(--muted);font-size:11px}.equipment-item-card{position:relative;overflow:hidden}.equipment-item-glyph{display:grid;place-items:center;width:64px;height:64px;margin:12px auto;border:1px solid rgba(245,158,11,.35);border-radius:18px;background:radial-gradient(circle at 35% 25%,rgba(253,230,138,.35),rgba(154,52,18,.13));font-size:32px;filter:drop-shadow(0 4px 10px rgba(180,83,9,.22))}.equipment-bonus-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.equipment-bonus-row>span{display:flex;gap:8px;align-items:center;padding:8px 12px;border:1px solid rgba(245,158,11,.25);border-radius:99px;background:rgba(245,158,11,.07)}.equipment-bonus-row small{color:var(--muted)}.equipment-bonus-row b{color:#d97706}@media(max-width:760px){.equipment-loadout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.equipment-slot-card{align-items:flex-start;flex-direction:column}}
+
+/* ReMind 4.0 — responsive spirit reactions and knowledge-tree growth motion. */
+.spirit-current-art[data-mood="happy"] img{animation:spiritCheer .95s ease-in-out 2;filter:drop-shadow(0 0 25px #ffc76c99)}
+.spirit-current-art[data-mood="support"] img{animation:spiritEncourage 1.8s ease-in-out 1;filter:drop-shadow(0 0 20px #9ddfff88)}
+.active-tree-art svg{transform-origin:50% 95%;transition:filter .6s ease}
+.active-tree-art[data-growth="seedling"] svg{animation:treeSprout 3.2s ease-in-out infinite}
+.active-tree-art[data-growth="growing"] svg{animation:treeSway 6.5s ease-in-out infinite}
+.active-tree-art[data-growth="mature"] svg{animation:treeBloom 4.8s ease-in-out infinite}
+.active-tree-art[data-growth="dormant"] svg{filter:saturate(.55)}
+@keyframes spiritCheer{0%,100%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-17px) rotate(-7deg) scale(1.06)}70%{transform:translateY(-5px) rotate(6deg) scale(1.02)}}
+@keyframes spiritEncourage{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-5px) rotate(-5deg)}70%{transform:translateY(-2px) rotate(4deg)}}
+@keyframes treeSprout{0%,100%{transform:scale(.97)}50%{transform:scale(1.045)}}
+@keyframes treeSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+@keyframes treeBloom{0%,100%{transform:scale(1);filter:drop-shadow(0 8px 10px rgba(30,80,50,.15))}50%{transform:scale(1.025);filter:drop-shadow(0 0 18px rgba(236,190,92,.42))}}
+@media(prefers-reduced-motion:reduce){.spirit-current-art img,.active-tree-art svg{animation:none!important;transition:none!important}}
