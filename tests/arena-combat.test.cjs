@@ -98,3 +98,5 @@ test('question consumption migrates older saved combat states without a question
   assert.deepEqual(arena.consumeQuestion(state, 4), { ok: true, exhausted: false, questionIndex: 2 });
 });
 
+
+test('calculates enough unique questions to defeat four regular enemies and the multi-HP boss',()=>{assert.equal(arena.minimumWaveQuestions(1),7);assert.equal(arena.minimumWaveQuestions(2),8);assert.equal(arena.minimumWaveQuestions(3),8);assert.equal(arena.minimumWaveQuestions(4),9)});
