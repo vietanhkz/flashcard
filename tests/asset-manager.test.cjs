@@ -122,9 +122,10 @@ test('all current Store and Spirit relic icons use the refreshed fantasy SVG set
   const paths = ['heart','help','skip','time30','time60','time300','double-gold','xp-potion','xp-boost','streak-shield','fire-charm','phoenix-feather','fire-heart'];
   for (const name of paths) {
     const svg = fs.readFileSync(path.join(root, 'app/assets/items/' + name + '.svg'), 'utf8');
-    assert.match(svg, /<svg[^>]*viewBox="0 0 160 160"/);
-    assert.match(svg, /<linearGradient id="core"/);
-    assert.match(svg, /<circle cx="80" cy="80" r="62"/);
+    assert.match(svg, /<svg[^>]*viewBox="0 0 512 512"/, name + ' must use the high-resolution fantasy canvas');
+    assert.match(svg, /<linearGradient id="gold"/, name + ' must include the shared premium metal finish');
+    assert.match(svg, /<filter id="glow"/, name + ' must include controlled magical lighting');
+    assert.match(svg, /<path /, name + ' must contain authored vector artwork');
   }
 });
 
