@@ -69,3 +69,25 @@ A separate molten-slime art direction render has been generated for review, but 
 
 **Next object remains:** Slime Dung Nham. Its gate is still open; do not advance to Sói Lửa until production art, layered motion sources, runtime integration and visual QA are complete.
 
+## Batch production inventory — 2026-12-15
+
+A machine-checked batch manifest and regression test now enumerate the complete requested scope. The arithmetic is **35 deliverables**, not 36: 4 Arena enemies + 1 Boss + 1 player hero + 13 shop items + 16 companion stages. No extra object was invented to satisfy the off-by-one label.
+
+- Manifest: `docs/REMIND_4_ART_BATCH_MANIFEST.json`.
+- Test: `tests/fantasy-art-batch-manifest.test.cjs`.
+- All 35 records have explicit layer plans, animation-state requirements and per-object quality-gate fields.
+- Every production field remains null/false until actual editable source layers, transparent runtime exports, rig/animation data and in-app visual evidence are supplied.
+- Existing SVG paths are recorded only as local fallback paths. They are not promoted as production art.
+- This batch manifest does not modify gameplay, economy, save schema, or the existing Asset Manager runtime behavior.
+
+### Current batch limitation
+
+The GitHub connector can write binary blobs using Base64, but this run has no repository-ready binary payload from the image-generation path: image generation returns a rendered preview rather than editable layered source packages or a directly addressable file byte stream. Therefore no PNG/WebP/PSD/Spine/rigged binary is being falsely claimed as uploaded. One consolidated handoff is required: provide/upload the complete production asset package (all 35 deliverables, with editable layers/rig sources and transparent exports) to a binary-capable workspace; then the package can be committed in one batch using the Git blob/tree/ref API. No per-character approval cycle is required.
+
+### Verification for this batch commit
+
+- Pre-change branch HEAD: `a4bd1a84c023020d67eb4efcf2e3a184f3412827`.
+- PR #7: open, draft, head `a4bd1a84c023020d67eb4efcf2e3a184f3412827`, base `v4.0-visual`; not merged.
+- Latest existing Windows run: #508, success on `d6c01ff799af54e2b93578abade55d9229aa4c27`; this is not a pass for current HEAD.
+- No workflow run or combined status exists for pre-change HEAD `a4bd1a84c023020d67eb4efcf2e3a184f3412827`.
+- `main` and `v4.0-dev` were read-only checked and not targeted by this batch.

@@ -1,0 +1,1537 @@
+{
+  "schemaVersion": 1,
+  "batchId": "remind-4.0-fantasy-production-batch",
+  "createdForBranch": "v4.0-artwork",
+  "declaredScopeCount": 35,
+  "scopeNote": "The enumerated scope is 35 objects: 4 Arena enemies + 1 Boss + 1 player hero + 13 shop items + 16 companion stages. The request's arithmetic label of 36 is off by one; no 36th object was invented.",
+  "artDirection": {
+    "style": "Premium Fantasy RPG / Dark Fantasy / Cinematic 3D",
+    "requirements": [
+      "unique silhouette per object",
+      "material-specific rendering",
+      "layered cinematic lighting and depth",
+      "readable at small UI size",
+      "transparent isolated runtime artwork where applicable",
+      "no collages or concept sheets in runtime",
+      "no recolored legacy SVGs as production replacements"
+    ],
+    "delivery": [
+      "lossless editable source",
+      "separated layers suitable for rigging",
+      "transparent high-resolution runtime export",
+      "optimized offline export",
+      "preview at actual desktop and mobile UI size"
+    ]
+  },
+  "runtime": {
+    "offlineOnly": true,
+    "assetManager": "existing Asset Manager integration required",
+    "reducedMotion": "static poster/frame fallback",
+    "missingAsset": "retain existing local fallback and expose missing ID diagnostics",
+    "gameplayOrSaveChanges": false
+  },
+  "states": {
+    "character": [
+      "idle",
+      "attack",
+      "hit",
+      "death",
+      "victory",
+      "skill",
+      "vfx"
+    ],
+    "boss": [
+      "idle",
+      "attack",
+      "hit",
+      "death",
+      "victory",
+      "skill",
+      "telegraph",
+      "phase-transition",
+      "vfx"
+    ],
+    "item": [
+      "idle",
+      "hover",
+      "reveal",
+      "activate",
+      "vfx"
+    ],
+    "companion": [
+      "idle",
+      "blink",
+      "move",
+      "happy",
+      "support",
+      "battle",
+      "victory",
+      "evolution",
+      "vfx"
+    ]
+  },
+  "assets": [
+    {
+      "id": "arena.slime",
+      "kind": "enemy",
+      "name": "Slime Dung Nham",
+      "legacyPath": "app/assets/arena/monster-slime.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "core",
+          "crystal-spikes",
+          "magma-cracks",
+          "eyes",
+          "debris"
+        ],
+        "requiredStates": [
+          "idle",
+          "attack",
+          "hit",
+          "death",
+          "victory",
+          "skill",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "arena.wolf",
+      "kind": "enemy",
+      "name": "Sói Lửa",
+      "legacyPath": "app/assets/arena/monster-wolf.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "torso",
+          "head",
+          "jaw",
+          "four-legs",
+          "tail",
+          "flame-mane",
+          "embers"
+        ],
+        "requiredStates": [
+          "idle",
+          "attack",
+          "hit",
+          "death",
+          "victory",
+          "skill",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "arena.guardian",
+      "kind": "enemy",
+      "name": "Hộ Vệ Cổ Đại",
+      "legacyPath": "app/assets/arena/monster-guardian.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "stone-body",
+          "rune-plates",
+          "arms",
+          "core",
+          "rune-glow",
+          "rubble"
+        ],
+        "requiredStates": [
+          "idle",
+          "attack",
+          "hit",
+          "death",
+          "victory",
+          "skill",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "arena.knight",
+      "kind": "enemy",
+      "name": "Kỵ Sĩ U Hồn",
+      "legacyPath": "app/assets/arena/monster-knight.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "armor",
+          "helmet",
+          "cape",
+          "weapon",
+          "ghost-flame",
+          "embers"
+        ],
+        "requiredStates": [
+          "idle",
+          "attack",
+          "hit",
+          "death",
+          "victory",
+          "skill",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "boss.fire-dragon",
+      "kind": "boss",
+      "name": "Boss Rồng Lửa",
+      "legacyPath": "app/assets/arena/boss-dragon.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "torso",
+          "neck",
+          "head",
+          "jaw",
+          "wings",
+          "forelegs",
+          "hindlegs",
+          "tail",
+          "horns",
+          "core",
+          "flame-breath",
+          "aura"
+        ],
+        "requiredStates": [
+          "idle",
+          "attack",
+          "hit",
+          "death",
+          "victory",
+          "skill",
+          "telegraph",
+          "phase-transition",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "hero.fire-spirit",
+      "kind": "hero",
+      "name": "Hỏa Linh",
+      "legacyPath": "app/assets/arena/hero-spirit.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "head",
+          "hair",
+          "torso",
+          "arms",
+          "legs",
+          "armor",
+          "weapon",
+          "cape",
+          "emissive-runes"
+        ],
+        "requiredStates": [
+          "idle",
+          "attack",
+          "hit",
+          "death",
+          "victory",
+          "skill",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.fireCharm",
+      "kind": "item",
+      "name": "Hỏa phù bảo vệ",
+      "legacyPath": "app/assets/items/fire-charm.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.phoenixFeather",
+      "kind": "item",
+      "name": "Lông phượng hoàng",
+      "legacyPath": "app/assets/items/phoenix-feather.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.reviveHeart",
+      "kind": "item",
+      "name": "Trái tim lửa",
+      "legacyPath": "app/assets/items/fire-heart.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.heart",
+      "kind": "item",
+      "name": "Trái tim",
+      "legacyPath": "app/assets/items/heart.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.help",
+      "kind": "item",
+      "name": "Trợ giúp",
+      "legacyPath": "app/assets/items/help.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.skip",
+      "kind": "item",
+      "name": "Bỏ qua",
+      "legacyPath": "app/assets/items/skip.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.time30",
+      "kind": "item",
+      "name": "Thời gian +30 giây",
+      "legacyPath": "app/assets/items/time30.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.time60",
+      "kind": "item",
+      "name": "Thời gian +1 phút",
+      "legacyPath": "app/assets/items/time60.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.time300",
+      "kind": "item",
+      "name": "Thời gian +5 phút",
+      "legacyPath": "app/assets/items/time300.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.doubleGold",
+      "kind": "item",
+      "name": "Nhân đôi xu",
+      "legacyPath": "app/assets/items/double-gold.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.xpPotion",
+      "kind": "item",
+      "name": "Thuốc kinh nghiệm",
+      "legacyPath": "app/assets/items/xp-potion.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.xpBoost",
+      "kind": "item",
+      "name": "Tăng kinh nghiệm",
+      "legacyPath": "app/assets/items/xp-boost.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "item.streakShield",
+      "kind": "item",
+      "name": "Khiên chuỗi học",
+      "legacyPath": "app/assets/items/streak-shield.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "silhouette",
+          "primary-material",
+          "secondary-material",
+          "emissive-accent"
+        ],
+        "requiredStates": [
+          "idle",
+          "hover",
+          "reveal",
+          "activate",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.cat.1",
+      "kind": "companion-stage",
+      "name": "cat stage 1",
+      "legacyPath": "app/assets/spirits/cat-stage-1.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.cat.2",
+      "kind": "companion-stage",
+      "name": "cat stage 2",
+      "legacyPath": "app/assets/spirits/cat-stage-2.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.cat.3",
+      "kind": "companion-stage",
+      "name": "cat stage 3",
+      "legacyPath": "app/assets/spirits/cat-stage-3.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.cat.4",
+      "kind": "companion-stage",
+      "name": "cat stage 4",
+      "legacyPath": "app/assets/spirits/cat-stage-4.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dog.1",
+      "kind": "companion-stage",
+      "name": "dog stage 1",
+      "legacyPath": "app/assets/spirits/dog-stage-1.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dog.2",
+      "kind": "companion-stage",
+      "name": "dog stage 2",
+      "legacyPath": "app/assets/spirits/dog-stage-2.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dog.3",
+      "kind": "companion-stage",
+      "name": "dog stage 3",
+      "legacyPath": "app/assets/spirits/dog-stage-3.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dog.4",
+      "kind": "companion-stage",
+      "name": "dog stage 4",
+      "legacyPath": "app/assets/spirits/dog-stage-4.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dragon.1",
+      "kind": "companion-stage",
+      "name": "dragon stage 1",
+      "legacyPath": "app/assets/spirits/dragon-stage-1.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dragon.2",
+      "kind": "companion-stage",
+      "name": "dragon stage 2",
+      "legacyPath": "app/assets/spirits/dragon-stage-2.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dragon.3",
+      "kind": "companion-stage",
+      "name": "dragon stage 3",
+      "legacyPath": "app/assets/spirits/dragon-stage-3.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.dragon.4",
+      "kind": "companion-stage",
+      "name": "dragon stage 4",
+      "legacyPath": "app/assets/spirits/dragon-stage-4.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.phoenix.1",
+      "kind": "companion-stage",
+      "name": "phoenix stage 1",
+      "legacyPath": "app/assets/spirits/phoenix-stage-1.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.phoenix.2",
+      "kind": "companion-stage",
+      "name": "phoenix stage 2",
+      "legacyPath": "app/assets/spirits/phoenix-stage-2.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.phoenix.3",
+      "kind": "companion-stage",
+      "name": "phoenix stage 3",
+      "legacyPath": "app/assets/spirits/phoenix-stage-3.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    },
+    {
+      "id": "spirit.phoenix.4",
+      "kind": "companion-stage",
+      "name": "phoenix stage 4",
+      "legacyPath": "app/assets/spirits/phoenix-stage-4.svg",
+      "productionStatus": "blocked-no-production-binary",
+      "production": {
+        "sourceLayers": [
+          "body",
+          "head",
+          "eyes",
+          "limbs",
+          "armor-or-growth-details",
+          "emissive-details"
+        ],
+        "requiredStates": [
+          "idle",
+          "blink",
+          "move",
+          "happy",
+          "support",
+          "battle",
+          "victory",
+          "evolution",
+          "vfx"
+        ],
+        "sourceMaster": null,
+        "transparentExport": null,
+        "rig": null,
+        "runtimeExport": null,
+        "visualQa": null
+      },
+      "qualityGate": {
+        "artwork": false,
+        "layersOrRig": false,
+        "animation": false,
+        "assetManagerOffline": false,
+        "desktopMobileQa": false,
+        "reducedMotion": false,
+        "performanceAndFallback": false,
+        "tests": false,
+        "windowsInstaller": false
+      }
+    }
+  ]
+}
