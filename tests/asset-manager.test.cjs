@@ -52,7 +52,7 @@ test('all registered migration targets exist inside the packaged app assets fold
 
 test('Asset Manager does not require browser storage or remote network access', () => {
   const assets = loadManager();
-  assert.deepEqual(assets.imageAttributes('item.heart'), {
+  assert.deepEqual(JSON.parse(JSON.stringify(assets.imageAttributes('item.heart'))), {
     src: './assets/items/heart.svg', alt: '', loading: 'lazy', decoding: 'async'
   });
   assert.equal(assets.prefersReducedMotion(), false);
