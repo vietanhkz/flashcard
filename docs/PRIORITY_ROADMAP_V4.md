@@ -32,7 +32,7 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 | Session | Timebox | Scope | Deliverable / acceptance check | Status |
 |---:|---:|---|---|---|
 | 0 | 30–45 min | Baseline audit | Confirm branch head, current CI, selected modules and test coverage. No feature percentage increase from inspection alone. | Done: baseline audit; CI run #333 succeeded. |
-| 1 | 45–60 min | Data safety | Add/strengthen tests for backup preservation, interrupted staging/promotion, corrupt payload and save failure. Existing data remains recoverable. | Planned |
+| 1 | 45–60 min | Data safety | Validate staged payload schema; reject stale/unversioned staged data, preserve future-version staged data, and test the recovery decisions. | Code and tests committed; CI pending |
 | 2 | 45–60 min | Arena combat | Test end-to-end combat state transitions: correct/wrong answers, player defeat, enemy defeat, wave clear, reward idempotency and equipment snapshot. | Planned |
 | 3 | 45–60 min | Bosses and monsters | Define data-driven enemy/Boss profiles and test HP/damage/reward scaling and encounter validity without changing economy values arbitrarily. | Planned |
 | 4 | 45–60 min | Fire Spirit | Verify stage boundaries, species switching, collection deduplication, memorial/revival and persistence; fix gaps found. | Planned |
@@ -53,5 +53,7 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 ## Current baseline verification
 
 - Branch head at audit: `7287fe8ea12d6b2bfc9a17bdccd8928386248fff`.
+- Data-safety session commits: `d550090` (schema validation), `31cdfaf` (stale/unversioned tests), `46b5427` (preserve future-version staged saves), `e00e4e7` (future-version test).
 - GitHub Actions run #333: success (syntax checks, `npm test`, Windows installer build and artifact upload).
-- This verifies the current baseline commit only. Subsequent commits require their own CI verification.
+- This verifies the baseline commit only. Subsequent commits require their own CI verification.
+- The data-safety changes above are committed, but their final CI result is not yet confirmed.
