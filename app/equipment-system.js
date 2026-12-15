@@ -98,6 +98,33 @@
     });
   }
 
+
+  function getInventoryView(catalog, owned, state) {
+    validateCatalog(catalog);
+    const inventory = owned && typeof owned === 'object' && !Array.isArray(owned) ? owned : {};
+    const byId = new Map(catalog.map(item => [item.id, item]));
+    const entries = [];
+    for (const [id, rawCount] of Object.entries(inventory)) {
+      const count = Number(rawCount);
+      if (!Number.isSafeInteger(count) || count < 0) continue;
+      if (count === 0) continue;
+      const item = byId.get(id);
+      entries.push({
+        id,
+        name: item && typeof item.name === 'string' && item.name.trim() ? item.name : (item ? id : 'Vật phẩm chưa nhận diện'),
+        slot: item?.slot || 'unknown',
+        rarity: typeof item?.rarity === 'string' ? item.rarity : null,
+        description: typeof item?.description === 'string' ? item.description : '',
+        stats: item ? { ...(item.stats || {}) } : {},
+        quantity: count,
+        equipped: Boolean(item && state?.equipped?.[item.slot] === id),
+        orphaned: !item
+      });
+    }
+    entries.sort((a, b) => Number(b.equipped) - Number(a.equipped) || a.slot.localeCompare(b.slot) || a.name.localeCompare(b.name));
+    return entries;
+  }
+
   function getBonuses(state, catalog) {
     validateCatalog(catalog);
     const byId = new Map(catalog.map(item => [item.id, item]));
@@ -115,5 +142,5 @@
     return { equippedItems, totals };
   }
 
-  return { SLOTS, createState, validateCatalog, equip, unequip, getBonuses, getLoadoutView };
+  return { SLOTS, createState, validateCatalog, equip, unequip, getBonuses, getLoadoutView, getInventoryView };
 });
