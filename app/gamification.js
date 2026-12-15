@@ -745,7 +745,7 @@ function nextArenaWave(){
  const used=new Set([...(Array.isArray(a.usedQuestionIds)?a.usedQuestionIds:[]),...legacyUsed].map(String));
  a.usedQuestionIds=[...used];
  const wave=a.combat.wave+1;
- const pool=shuffle(window.ReMindArenaQuestionPool.selectUnusedQuestions(arenaPool(),used,20));
+ const pool=shuffle(window.ReMindArenaQuestionPool.selectUnusedQuestions(arenaPool(),[...used],20));
  const required=window.ReMindArenaCombat.minimumWaveQuestions(wave);
  if(pool.length<required){a.status='questions-exhausted';a.combat.status='questions-exhausted';if(!save()){data.arenaState=snapshot;notify('Không thể lưu kết quả Arena. Tiến trình trước đó vẫn được giữ.')}render();return}
  const count=pool.length,nextIds=pool.slice(0,count).map(c=>c.id);
