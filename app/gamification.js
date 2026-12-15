@@ -651,8 +651,8 @@ function arenaCurrentCard(){
 }
 function arenaMonsterArt(enemy){
  if(enemy?.isBoss){
-  const src=window.ReMindAssets?window.ReMindAssets.resolve('arena.boss.dragon'):'./assets/arena/boss-dragon.svg';
-  return '<div class="arena-art-stage"><img class="arena-character-image" src="'+src+'" alt="Rồng Boss Hỏa Long" loading="eager" decoding="async"><span class="arena-art-aura" aria-hidden="true"></span></div>';
+  const src='../Sprite%20H%E1%BB%8Fa%20Long%20Th%E1%BA%A7n%20phun%20l%E1%BB%ADa.png';
+  return '<div class="arena-art-stage arena-dragon-sprite-stage"><div class="arena-dragon-sprite" role="img" aria-label="Hỏa Long Thần đang chiến đấu"><span class="arena-dragon-sprite-glow" aria-hidden="true"></span></div><span class="arena-art-aura" aria-hidden="true"></span><span class="arena-art-embers" aria-hidden="true"></span></div>';
  }
  const kind=enemy?.kind||'slime';
  const monsterAssetIds={slime:'arena.monster.slime',wolf:'arena.monster.wolf',guardian:'arena.monster.guardian',knight:'arena.monster.knight'};
