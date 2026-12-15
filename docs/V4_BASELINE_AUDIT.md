@@ -1,0 +1,60 @@
+# ReMind 4.0 — v3.6.0 Baseline Audit
+
+Audit source: tag v3.6.0, commit de88ab0f1efa9b9ea06f4871a126e1afecbb1d80.  
+Working branch: v4.0-dev. This is a source-level audit; the Windows installer has not been executed in this environment.
+
+## 1. Baseline map
+
+| Area | v3.6.0 implementation | v4.0 handling |
+|---|---|---|
+| Main state | `localStorage` key `remind-desktop-data-v1`, loaded in `app/renderer.js` | Keep key and migrate in-place only after backup and validation |
+| Study data | `decks`, `cards`, review `logs`, study preferences and occlusion assets | Preserve study progress and card content; keep large binary payloads out of localStorage |
+| XP/profile | Unified `data.xp`, profile XP reconciled with max(existing values) | Preserve XP and level; rewards need idempotent transactions |
+| Economy | `app/economy-manager.js`; coin multiplier thresholds 0/1000/2000/3000 with multipliers 1/2/4/5 | Preserve exact thresholds and price rounding |
+| Spirit Fire | `data.fireSpirit`; pet, species, streak, best streak, coins, daily progress, inventory, collection, memorials, protection and XP boost flags | Versioned migration; retain all known fields and unknown extension fields |
+| Spirit progression | Species: cat/dog/dragon/phoenix; four stages; stage boundaries at 3/10/30 streak | Preserve progression; visual evolution must not mutate gameplay save data |
+| Arena | Existing challenge modes in `app/gamification.js`; normal 100Q/30m/300XP/30 coins, hard 150Q/30m/500XP/100 coins, impossible 200Q/0-minute setting/2000XP/500 coins | Audit actual timer behavior before replacing; implement combat and Endless separately |
+| Assets | Small SVG assets for items, trees/companions and arena banner; existing companion art paths point to SVG stage assets | Replace/augment selected fantasy game assets with authored high-quality art and real animation; do not change flashcard images |
+| Build | Electron 45.7.0; package version 3.6.0; NSIS Windows x64; source includes FSRS 6.0.1 | Keep desktop architecture initially; measure texture/audio loading and installer size as art packs are added |
+
+## 2. Confirmed findings and gaps
+
+1. State is currently loaded directly from JSON in localStorage. The save function writes the entire `data` object in one call and only reports a quota error. There is no visible backup-before-migration layer in this initialization path.
+2. Renderer initialization normalizes many top-level arrays and merges defaults into Spirit Fire, but this is not yet a versioned, transactional migration. The standalone `spirit-system.js` helper normalizes known Spirit Fire fields and records collection forms.
+3. Spirit Fire data currently includes `pet`, `goalPreset`, `streak`, `bestStreak`, `coins`, `dailyProgress`, `inventory`, `collection`, `memorials`, `protectedNext`, `xpBoostNext`, and `lastGoalDate`. Existing relic IDs include `fireCharm`, `phoenixFeather`, and `reviveHeart`.
+4. Challenge modes exist, but the Impossible mode stores `minutes: 0`. The actual challenge start/timer logic must be inspected before changing it; zero cannot safely be interpreted as the user's intended random 10–20 minute rule.
+5. The audited `gamification.js` contains challenge/shop/economy logic but no matching `endless` implementation was found by the initial source scan. A dedicated combat state machine and persistence model will be needed rather than layering combat effects onto the existing quiz loop.
+6. Current visual assets are predominantly small SVG illustrations. Companion stage files are SVG paths generated from species and stage. CSS includes a floating animation for the current companion image and reduced-motion handling, but that is not equivalent to authored character animation with anticipation, attack, hit, and recovery states.
+7. The sidebar still labels the app `V3.5.3` while the document title, stylesheet cache key and package metadata say `3.6.0`. This is a confirmed version-label inconsistency.
+8. Existing renderer save error warns about storage being full and suggests exporting a backup and reducing image size. ReMind 4.0 should instead keep large art/audio out of localStorage and must never delete study progress or inventory automatically.
+
+## 3. Data migration contract
+
+- Keep the original localStorage key readable until migration is validated.
+- Write a byte-for-byte backup of the original serialized payload before any mutation.
+- Add an explicit schema version and migration marker.
+- Preserve unknown fields when copying old objects, rather than rebuilding a narrower object and dropping extensions.
+- Validate critical arrays, finite numeric values, Spirit Fire species/stage, inventory quantities, and XP before commit.
+- Write the migrated payload to a temporary key, read it back, verify its checksum/shape, then promote it to the active key.
+- Retain the backup until a later successful launch confirms the new schema is stable.
+- Never auto-delete cards, decks, review history, XP, coins, inventory, unlocked forms, memorials, or equipment.
+
+## 4. Implementation order
+
+1. Add migration and safe storage primitives with tests first.
+2. Extract challenge question selection and validation without changing existing study behavior.
+3. Add a persisted arena combat state machine, unique reward transaction IDs, and recovery tests.
+4. Add Endless progression and bank/exit behavior; preserve already-earned kill rewards.
+5. Add equipment/drop tables and Gacha pity as a separate deterministic module with injected RNG for tests.
+6. Build the fantasy asset manifest and animation runtime; then integrate the high-quality item, tree, companion, monster and boss art packs.
+7. Run the full Node test suite and Windows packaging workflow; inspect the built app and record installer size, load time, memory, and frame pacing.
+
+## 5. Decisions still requiring product confirmation
+
+- When a Legendary draw occurs, does it reset Epic pity as well as Legendary pity?
+- Are the Epic/Legendary hard-pity thresholds 30/60 draws, with the guarantee on the draw that reaches the threshold?
+- If both pity counters are eligible on the same draw, which rarity takes priority?
+- What exact soft-pity probability curve should be used?
+- What is the exact Endless wave/boss schedule and the bank/defeat settlement rule?
+
+No uncertain rule above is silently implemented in this baseline audit.
