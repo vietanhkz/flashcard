@@ -55,3 +55,21 @@ test('Endless wave transition preserves player HP, earned rewards and cumulative
   assert.equal(state.totalCorrect, 1);
   assert.equal(state.status, 'running');
 });
+
+
+test('equipment combat stats normalize invalid values and calculate attack, defense and health', () => {
+  const stats = arena.normalizeEquipmentStats({ attack: 3.8, fire: 2, defense: 4, hp: 25, critical: 0.5, malformed: NaN });
+  assert.deepEqual(stats, { attack: 3.8, defense: 4, fire: 2, hp: 25 });
+  assert.equal(arena.resolveEquipmentDamage(2, stats), 7);
+  assert.equal(arena.resolveCounterDamage(10, stats), 6);
+  assert.equal(arena.resolveMaxHealth(100, stats), 125);
+  assert.equal(arena.resolveCounterDamage(2, { defense: 9 }), 0);
+  assert.equal(arena.resolveEquipmentDamage(1, { attack: -50 }), 1);
+});
+
+test('equipment stats default to neutral when no equipment is configured', () => {
+  assert.deepEqual(arena.normalizeEquipmentStats(null), { attack: 0, defense: 0, fire: 0, hp: 0 });
+  assert.equal(arena.resolveEquipmentDamage(2, null), 2);
+  assert.equal(arena.resolveCounterDamage(10, null), 10);
+  assert.equal(arena.resolveMaxHealth(100, null), 100);
+});
