@@ -126,3 +126,10 @@ No uncertain rule above is silently implemented in this baseline audit.
 - Windows CI run #365 exposed a real regression in the Vietnamese CSV header mapper: normalized `Phương án B` becomes `phuonganb`, but the alias table only recognized the different spelling `phuongban`. The reordered-header regression test failed (121 passed, 1 failed), so the Windows packaging step was correctly skipped.
 - Updated the option-B alias to recognize the normalized header. This is an import-compatibility fix only; it does not change Arena question eligibility, combat rules, encounter schedule, rewards or economy.
 - CI run #367 was still in progress when this note was prepared and targets the immediately preceding Arena UI commit, not the CSV fix. The fix has been committed separately and requires its own CI confirmation.
+
+
+## 14. Arena CSV normalized-header safety (15 Dec 2026)
+
+- The CSV header mapper now rejects duplicate column names after Vietnamese accent/case/punctuation normalization. For example, `Phương án A` and `Phuong an A` resolve to the same normalized key; silently selecting the first column could import the wrong answer choices.
+- Added a regression test for this ambiguous-header case. Existing valid reordered Vietnamese headers, UTF-8 BOM, quoted fields, escaped quotes, CRLF and multiline fields remain covered by the Arena question-pool tests.
+- This is a fail-fast import validation only. It does not change question eligibility, combat, encounter progression, rewards or economy. The new test and implementation require the next Windows CI run for execution evidence.
