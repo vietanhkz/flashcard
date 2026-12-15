@@ -123,7 +123,20 @@
     }
 
     function save(value) {
-      if (futurePendingProtected) return false;
+      if (futurePendingProtected) {
+        try {
+          const staged = storage.getItem(pendingKey);
+          if (staged != null) {
+            const existingFuture = storage.getItem(futurePendingKey);
+            if (existingFuture == null) storage.setItem(futurePendingKey, staged);
+            if (storage.getItem(futurePendingKey) !== staged) return false;
+            storage.removeItem(pendingKey);
+          }
+          futurePendingProtected = false;
+        } catch {
+          return false;
+        }
+      }
       let serialized;
       try {
         serialized = JSON.stringify(value);
