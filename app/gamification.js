@@ -656,6 +656,7 @@ function answerArena(index){
   onQuestionAnswered(card);
   const debuff=a.combat.debuffs.find(x=>!x.cleansed);
   if(debuff)combat.cleanseProgress(a.combat,debuff.id,a.surgeBonus?2:1);
+  if(result.reward&&a.surgeBonus)result.reward.xp*=2;
   a.surgeBonus=false;
   if(result.reward&&!a.combat.rewardIds.includes(result.reward.id+'-paid')){
    a.combat.rewardIds.push(result.reward.id+'-paid');
