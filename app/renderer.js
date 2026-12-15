@@ -44,11 +44,8 @@ const seed={
  logs:[],dailyGoal:20,theme:'light',reminderEnabled:false,reminderTime:'19:30',
  studyPrefs:{selectedDeckIds:[],selectionConfigured:false,mode:'mixed',questionCount:20,order:'random',dueOnly:false,weakOnly:false}
 };
-let data;
-try{
- const stored=JSON.parse(localStorage.getItem(KEY));
- data=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:JSON.parse(JSON.stringify(seed));
-}catch{data=JSON.parse(JSON.stringify(seed))}
+const storageManager=window.ReMindStorage.create(localStorage,KEY);
+let data=storageManager.load(seed)
 window.__remindBoot?.mark('local-data-loaded');
 data.decks=Array.isArray(data.decks)?data.decks:[];
 data.cards=Array.isArray(data.cards)?data.cards:[];
@@ -145,7 +142,7 @@ function deckIconMarkup(deck){
  return image?'<img class="deck-logo-img" src="'+image+'" alt="">':esc(deck?.icon||subjectInfo(deck?.subject).icon);
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){console.error('ReMind local save failed:',e);notify('Không thể lưu dữ liệu: bộ nhớ trình duyệt đã đầy. Hãy xuất bản sao lưu và giảm dung lượng ảnh.');return false}}
+function save(){const ok=storageManager.save(data);if(!ok){console.error('ReMind local save failed: storage backup or verification failed');notify('Không thể lưu an toàn dữ liệu. Dữ liệu cũ vẫn được giữ nguyên; hãy xuất bản sao lưu và giải phóng bộ nhớ.')}return ok}
 function notify(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),3000)}
 function due(){return data.cards.filter(c=>Number(c.dueAt||0)<=now()).sort((a,b)=>(a.dueAt||0)-(b.dueAt||0))}
 function today(){return data.logs.filter(l=>l.reviewedAt>=dayStart())}
