@@ -11,8 +11,13 @@
     return JSON.parse(JSON.stringify(value));
   }
 
+  function isRecord(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+  }
+
   function create(storage, key) {
     const backupKey = key + '.pre-v4-backup';
+    const pendingKey = key + '.v4-pending';
     let backupRequired = false;
     let backupReady = true;
 
@@ -20,7 +25,7 @@
       if (raw == null) return true;
       try {
         const existing = storage.getItem(backupKey);
-        if (existing != null) return existing === raw || existing.length > 0;
+        if (existing != null) return existing.length > 0;
         storage.setItem(backupKey, raw);
         return storage.getItem(backupKey) === raw;
       } catch {
@@ -28,10 +33,31 @@
       }
     }
 
+    function recoverPending(raw) {
+      let pending;
+      try {
+        pending = storage.getItem(pendingKey);
+        if (pending == null) return raw;
+        const parsed = JSON.parse(pending);
+        if (!isRecord(parsed)) {
+          storage.removeItem(pendingKey);
+          return raw;
+        }
+        if (!preserve(raw)) return raw;
+        storage.setItem(key, pending);
+        if (storage.getItem(key) !== pending) return raw;
+        storage.removeItem(pendingKey);
+        return pending;
+      } catch {
+        return raw;
+      }
+    }
+
     function load(fallback) {
       let raw;
       try {
         raw = storage.getItem(key);
+        raw = recoverPending(raw);
       } catch {
         backupRequired = true;
         backupReady = false;
@@ -53,7 +79,7 @@
         return clone(fallback);
       }
 
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      if (!isRecord(parsed)) {
         backupRequired = true;
         backupReady = preserve(raw);
         return clone(fallback);
@@ -69,26 +95,39 @@
     }
 
     function save(value) {
+      let serialized;
       try {
+        serialized = JSON.stringify(value);
+        if (typeof serialized !== 'string') return false;
+
+        const previous = storage.getItem(key);
         if (backupRequired && !backupReady) {
-          backupReady = preserve(storage.getItem(key));
+          backupReady = preserve(previous);
           if (!backupReady) return false;
         }
-        const previous = storage.getItem(key);
-        const serialized = JSON.stringify(value);
+
+        // Stage and verify the complete payload before replacing the active record.
+        storage.setItem(pendingKey, serialized);
+        if (storage.getItem(pendingKey) !== serialized) return false;
+
         storage.setItem(key, serialized);
         if (storage.getItem(key) !== serialized) {
           if (previous == null) storage.removeItem(key);
           else storage.setItem(key, previous);
           return false;
         }
+
+        storage.removeItem(pendingKey);
+        backupRequired = false;
+        backupReady = true;
         return true;
       } catch {
+        // A verified pending payload is intentionally retained for recovery on next launch.
         return false;
       }
     }
 
-    return { load, save, backupKey };
+    return { load, save, backupKey, pendingKey };
   }
 
   return { CURRENT_SCHEMA, create };
