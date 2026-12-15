@@ -33,3 +33,10 @@ test('item icons and companion forms have their own idle and interaction motion'
   assert.match(css, /\.item-illustration \.item-image[\s\S]*remind-item-idle/);
   assert.match(css, /\.spirit-form-card:hover img[\s\S]*remind-spirit-unlock/);
 });
+
+test('the complete motion layer remains local and versioned for offline packaging', () => {
+  const manager = fs.readFileSync(path.join(root, 'app/asset-manager.js'), 'utf8');
+  assert.match(manager, /VERSION = '4\\.0\\.0-visual\\.7'/);
+  assert.match(css, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/);
+  assert.doesNotMatch(manager, /https?:\\/\\//);
+});
