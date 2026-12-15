@@ -62,3 +62,18 @@ test('Gacha refuses to guess pity reset rules or accept invalid configurations',
   const incomplete = { ...config, resetOnRarity: undefined };
   assert.throws(() => gacha.draw(state, incomplete, pool, { transactionId: 'invalid', rng: () => 0.1 }), /resetOnRarity/);
 });
+
+
+test('configuration rejects pity rarities omitted from priority and duplicate priority entries', () => {
+  const state = gacha.createState();
+  const omitted = { ...config, priority: ['Huyền thoại', 'Sử thi', 'Đặc biệt', 'Thường'] };
+  assert.throws(() => gacha.draw(state, omitted, pool, { transactionId: 'omitted-pity', rng: () => 0.1 }), /thứ tự ưu tiên/);
+  const duplicate = { ...config, priority: ['Huyền thoại', 'Huyền thoại', 'Sử thi', 'Hiếm'] };
+  assert.throws(() => gacha.draw(state, duplicate, pool, { transactionId: 'duplicate-priority', rng: () => 0.1 }), /không trùng/);
+});
+
+test('configuration rejects weights that cannot select any item in the pool', () => {
+  const state = gacha.createState();
+  const noReachableRarity = { ...config, weights: { 'Thường': 0, 'Đặc biệt': 100, 'Hiếm': 0, 'Sử thi': 0, 'Huyền thoại': 0 } };
+  assert.throws(() => gacha.draw(state, noReachableRarity, pool, { transactionId: 'unreachable', rng: () => 0.1 }), /trọng số.*bể/);
+});
