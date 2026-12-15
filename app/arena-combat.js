@@ -85,7 +85,7 @@
     return state.pendingRewards[state.pendingRewards.length - 1] || null;
   }
 
-  function answerTurn(state, { correct, playerDamage = 1, counterDamage = 5 } = {}) {
+  function answerTurn(state, { correct, playerDamage = 1, counterDamage = 5, tempoGain } = {}) {
     if (!state || state.status !== 'running') throw new Error('Arena không ở trạng thái chiến đấu.');
     const enemy = currentEnemy(state);
     if (!enemy) {
@@ -96,7 +96,7 @@
     let reward = null;
     if (correct) {
       state.totalCorrect += 1;
-      state.tempo = Math.min(TEMPO_MAX, state.tempo + (enemy.isBoss ? 2 : 1));
+      state.tempo = Math.min(TEMPO_MAX, state.tempo + Math.max(1, Math.floor(finite(tempoGain, enemy.isBoss ? 2 : 1))));
       enemy.hp = Math.max(0, enemy.hp - Math.max(1, finite(playerDamage, 1)));
       updateSpark(state, true);
       if (enemy.hp === 0) reward = defeatCurrent(state);
@@ -121,8 +121,11 @@
     state.tempo -= cost;
     if (type === 'double-progress') return { ok: true, effect: { progressMultiplier: 2, bonusXp: true } };
     active.progress = Math.max(0, active.progress - 1);
-    if (active.progress === 0) active.cleansed = true;
-    return { ok: true, effect: { cleansed: active.id, progress: active.progress } };
+    if (active.progress === 0) {
+      active.cleansed = true;
+      state.tempo = Math.min(TEMPO_MAX, state.tempo + 1);
+    }
+    return { ok: true, effect: { cleansed: active.id, progress: active.progress, tempo: state.tempo } };
   }
 
   function addDebuff(state, debuff) {
