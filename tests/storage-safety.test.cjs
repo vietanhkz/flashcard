@@ -97,3 +97,27 @@ test('failed active promotion keeps the previous record and a recoverable staged
   assert.equal(recovered.cards[0].id, 'staged-card');
   assert.equal(storage.getItem(manager.backupKey), legacy);
 });
+
+test('an outdated staged payload cannot replace the active save', () => {
+  const active = JSON.stringify({ schemaVersion: CURRENT_SCHEMA, cards: [{ id: 'keep-active' }], xp: 90 });
+  const outdated = JSON.stringify({ schemaVersion: CURRENT_SCHEMA - 1, cards: [{ id: 'stale-pending' }], xp: 999 });
+  const storage = memoryStorage({ [KEY]: active, [KEY + '.v4-pending']: outdated });
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(data.cards[0].id, 'keep-active');
+  assert.equal(data.xp, 90);
+  assert.equal(storage.getItem(KEY), active);
+  assert.equal(storage.getItem(manager.pendingKey), null);
+});
+
+test('a staged object without the current schema is rejected safely', () => {
+  const active = JSON.stringify({ schemaVersion: CURRENT_SCHEMA, cards: [{ id: 'keep-active' }] });
+  const unversioned = JSON.stringify({ cards: [{ id: 'unversioned-pending' }] });
+  const storage = memoryStorage({ [KEY]: active, [KEY + '.v4-pending']: unversioned });
+  const manager = create(storage, KEY);
+  const data = manager.load(seed);
+  assert.equal(data.cards[0].id, 'keep-active');
+  assert.equal(storage.getItem(KEY), active);
+  assert.equal(storage.getItem(manager.pendingKey), null);
+});
+
