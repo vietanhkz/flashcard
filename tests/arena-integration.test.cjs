@@ -63,13 +63,10 @@ test('Arena persists an active fight, reopens paused, resumes, clears a Boss wav
  first.extension.onStartup();
  first.bind('[data-arena-start]').onclick();
  assert.equal(first.data.arenaState.status,'running');
- for(let i=0;i<7;i++)clickAnswer(first);
- assert.equal(first.data.arenaState.status,'wave-cleared');
- assert.equal(first.data.arenaState.combat.defeated.length,5);
- assert.equal(first.data.arenaState.combat.pendingRewards.length,5);
- assert.equal(first.data.xp,75);
- assert.equal(first.data.coins,15);
- assert.equal(first.data.arenaState.usedQuestionIds.length,7);
+ clickAnswer(first);
+ assert.equal(first.data.arenaState.combat.questionIndex,1);
+ assert.equal(first.data.xp,5);
+ assert.equal(first.data.coins,1);
 
  first.extension.bindPage('challenge');
  first.sandbox.document.querySelectorAll('[data-arena-exit]')[0].onclick();
@@ -82,11 +79,24 @@ test('Arena persists an active fight, reopens paused, resumes, clears a Boss wav
  assert.equal(reopened.data.arenaState.status,'running');
  assert.match(reopened.extension.challengePage(),/ĐẤU TRƯỜNG LINH HỎA/);
 
- for(let i=0;i<8;i++)clickAnswer(reopened);
+ for(let i=0;i<6;i++)clickAnswer(reopened);
  assert.equal(reopened.data.arenaState.status,'wave-cleared');
+ assert.equal(reopened.data.arenaState.combat.defeated.length,5);
+ assert.equal(reopened.data.arenaState.combat.pendingRewards.length,5);
+ assert.equal(reopened.data.xp,75);
+ assert.equal(reopened.data.coins,15);
+ assert.equal(reopened.data.arenaState.usedQuestionIds.length,7);
+
  reopened.bind('[data-arena-next]').onclick();
  assert.equal(reopened.data.arenaState.status,'running');
  assert.equal(reopened.data.arenaState.combat.wave,2);
+ for(let i=0;i<8;i++)clickAnswer(reopened);
+ assert.equal(reopened.data.arenaState.status,'wave-cleared');
+ assert.equal(reopened.data.arenaState.status,'wave-cleared');
+ assert.equal(reopened.data.arenaState.combat.wave,2);
+ reopened.bind('[data-arena-next]').onclick();
+ assert.equal(reopened.data.arenaState.status,'running');
+ assert.equal(reopened.data.arenaState.combat.wave,3);
  assert.equal(reopened.data.arenaState.combat.questionIndex,0);
  assert.equal(new Set(reopened.data.arenaState.questionIds).size,reopened.data.arenaState.questionIds.length);
 });
