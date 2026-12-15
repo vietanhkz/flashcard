@@ -87,3 +87,14 @@ Remaining asset families include subject icons, shop banner/background, mountain
 - Artifact: [ReMind-Windows-Installer](https://github.com/vietanhkz/flashcard/actions/runs/49545458224/artifacts/16881358352) (about 153 MB, retained for 14 days).
 - The installer is **not code-signed** because no signing certificate is configured in repository secrets. The workflow also reports existing dependency/action deprecation warnings; they did not fail this build.
 - The tested code commit is `9dd53c45`; the current branch head contains only documentation updates after that tested commit. `v4.0-dev` remains unchanged.
+
+## Premium Arena monster artwork update · 2026-12-15
+
+- Added four dedicated local SVG illustrations: molten crystal Slime, magma Dire Wolf, ancient rune Guardian, and Ember Wraith Knight.
+- Replaced the normal-enemy runtime renderer with Asset Manager lookups for the four dedicated files. The prior procedural renderer remains as a defensive fallback when the Asset Manager is unavailable.
+- Added dedicated registry IDs: `arena.monster.slime`, `arena.monster.wolf`, `arena.monster.guardian`, and `arena.monster.knight`; manifest/runtime version is now `4.0.0-visual.5`.
+- Added a subtle monster idle float and drop-shadow treatment, with a reduced-motion override.
+- The 13 existing 512×512 ornate fantasy item SVGs remain registered and in use; no item IDs, prices, inventory data, combat rules, or save schema were changed.
+- Automated Windows CI for the current head is pending. Do not mark this revision release-ready until that run succeeds and the app has been visually inspected at desktop and narrow viewport sizes.
+- This update is isolated to `v4.0-visual`; it is not merged into `v4.0-dev`.
+
