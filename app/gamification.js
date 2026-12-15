@@ -644,7 +644,7 @@ function arenaPlayMarkup(){
  const q=a.question||(a.question=buildQuestion(card)),activeDebuff=c.debuffs.find(x=>!x.cleansed);
  const hp=Math.max(0,Math.min(100,c.playerHp/c.maxPlayerHp*100));
  return '<div class="challenge-page arena-page"><header class="challenge-live-head"><div><span class="challenge-eyebrow">REMIND ARENA · WAVE '+c.wave+'</span><h2>ĐẤU TRƯỜNG LINH HỎA</h2></div><button class="secondary-btn" data-arena-exit>Rời đấu trường</button></header>'+
- '<div class="arena-battlefield"><div class="arena-battle-glow"></div><div class="arena-enemy-art '+(enemy.isBoss?'boss':'')+'"><span class="arena-enemy-rank">'+(enemy.isBoss?'BOSS · '+enemy.name:'QUÁI VẬT')+'</span><div class="arena-monster">'+(enemy.isBoss?'🐉':'👹')+'</div><div class="arena-enemy-hp"><i style="width:'+Math.round(enemy.hp/enemy.maxHp*100)+'%"></i></div><small>HP '+enemy.hp+'/'+enemy.maxHp+'</small></div><div class="arena-player-art"><div class="arena-spirit-orb">🔥</div><b>Hỏa linh chiến binh</b><small>Chuỗi đúng: '+c.correctStreak+' · Spark cấp '+c.sparkTier+'</small></div></div>'+
+ '<div class="arena-battlefield '+(a.lastOutcome==='hit'?'is-hit':a.lastOutcome==='miss-countered'?'is-countered':'')+'"><div class="arena-battle-glow"></div><div class="arena-enemy-art '+(enemy.isBoss?'boss':'')+'"><span class="arena-enemy-rank">'+(enemy.isBoss?'BOSS · '+enemy.name:'QUÁI VẬT')+'</span><div class="arena-monster">'+(enemy.isBoss?'🐉':'👹')+'</div><div class="arena-enemy-hp"><i style="width:'+Math.round(enemy.hp/enemy.maxHp*100)+'%"></i></div><small>HP '+enemy.hp+'/'+enemy.maxHp+'</small></div><div class="arena-player-art"><div class="arena-spirit-orb">🔥</div><b>Hỏa linh chiến binh</b><small>Chuỗi đúng: '+c.correctStreak+' · Spark cấp '+c.sparkTier+'</small></div></div>'+
  '<div class="arena-hud"><div><small>SINH LỰC</small><b>'+c.playerHp+'/'+c.maxPlayerHp+'</b><div class="arena-player-hp"><i style="width:'+hp+'%"></i></div></div><div><small>NHỊP LỰC</small><b>'+c.tempo+'/5</b></div><div><small>ĐÃ HẠ</small><b>'+c.defeated.length+'</b></div><div><small>PHẦN THƯỞNG</small><b>+'+c.pendingRewards.reduce((n,x)=>n+x.xp,0)+' XP</b></div></div>'+
  (activeDebuff?'<div class="arena-debuff">✧ '+esc(activeDebuff.id)+' · Cần '+activeDebuff.progress+' câu đúng để hóa giải</div>':'')+
  '<article class="challenge-question-card arena-question"><div class="question-count">CÂU HỎI '+(c.enemyIndex+1)+' / '+a.questionCount+'</div><h3>'+esc(card.question)+'</h3><div class="challenge-options">'+q.choices.map((v,i)=>'<button class="challenge-option" data-arena-answer="'+i+'"><span>'+String.fromCharCode(65+i)+'</span>'+esc(v)+'</button>').join('')+'</div><p class="challenge-no-card">Trả lời đúng để tấn công. Trả lời sai sẽ bị quái phản công.</p></article>'+
@@ -659,6 +659,7 @@ function answerArena(index){
  const card=arenaCurrentCard(),q=a.question||(a.question=buildQuestion(card)),chosen=q.choices[index];if(chosen===undefined)return;
  const correct=normalizeAnswer(chosen)===normalizeAnswer(q.answer),combat=window.ReMindArenaCombat,enemy=combat.currentEnemy(a.combat);
  const result=combat.answerTurn(a.combat,{correct,playerDamage:enemy?.isBoss?2:1,counterDamage:enemy?.isBoss?15:10,tempoGain:enemy?.isBoss?2:1});
+ a.lastOutcome=result.outcome;
  if(correct){
   onQuestionAnswered(card);
   const debuff=a.combat.debuffs.find(x=>!x.cleansed);
