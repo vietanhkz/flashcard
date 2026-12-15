@@ -62,3 +62,27 @@ test('catalog rejects duplicate IDs, invalid slots and non-finite stats', () => 
   assert.throws(() => equipment.validateCatalog([{ id: 'x', slot: 'ring' }]), /không hợp lệ/);
   assert.throws(() => equipment.validateCatalog([{ id: 'x', slot: 'weapon', stats: { attack: Infinity } }]), /số hữu hạn/);
 });
+
+test('loadout view exposes owned and equipped items per slot without mutating state', () => {
+  const state = equipment.createState({ equipped: { weapon: 'ember-sword' } });
+  const before = JSON.stringify(state);
+  const view = equipment.getLoadoutView(state, [
+    ...catalog,
+    { id: 'iron-sword', name: 'Kiếm sắt', slot: 'weapon', rarity: 'common', description: 'A spare blade', stats: { attack: 7 } }
+  ], { 'ember-sword': 1, 'iron-sword': 0, 'ash-armor': 2 });
+  const weapon = view.find(section => section.slot === 'weapon');
+  const armor = view.find(section => section.slot === 'armor');
+  assert.equal(weapon.equipped.id, 'ember-sword');
+  assert.equal(weapon.items.find(item => item.id === 'ember-sword').equipped, true);
+  assert.equal(weapon.items.find(item => item.id === 'iron-sword').ownedCount, 0);
+  assert.equal(armor.items.find(item => item.id === 'ash-armor').ownedCount, 2);
+  assert.deepEqual(view.map(section => section.slot), equipment.SLOTS);
+  assert.equal(JSON.stringify(state), before);
+});
+
+test('loadout view safely handles absent ownership and stale equipped IDs', () => {
+  const state = equipment.createState({ equipped: { weapon: 'removed-item' } });
+  const view = equipment.getLoadoutView(state, catalog, null);
+  assert.equal(view.find(section => section.slot === 'weapon').equipped, null);
+  assert.equal(view.find(section => section.slot === 'weapon').items[0].ownedCount, 0);
+});
