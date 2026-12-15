@@ -26,6 +26,10 @@
   function validateConfig(config, pool) {
     if (!config || typeof config !== 'object') throw new TypeError('Gacha cần cấu hình tỉ lệ và pity rõ ràng.');
     if (!config.weights || !RARITIES.some(r => Number(config.weights[r]) > 0)) throw new TypeError('Thiếu bảng trọng số rarity hợp lệ.');
+    for (const rarity of RARITIES) {
+      const weight = Number(config.weights[rarity] ?? 0);
+      if (!Number.isFinite(weight) || weight < 0) throw new TypeError('Trọng số rarity phải là số không âm cho '+rarity+'.');
+    }
     if (!Array.isArray(config.priority) || !config.priority.length || config.priority.some(r => !RARITIES.includes(r))) throw new TypeError('Cần khai báo thứ tự ưu tiên pity.');
     if (!config.resetOnRarity || typeof config.resetOnRarity !== 'object') throw new TypeError('Cần khai báo resetOnRarity để không tự đoán luật reset pity.');
     if (!config.duplicateShards || typeof config.duplicateShards !== 'object') throw new TypeError('Cần khai báo giá trị đổi mảnh khi trùng vật phẩm.');
@@ -36,6 +40,7 @@
     for (const rarity of RARITIES) {
       const threshold = config.thresholds?.[rarity];
       if (threshold != null && (!Number.isInteger(Number(threshold)) || Number(threshold) < 1)) throw new TypeError('Ngưỡng pity phải là số nguyên dương.');
+      if (threshold != null && !pool.some(item => item.rarity === rarity)) throw new TypeError('Có ngưỡng pity cho rarity không tồn tại trong bể: '+rarity+'.');
       const reset = config.resetOnRarity[rarity];
       if (!Array.isArray(reset) || reset.some(r => !RARITIES.includes(r))) throw new TypeError('Danh sách reset pity không hợp lệ cho '+rarity+'.');
       const shards = Number(config.duplicateShards[rarity]);
@@ -61,9 +66,13 @@
     const transactionId = String(options.transactionId || '');
     if (!transactionId) throw new TypeError('Mỗi lượt quay cần transactionId duy nhất.');
     if (state.transactions?.includes(transactionId)) return { ok: false, reason: 'duplicate-transaction' };
-    const rng = typeof options.rng === 'function' ? options.rng : Math.random;
-    const roll = Number(rng());
-    if (!Number.isFinite(roll) || roll < 0 || roll >= 1) throw new RangeError('RNG phải trả về giá trị từ 0 đến nhỏ hơn 1.');
+    const sourceRng = typeof options.rng === 'function' ? options.rng : Math.random;
+    const rng = () => {
+      const value = Number(sourceRng());
+      if (!Number.isFinite(value) || value < 0 || value >= 1) throw new RangeError('RNG phải trả về giá trị từ 0 đến nhỏ hơn 1.');
+      return value;
+    };
+    const roll = rng();
     const guaranteed = config.priority.find(rarity => {
       const threshold = config.thresholds?.[rarity];
       return threshold != null && (Number(state.pityCounters?.[rarity]) || 0) + 1 >= Number(threshold) && pool.some(item => item.rarity === rarity);
