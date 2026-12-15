@@ -52,11 +52,11 @@ Each session should end with a focused test, a GitHub commit on this branch, and
 
 ## Current baseline verification
 
-- Latest feature-code commit at this update: `2b02e54596b040192a8858ef3950577a2fdf236f` (the subsequent commits update documentation only).
-- Data-safety commits: schema validation, stale/unversioned rejection, future-schema quarantine, and recovery by a later schema. The final implementation and tests are included in CI run #407.
-- GitHub Actions run #401 failed because a renderer regression test still expected the old inline Fire Spirit progression logic; the implementation had been moved into the tested Spirit helper. The assertions were updated.
-- GitHub Actions run #406 completed successfully: syntax checks, the complete `npm test` suite, Windows installer build and artifact upload all passed. Run: https://github.com/vietanhkz/flashcard/actions/runs/49529825826.
-- Installer artifact: `ReMind-4.0.0-dev.1-Setup.exe` (artifact ID `16873531751`, 152,655,858 bytes, SHA-256 `286e03bf85f1dd9fc93594c7e4f5fc9a599e5ff3ba11896ffdfd89d41faa2efd`). The artifact expires on 2026-12-29.
-- The installer was verified as a Windows PE/NSIS executable. This environment cannot launch Windows installers, so a real GUI playthrough is still pending.
+- Latest feature-code commit at this update: `2b02e54596b040192a8858ef3950577a2fdf236f`; the later workflow and documentation commits do not change app code.
+- Data-safety implementation and tests, including future-schema quarantine and later-schema recovery, passed in CI run #407.
+- GitHub Actions run #401 failed because one regression test still expected the old inline Fire Spirit progression logic. Run #402 exposed two additional stale assertions after the tree/Spirit refactors. Those tests were corrected.
+- GitHub Actions run #407 completed successfully: JavaScript syntax checks, the complete `npm test` suite, Windows installer build, silent installation smoke test and artifact upload all passed. Run: https://github.com/vietanhkz/flashcard/actions/runs/49530652991.
+- Installer artifact: `ReMind-4.0.0-dev.1-Setup.exe` (artifact ID `16873671457`, 152,662,226 bytes, SHA-256 `9d7a51708b119ed4cb5b4f8cd502975b28b331eeda883657b40a4606077a1be8`). The artifact expires on 2026-12-29.
+- The installer was verified as a Windows PE/NSIS executable and silently installed successfully on the Windows runner. This environment cannot launch an interactive Windows playthrough, so manual gameplay acceptance is still pending.
 - No release has been created. The stable `v3.6.0` tag and release remain untouched.
 - Acceptance is not 100% until the built Windows app completes a manual playthrough.
