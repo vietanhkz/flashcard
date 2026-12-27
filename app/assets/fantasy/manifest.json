@@ -135,7 +135,7 @@
     {
       "id": "arena.boss.dragon",
       "kind": "boss",
-      "current": "app/assets/arena/boss-dragon.svg",
+      "current": "app/assets/arena/boss-dragon-premium.png",
       "quality": "placeholder",
       "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -146,9 +146,9 @@
         "defeat"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/spirits/dragon-stage-4.svg"
+      "fallback": "app/assets/arena/boss-dragon.svg"
     },
     {
       "id": "spirit.cat",

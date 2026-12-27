@@ -1924,4 +1924,4 @@ button.tree-card[class*="rarity-frame-"]:hover{transform:translateY(-3px)}
 .arena-battle.is-player-striking .arena-dragon-sprite{animation:remind-dragon-roar .58s steps(4,end) 1 forwards}
 .arena-battle.is-countered .arena-dragon-sprite{animation:remind-dragon-fire .68s steps(4,end) 1 forwards}
 .arena-battle.is-enemy-defeated .arena-dragon-sprite{animation:remind-dragon-recover .9s steps(4,end) 1 forwards;filter:grayscale(.25) drop-shadow(0 8px 14px rgba(255,80,12,.2))}
-@media(prefers-reduced-motion:reduce){.arena-dragon-sprite{animation:none!important;background-position:0 0!important}.arena-dragon-sprite-glow{display:none}}
+@media(prefers-reduced-motion:reduce){.arena-dragon-sprite{animation:none!important;background-image:url("./assets/arena/boss-dragon-premium.png");background-size:contain;background-position:center!important;background-repeat:no-repeat;width:min(100%,720px);height:360px}.arena-dragon-sprite-glow{display:none}}
