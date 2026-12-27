@@ -153,7 +153,7 @@
     {
       "id": "spirit.cat",
       "kind": "companion",
-      "current": "app/assets/spirits/cat-stage-1.svg",
+      "current": "app/assets/spirits/cat-stage-1-premium.png",
       "quality": "placeholder",
       "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -162,14 +162,14 @@
         "support"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/challenge-arena.svg"
+      "fallback": "app/assets/spirits/cat-stage-1.svg"
     },
     {
       "id": "spirit.dog",
       "kind": "companion",
-      "current": "app/assets/spirits/dog-stage-1.svg",
+      "current": "app/assets/spirits/dog-stage-1-premium.png",
       "quality": "placeholder",
       "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -178,14 +178,14 @@
         "support"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/challenge-arena.svg"
+      "fallback": "app/assets/spirits/dog-stage-1.svg"
     },
     {
       "id": "spirit.dragon",
       "kind": "companion",
-      "current": "app/assets/spirits/dragon-stage-1.svg",
+      "current": "app/assets/spirits/dragon-stage-1-premium.png",
       "quality": "placeholder",
       "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -194,14 +194,14 @@
         "support"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/challenge-arena.svg"
+      "fallback": "app/assets/spirits/dragon-stage-1.svg"
     },
     {
       "id": "spirit.phoenix",
       "kind": "companion",
-      "current": "app/assets/spirits/phoenix-stage-1.svg",
+      "current": "app/assets/spirits/phoenix-stage-1-premium.png",
       "quality": "placeholder",
       "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -210,9 +210,9 @@
         "support"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/challenge-arena.svg"
+      "fallback": "app/assets/spirits/phoenix-stage-1.svg"
     },
     {
       "id": "item.fireCharm",
