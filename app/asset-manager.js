@@ -47,7 +47,7 @@
     'spirit.phoenix.1': './assets/spirits/phoenix-stage-1-premium.png',
     'spirit.phoenix.2': './assets/spirits/phoenix-stage-2-premium.png',
     'spirit.phoenix.3': './assets/spirits/phoenix-stage-3-premium.png',
-    'spirit.phoenix.4': './assets/spirits/phoenix-stage-4.svg'
+    'spirit.phoenix.4': './assets/spirits/phoenix-stage-4-premium.png'
   });
 
   const cache = new Map();
