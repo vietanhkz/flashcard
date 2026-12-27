@@ -217,7 +217,7 @@
     {
       "id": "item.fireCharm",
       "kind": "item",
-      "current": "app/assets/items/fire-charm.svg",
+      "current": "app/assets/items/fire-charm-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -226,14 +226,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/fire-charm.svg"
     },
     {
       "id": "item.phoenixFeather",
       "kind": "item",
-      "current": "app/assets/items/phoenix-feather.svg",
+      "current": "app/assets/items/phoenix-feather-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -242,14 +242,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/phoenix-feather.svg"
     },
     {
       "id": "item.reviveHeart",
       "kind": "item",
-      "current": "app/assets/items/fire-heart.svg",
+      "current": "app/assets/items/fire-heart-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -258,9 +258,9 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/fire-heart.svg"
     },
     {
       "id": "world.vuonLua",
@@ -280,7 +280,7 @@
     {
       "id": "item.heart",
       "kind": "item",
-      "current": "app/assets/items/heart.svg",
+      "current": "app/assets/items/heart-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -289,14 +289,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
       "fallback": "app/assets/items/heart.svg"
     },
     {
       "id": "item.help",
       "kind": "item",
-      "current": "app/assets/items/help.svg",
+      "current": "app/assets/items/help-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -305,14 +305,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/help.svg"
     },
     {
       "id": "item.skip",
       "kind": "item",
-      "current": "app/assets/items/skip.svg",
+      "current": "app/assets/items/skip-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -321,14 +321,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/skip.svg"
     },
     {
       "id": "item.time30",
       "kind": "item",
-      "current": "app/assets/items/time30.svg",
+      "current": "app/assets/items/time30-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -337,14 +337,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/time30.svg"
     },
     {
       "id": "item.time60",
       "kind": "item",
-      "current": "app/assets/items/time60.svg",
+      "current": "app/assets/items/time60-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -353,14 +353,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/time60.svg"
     },
     {
       "id": "item.time300",
       "kind": "item",
-      "current": "app/assets/items/time300.svg",
+      "current": "app/assets/items/time300-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -369,14 +369,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/time300.svg"
     },
     {
       "id": "item.doubleGold",
       "kind": "item",
-      "current": "app/assets/items/double-gold.svg",
+      "current": "app/assets/items/double-gold-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -385,14 +385,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/double-gold.svg"
     },
     {
       "id": "item.xpPotion",
       "kind": "item",
-      "current": "app/assets/items/xp-potion.svg",
+      "current": "app/assets/items/xp-potion-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -401,14 +401,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/xp-potion.svg"
     },
     {
       "id": "item.xpBoost",
       "kind": "item",
-      "current": "app/assets/items/xp-boost.svg",
+      "current": "app/assets/items/xp-boost-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -417,14 +417,14 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/xp-boost.svg"
     },
     {
       "id": "item.streakShield",
       "kind": "item",
-      "current": "app/assets/items/streak-shield.svg",
+      "current": "app/assets/items/streak-shield-premium.png",
       "quality": "upgraded",
       "target": "ornate-fantasy-item-icon",
       "motion": [
@@ -433,9 +433,9 @@
         "activate"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 3,
-      "fallback": "app/assets/items/heart.svg"
+      "fallback": "app/assets/items/streak-shield.svg"
     },
     {
       "id": "spirit.cat.1",
