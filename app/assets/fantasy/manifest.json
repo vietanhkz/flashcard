@@ -513,7 +513,7 @@
       "id": "spirit.dog.1",
       "kind": "companion-stage",
       "name": "dog stage 1",
-      "current": "app/assets/spirits/dog-stage-1.svg",
+      "current": "app/assets/spirits/dog-stage-1-premium.png",
       "quality": "placeholder",
       "target": "premium-companion-artwork-with-four-distinct-growth-stages",
       "motion": [
@@ -523,7 +523,7 @@
         "evolution"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
       "fallback": "app/assets/spirits/dog-stage-1.svg"
     },
@@ -531,7 +531,7 @@
       "id": "spirit.dog.2",
       "kind": "companion-stage",
       "name": "dog stage 2",
-      "current": "app/assets/spirits/dog-stage-2.svg",
+      "current": "app/assets/spirits/dog-stage-2-premium.png",
       "quality": "placeholder",
       "target": "premium-companion-artwork-with-four-distinct-growth-stages",
       "motion": [
@@ -541,15 +541,15 @@
         "evolution"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/spirits/dog-stage-1.svg"
+      "fallback": "app/assets/spirits/dog-stage-2.svg"
     },
     {
       "id": "spirit.dog.3",
       "kind": "companion-stage",
       "name": "dog stage 3",
-      "current": "app/assets/spirits/dog-stage-3.svg",
+      "current": "app/assets/spirits/dog-stage-3-premium.png",
       "quality": "placeholder",
       "target": "premium-companion-artwork-with-four-distinct-growth-stages",
       "motion": [
@@ -559,15 +559,15 @@
         "evolution"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/spirits/dog-stage-1.svg"
+      "fallback": "app/assets/spirits/dog-stage-3.svg"
     },
     {
       "id": "spirit.dog.4",
       "kind": "companion-stage",
       "name": "dog stage 4",
-      "current": "app/assets/spirits/dog-stage-4.svg",
+      "current": "app/assets/spirits/dog-stage-4-premium.png",
       "quality": "placeholder",
       "target": "premium-companion-artwork-with-four-distinct-growth-stages",
       "motion": [
@@ -577,9 +577,9 @@
         "evolution"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/spirits/dog-stage-1.svg"
+      "fallback": "app/assets/spirits/dog-stage-4.svg"
     },
     {
       "id": "spirit.dragon.1",
