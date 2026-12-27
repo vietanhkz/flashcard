@@ -43,10 +43,10 @@
     'spirit.dragon.2': './assets/spirits/dragon-stage-2-premium.png',
     'spirit.dragon.3': './assets/spirits/dragon-stage-3-premium.png',
     'spirit.dragon.4': './assets/spirits/dragon-stage-4-premium.png',
-    'spirit.phoenix': './assets/spirits/phoenix-stage-1.svg',
-    'spirit.phoenix.1': './assets/spirits/phoenix-stage-1.svg',
-    'spirit.phoenix.2': './assets/spirits/phoenix-stage-2.svg',
-    'spirit.phoenix.3': './assets/spirits/phoenix-stage-3.svg',
+    'spirit.phoenix': './assets/spirits/phoenix-stage-1-premium.png',
+    'spirit.phoenix.1': './assets/spirits/phoenix-stage-1-premium.png',
+    'spirit.phoenix.2': './assets/spirits/phoenix-stage-2-premium.png',
+    'spirit.phoenix.3': './assets/spirits/phoenix-stage-3-premium.png',
     'spirit.phoenix.4': './assets/spirits/phoenix-stage-4.svg'
   });
 
