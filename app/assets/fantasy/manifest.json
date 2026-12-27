@@ -46,7 +46,7 @@
     {
       "id": "arena.monster",
       "kind": "enemy",
-      "current": "app/assets/arena/monster-slime.svg",
+      "current": "app/assets/arena/monster-slime-premium.png",
       "quality": "placeholder",
       "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -56,15 +56,15 @@
         "defeat"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/challenge-arena.svg"
+      "fallback": "app/assets/arena/monster-slime.svg"
     },
     {
       "id": "arena.monster.slime",
       "kind": "enemy-variant",
       "name": "Molten crystal slime",
-      "current": "app/assets/arena/monster-slime.svg",
+      "current": "app/assets/arena/monster-slime-premium.png",
       "quality": "placeholder",
       "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -74,7 +74,7 @@
         "defeat"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
       "fallback": "app/assets/arena/monster-slime.svg"
     },
