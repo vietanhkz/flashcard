@@ -29,7 +29,7 @@
     {
       "id": "arena.hero",
       "kind": "character",
-      "current": "app/assets/arena/hero-spirit.svg",
+      "current": "app/assets/arena/hero-spirit-premium.png",
       "quality": "placeholder",
       "target": "premium-cinematic-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -39,9 +39,9 @@
         "recover"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/spirits/phoenix-stage-1.svg"
+      "fallback": "app/assets/arena/hero-spirit.svg"
     },
     {
       "id": "arena.monster",

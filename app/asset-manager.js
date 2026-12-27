@@ -7,7 +7,7 @@
   const FALLBACK = './assets/challenge-arena.svg';
   const registry = Object.freeze({
     'arena.background': './assets/challenge-arena.svg',
-    'arena.hero': './assets/arena/hero-spirit.svg',
+    'arena.hero': './assets/arena/hero-spirit-premium.png',
     'arena.boss.dragon': './assets/arena/boss-dragon.svg',
     'arena.monster': './assets/arena/monster-slime-premium.png',
     'arena.monster.slime': './assets/arena/monster-slime-premium.png',
