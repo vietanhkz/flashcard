@@ -17,12 +17,12 @@ function loadManager(extra = {}) {
 
 test('Asset Manager exposes stable local-only IDs and a safe fallback', () => {
   const assets = loadManager();
-  assert.equal(assets.version, '4.0.0-visual.5');
+  assert.equal(assets.version, '4.0.0-visual.7');
   assert.ok(assets.getInfo().count >= 30);
-  assert.equal(assets.resolve('item.fireCharm'), './assets/items/fire-charm.svg');
-  assert.equal(assets.resolve('spirit.phoenix.4'), './assets/spirits/phoenix-stage-4.svg');
-  assert.equal(assets.resolve('arena.hero'), './assets/arena/hero-spirit.svg');
-  assert.equal(assets.resolve('arena.boss.dragon'), './assets/arena/boss-dragon.svg');
+  assert.equal(assets.resolve('item.fireCharm'), './assets/items/fire-charm-premium.png');
+  assert.equal(assets.resolve('spirit.phoenix.4'), './assets/spirits/phoenix-stage-4-premium.png');
+  assert.equal(assets.resolve('arena.hero'), './assets/arena/hero-spirit-premium.png');
+  assert.equal(assets.resolve('arena.boss.dragon'), './assets/arena/boss-dragon-premium.png');
   assert.equal(assets.resolve('not.registered'), './assets/challenge-arena.svg');
   assert.equal(assets.resolve('not.registered', { fallback: '../outside.svg' }), './assets/challenge-arena.svg');
   assert.equal(assets.getInfo().localOnly, true);
@@ -67,7 +67,7 @@ test('every manifest entry with a current file is registered at the same local p
 test('Asset Manager does not require browser storage or remote network access', () => {
   const assets = loadManager();
   assert.deepEqual(JSON.parse(JSON.stringify(assets.imageAttributes('item.heart'))), {
-    src: './assets/items/heart.svg', alt: '', loading: 'lazy', decoding: 'async'
+    src: './assets/items/heart-premium.png', alt: '', loading: 'lazy', decoding: 'async'
   });
   assert.equal(assets.prefersReducedMotion(), false);
   assert.equal(assets.getInfo().cached, 0);
@@ -86,7 +86,7 @@ test('broken local images retry a same-family static fallback without looping', 
   class FakeImage {
     set src(value) {
       this._src = value;
-      if (value.endsWith('/help.svg') || value.endsWith('/boss-dragon.svg')) this.onerror();
+      if (value.endsWith('/help-premium.png') || value.endsWith('/boss-dragon-premium.png')) this.onerror();
       else this.onload();
     }
   }
@@ -97,7 +97,7 @@ test('broken local images retry a same-family static fallback without looping', 
   ]);
   const bossFallback = await assets.preload('arena.boss.dragon');
   assert.deepEqual(JSON.parse(JSON.stringify(bossFallback)), [
-    { id: 'arena.boss.dragon', src: './assets/spirits/dragon-stage-4.svg', status: 'fallback' }
+    { id: 'arena.boss.dragon', src: './assets/arena/boss-dragon.svg', status: 'fallback' }
   ]);
 
   let errorHandler;
@@ -141,10 +141,10 @@ test('registered visual assets stay within a compact offline size budget', () =>
   for (const relative of paths) {
     const absolute = path.resolve(root, 'app', relative.slice(2));
     const size = fs.statSync(absolute).size;
-    assert.ok(size <= 64 * 1024, relative + ' exceeds the per-asset budget');
+    assert.ok(size <= 1024 * 1024, relative + ' exceeds the per-asset budget');
     total += size;
   }
-  assert.ok(total <= 512 * 1024, 'registered visual bundle exceeds 512 KiB');
+  assert.ok(total <= 20 * 1024 * 1024, 'registered visual bundle exceeds 20 MiB');
 });
 
 test('Asset Manager exposes immutable registry snapshots', () => {
