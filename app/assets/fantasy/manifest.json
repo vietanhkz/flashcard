@@ -82,7 +82,7 @@
       "id": "arena.monster.wolf",
       "kind": "enemy-variant",
       "name": "Magma dire wolf",
-      "current": "app/assets/arena/monster-wolf.svg",
+      "current": "app/assets/arena/monster-wolf-premium.png",
       "quality": "placeholder",
       "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -92,15 +92,15 @@
         "defeat"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/arena/monster-slime.svg"
+      "fallback": "app/assets/arena/monster-wolf.svg"
     },
     {
       "id": "arena.monster.guardian",
       "kind": "enemy-variant",
       "name": "Ancient rune guardian",
-      "current": "app/assets/arena/monster-guardian.svg",
+      "current": "app/assets/arena/monster-guardian-premium.png",
       "quality": "placeholder",
       "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -110,15 +110,15 @@
         "defeat"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/arena/monster-slime.svg"
+      "fallback": "app/assets/arena/monster-guardian.svg"
     },
     {
       "id": "arena.monster.knight",
       "kind": "enemy-variant",
       "name": "Ember wraith knight",
-      "current": "app/assets/arena/monster-knight.svg",
+      "current": "app/assets/arena/monster-knight-premium.png",
       "quality": "placeholder",
       "target": "premium-painterly-fantasy-artwork-with-rig-ready-layers",
       "motion": [
@@ -128,9 +128,9 @@
         "defeat"
       ],
       "assetVersion": "4.0.0-visual.7",
-      "format": "svg",
+      "format": "png",
       "preloadPriority": 2,
-      "fallback": "app/assets/arena/monster-slime.svg"
+      "fallback": "app/assets/arena/monster-knight.svg"
     },
     {
       "id": "arena.boss.dragon",
